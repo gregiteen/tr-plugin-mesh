@@ -1,14 +1,17 @@
 {
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "mesh",
-  "name": "Mesh",
+  "name": "Ghost Net",
   "version": "0.1.0",
   "description": "Headscale and Tailscale SSH control-server mesh administration and node discovery",
   "license": "MIT",
   "branding": {
-    "icon": "⚡",
-    "color": "#6366f1",
-    "badge": "Mesh"
+    "name": "Ghost Net",
+    "wordmark": "[GHOST//NET]",
+    "color": "#22c55e",
+    "background": "#090d16",
+    "accent": "#38bdf8",
+    "badge": "Control Mesh"
   },
   "card_face": {
     "skin": "winamp-classic",
@@ -72,6 +75,7 @@
     ],
     "required_ssss_version": ">=0.9.3",
     "access_grants": [
+      "auth:session:verify",
       "ssss:vault:read",
       "ssss:vault:write",
       "ssss:events:append"
@@ -157,5 +161,13 @@
         "optional_tokens": []
       }
     ]
+  },
+  "auth": {
+    "plugin": "auth",
+    "methods": [
+      "passkey",
+      "google-oauth2"
+    ],
+    "session_verification": true
   }
 }

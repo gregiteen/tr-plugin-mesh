@@ -1,14 +1,18 @@
----
-colors:
-  text: "#20242a"
-  surface: "#ffffff"
-  border: "#dce2e8"
-spacing:
-  md: 12px
-rounded:
-  md: 8px
----
+# DESIGN.md — Ghost Net
 
-# Design tokens
+```yaml
+tokens:
+  brand-name: "Ghost Net"
+  wordmark: "[GHOST//NET]"
+  color-primary: "#22c55e"
+  color-background: "#090d16"
+  color-accent: "#38bdf8"
+  badge: "Control Mesh"
+  font-mono: "'JetBrains Mono', 'Fira Code', monospace"
+  border-radius: "8px"
+```
 
-Replace these defaults with the host design tokens.
+## Brand & Typographic Wordmark
+- **Name**: Ghost Net
+- **Wordmark Logo**: `[GHOST//NET]` (custom typographic badge, no generic icons)
+- **Palette**: Primary `#22c55e`, Surface `#090d16`, Accent `#38bdf8`.
