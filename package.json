@@ -1,0 +1,14 @@
+{
+  "name": "tr-plugin-mesh",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Headscale and Tailscale SSH control-server mesh administration and node discovery",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "total-recall-brain": "^3.35.0"
+  },
+  "license": "MIT"
+}
