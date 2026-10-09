@@ -6,11 +6,11 @@
   "description": "Headscale and Tailscale SSH control-server mesh administration and node discovery",
   "license": "MIT",
   "branding": {
-    "name": "Ghost Net",
-    "wordmark": "[GHOST//NET]",
-    "color": "#22c55e",
-    "background": "#090d16",
-    "accent": "#38bdf8",
+    "name": "Mesh Constellation",
+    "wordmark": "[MESH//CONSTELLATION]",
+    "color": "#06b6d4",
+    "background": "#030712",
+    "accent": "#10b981",
     "badge": "Control Mesh"
   },
   "card_face": {
