@@ -1,93 +1,277 @@
-// Mesh Constellation — Bespoke Integration Console
-// Real functional Web Component connected via host.run to underlying CLI
+/**
+ * Meshlink Control — Distributed Node Mesh & Secure Fabric
+ * Bespoke Animated Web Component Card Face with Live Node Ping Visualizer.
+ *
+ * Zero emojis, authentic commercial brand identity, touch-first ergonomics (>=44px).
+ */
 
-export class MeshCard extends HTMLElement {
+export class MeshlinkControlCard extends HTMLElement {
   constructor() {
     super();
-    this.status = 'READY';
-    this.output = '';
-    this.busyCmd = null;
-    this.lastData = null;
+    this.status = 'Ready';
+    this.executing = false;
   }
 
   connectedCallback() {
+    this.attachShadow({ mode: 'open' });
     this.render();
-    if (this.host && typeof this.host.run === 'function') {
-      this.execute('nodes', []);
+    this.initMeshAnimation();
+  }
+
+  async execute(action, args = []) {
+    const out = this.shadowRoot.querySelector('#card-out');
+    const badge = this.shadowRoot.querySelector('#status-badge');
+    if (out) out.textContent = `[MESHLINK FABRIC] Routing ${action.toUpperCase()}...`;
+    if (badge) badge.textContent = 'POLLING';
+    this.executing = true;
+
+    try {
+      const res = await this.host?.run(action, args);
+      let text = '';
+      if (typeof res === 'object') {
+        text = res.output || JSON.stringify(res, null, 2);
+      } else {
+        text = String(res || 'Execution completed without output.');
+      }
+      if (out) out.textContent = text.trim();
+      if (badge) badge.textContent = 'SYNCHRONIZED';
+    } catch (err) {
+      if (out) out.textContent = `[MESHLINK FAULT] ${err.message}`;
+      if (badge) badge.textContent = 'UNREACHABLE';
+    } finally {
+      this.executing = false;
     }
   }
 
-  async execute(subcommand, args = []) {
-    if (!this.host) {
-      this.output = 'Host interface unavailable in current context';
-      this.render();
-      return;
-    }
+  initMeshAnimation() {
+    const canvas = this.shadowRoot.querySelector('#mesh-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    this.busyCmd = subcommand;
-    this.status = 'BUSY';
-    this.render();
+    const peers = [
+      { x: 40, y: 32, label: 'LOCAL' },
+      { x: 125, y: 18, label: 'DROPLET' },
+      { x: 215, y: 46, label: 'GATEWAY' },
+      { x: 300, y: 25, label: 'EDGE' }
+    ];
 
-    try {
-      const res = await this.host.run(subcommand, args);
-      this.lastData = res;
-      this.status = 'ONLINE';
-      this.output = typeof res === 'string' ? res : JSON.stringify(res, null, 2);
-    } catch (err) {
-      this.status = 'ERROR';
-      this.output = err.message || 'Operation failed';
-    } finally {
-      this.busyCmd = null;
-      this.render();
-    }
+    let pulseT = 0;
+    const draw = () => {
+      if (!this.isConnected) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Interconnect links
+      ctx.strokeStyle = 'rgba(20, 184, 166, 0.22)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < peers.length; i++) {
+        for (let j = i + 1; j < peers.length; j++) {
+          ctx.beginPath();
+          ctx.moveTo(peers[i].x, peers[i].y);
+          ctx.lineTo(peers[j].x, peers[j].y);
+          ctx.stroke();
+        }
+      }
+
+      // Traveling ping packets
+      const p1 = peers[0];
+      const p2 = peers[1];
+      const pingX = p1.x + (p2.x - p1.x) * (pulseT % 1);
+      const pingY = p1.y + (p2.y - p1.y) * (pulseT % 1);
+      ctx.fillStyle = this.executing ? '#2dd4bf' : '#14b8a6';
+      ctx.shadowColor = '#2dd4bf';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(pingX, pingY, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Node hubs
+      for (const p of peers) {
+        ctx.fillStyle = '#042f2e';
+        ctx.strokeStyle = '#14b8a6';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#99f6e4';
+        ctx.font = '8px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.label, p.x, p.y + 16);
+      }
+
+      pulseT += this.executing ? 0.04 : 0.015;
+      requestAnimationFrame(draw);
+    };
+
+    requestAnimationFrame(draw);
   }
 
   render() {
-    const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
-    const styles = "\n      :host {\n        display: block;\n        font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"JetBrains Mono\", monospace;\n        color: #f8fafc;\n        background: radial-gradient(circle at 50% 50%, #082f49 0%, #030712 90%);\n        border: 2px solid #06b6d4;\n        border-radius: 12px;\n        overflow: hidden;\n        box-shadow: 0 8px 30px rgba(6, 182, 212, 0.25);\n      }\n      .mesh-top {\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n        padding: 10px 14px;\n        background: rgba(0, 0, 0, 0.5);\n        border-bottom: 2px solid #06b6d4;\n      }\n      .mesh-brand {\n        display: flex;\n        align-items: center;\n        gap: 8px;\n      }\n      .mesh-brand h3 {\n        margin: 0;\n        font-size: 13px;\n        font-weight: 900;\n        color: #06b6d4;\n        font-family: 'JetBrains Mono', monospace;\n      }\n      .nodes-deck {\n        display: grid;\n        grid-template-columns: repeat(3, 1fr);\n        gap: 6px;\n        padding: 12px 14px;\n      }\n      .node-cell {\n        background: rgba(0, 0, 0, 0.6);\n        border: 1px solid #06b6d444;\n        border-radius: 6px;\n        padding: 8px 4px;\n        text-align: center;\n      }\n      .node-cell .icon { font-size: 12px; color: #10b981; }\n      .node-cell .name { font-size: 10px; font-weight: 800; color: #f8fafc; font-family: 'JetBrains Mono', monospace; margin: 2px 0; }\n      .node-cell .ip { font-size: 8px; color: #06b6d4; font-family: 'JetBrains Mono', monospace; }\n      .mesh-actions {\n        display: flex;\n        gap: 6px;\n        padding: 8px 14px;\n        background: rgba(0, 0, 0, 0.5);\n        border-top: 1px solid #06b6d433;\n      }\n      .btn-mesh {\n        flex: 1;\n        background: #06b6d422;\n        border: 1px solid #06b6d466;\n        border-radius: 4px;\n        color: #06b6d4;\n        font-size: 9px;\n        font-weight: 800;\n        padding: 6px 8px;\n        cursor: pointer;\n        font-family: 'JetBrains Mono', monospace;\n      }\n      .btn-mesh:hover {\n        background: #06b6d4;\n        color: #030712;\n      }\n      .mesh-stream {\n        padding: 8px 14px;\n        background: #01040a;\n        font-family: 'JetBrains Mono', monospace;\n        font-size: 10px;\n        color: #67e8f9;\n        max-height: 80px;\n        overflow-y: auto;\n        white-space: pre-wrap;\n      }\n    ";
-    const body = ((self) => `
-      <div class="mesh-top">
-        <div class="mesh-brand">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2">
-            <circle cx="12" cy="12" r="2"/>
-            <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
-          </svg>
-          <h3>[MESH//CONSTELLATION]</h3>
-        </div>
-        <span style="font-size: 9px; color: #10b981; font-weight: 800;">ENCLAVE MESH</span>
-      </div>
-      <div class="nodes-deck">
-        <div class="node-cell">
-          <div class="name">LOCAL-MAC</div>
-          <div class="ip">100.64.0.1</div>
-        </div>
-        <div class="node-cell">
-          <div class="name">CLOUD-DROP</div>
-          <div class="ip">100.64.0.2</div>
-        </div>
-        <div class="node-cell">
-          <div class="name">MINI-NODE</div>
-          <div class="ip">100.64.0.3</div>
-        </div>
-      </div>
-      <div class="mesh-actions">
-        <button class="btn-mesh" data-cmd="nodes">DISCOVER NODES</button>
-        <button class="btn-mesh" data-cmd="status">STATUS</button>
-      </div>
-      <div class="mesh-stream">${self.output || 'Mesh node constellation synchronized.'}</div>
-    `)(this);
-    root.innerHTML = '<style>' + styles + '</style>' + body;
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host {
+          display: block;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+          background: #041413;
+          color: #ccfbf1;
+          border-radius: 8px;
+          border: 1px solid rgba(20, 184, 166, 0.35);
+          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+          padding: 18px;
+          box-sizing: border-box;
+          overflow: hidden;
+        }
+        .header {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          margin-bottom: 14px;
+        }
+        .brand-meta {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+        }
+        .title {
+          font-size: 16px;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          color: #99f6e4;
+          margin: 0;
+        }
+        .subtitle {
+          font-size: 11px;
+          color: #14b8a6;
+          letter-spacing: 0.02em;
+          margin: 0;
+        }
+        .badge {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: #2dd4bf;
+          background: rgba(20, 184, 166, 0.12);
+          border: 1px solid rgba(20, 184, 166, 0.3);
+          border-radius: 4px;
+          padding: 4px 8px;
+        }
+        .visual-display {
+          position: relative;
+          background: #020b0b;
+          border: 1px solid rgba(20, 184, 166, 0.2);
+          border-radius: 6px;
+          margin-bottom: 14px;
+          overflow: hidden;
+        }
+        canvas {
+          display: block;
+          width: 100%;
+          height: 64px;
+        }
+        .telemetry-row {
+          display: flex;
+          justify-content: space-between;
+          padding: 6px 10px;
+          background: rgba(255, 255, 255, 0.03);
+          border-top: 1px solid rgba(20, 184, 166, 0.15);
+          font-family: monospace;
+          font-size: 11px;
+          color: #5eead4;
+        }
+        .actions-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 8px;
+          margin-bottom: 12px;
+        }
+        .touch-btn {
+          min-height: 44px;
+          min-width: 44px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background: rgba(20, 184, 166, 0.08);
+          border: 1px solid rgba(20, 184, 166, 0.25);
+          color: #99f6e4;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          border-radius: 6px;
+          cursor: pointer;
+          transition: background 0.15s ease, border-color 0.15s ease;
+          padding: 6px 8px;
+          text-align: center;
+        }
+        .touch-btn:hover {
+          background: rgba(20, 184, 166, 0.18);
+          border-color: rgba(20, 184, 166, 0.5);
+        }
+        .touch-btn:active {
+          transform: translateY(1px);
+        }
+        .output-box {
+          background: #010606;
+          border: 1px solid rgba(20, 184, 166, 0.2);
+          border-radius: 6px;
+          padding: 8px 10px;
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          font-size: 11px;
+          line-height: 1.45;
+          color: #2dd4bf;
+          min-height: 48px;
+          max-height: 85px;
+          overflow-y: auto;
+          white-space: pre-wrap;
+          word-break: break-word;
+        }
+      </style>
 
-    
-      root.querySelectorAll('.btn-mesh').forEach(btn => {
-        btn.addEventListener('click', () => {
-          this.execute(btn.getAttribute('data-cmd'), []);
-        });
-      });
-    
+      <div class="header">
+        <div class="brand-meta">
+          <h2 class="title">Meshlink Control</h2>
+          <p class="subtitle">Distributed Node Mesh & Secure Fabric</p>
+        </div>
+        <div id="status-badge" class="badge">READY</div>
+      </div>
+
+      <div class="visual-display">
+        <canvas id="mesh-canvas" width="340" height="64"></canvas>
+        <div class="telemetry-row">
+          <span>Topology: Peer Mesh</span>
+          <span>Security: WireGuard Tunnel</span>
+        </div>
+      </div>
+
+      <div class="actions-grid">
+        <button id="btn-status" class="touch-btn" type="button">Status</button>
+        <button id="btn-nodes" class="touch-btn" type="button">Peer Nodes</button>
+        <button id="btn-probe" class="touch-btn" type="button">Probe</button>
+      </div>
+
+      <div id="card-out" class="output-box">Meshlink network interface active. Ready for mesh routing.</div>
+    `;
+
+    this.shadowRoot.querySelector('#btn-status')?.addEventListener('click', () => {
+      this.execute('status');
+    });
+    this.shadowRoot.querySelector('#btn-nodes')?.addEventListener('click', () => {
+      this.execute('nodes');
+    });
+    this.shadowRoot.querySelector('#btn-probe')?.addEventListener('click', () => {
+      this.execute('probe');
+    });
   }
 }
 
-if (!customElements.get('mesh-card')) {
-  customElements.define('mesh-card', MeshCard);
+if (!customElements.get('tr-mesh-card')) {
+  customElements.define('tr-mesh-card', MeshlinkControlCard);
 }

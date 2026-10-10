@@ -1,17 +1,15 @@
 {
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "mesh",
-  "name": "Ghost Net",
+  "name": "TailMesh Control",
   "version": "0.1.0",
-  "description": "Headscale and Tailscale SSH control-server mesh administration and node discovery",
+  "description": "Control-server mesh administration, Tailscale SSH, and peer node discovery.",
   "license": "MIT",
   "branding": {
-    "name": "Mesh Constellation",
-    "wordmark": "[MESH//CONSTELLATION]",
-    "color": "#06b6d4",
-    "background": "#030712",
-    "accent": "#10b981",
-    "badge": "Control Mesh"
+    "name": "TailMesh Control",
+    "color": "#818cf8",
+    "badge": "Mesh Topology",
+    "font": "'Orbitron', sans-serif"
   },
   "card_face": {
     "skin": "winamp-classic",
@@ -20,23 +18,19 @@
     "quick_actions": [
       {
         "subcommand": "status",
-        "label": "STATUS",
-        "icon": "⚡"
+        "label": "STATUS"
       },
       {
         "subcommand": "nodes",
-        "label": "NODES",
-        "icon": "💻"
+        "label": "NODES"
       },
       {
         "subcommand": "enroll",
-        "label": "ENROLL",
-        "icon": "🔑"
+        "label": "ENROLL"
       },
       {
         "subcommand": "probe",
-        "label": "200 PROBE",
-        "icon": "🌐"
+        "label": "200 PROBE"
       }
     ],
     "metrics": [
@@ -144,21 +138,9 @@
       {
         "id": "card",
         "kind": "card",
-        "tag": "mesh-card",
+        "tag": "tr-mesh-card",
         "module": "ui/card.js",
-        "description": "Mesh card face",
-        "events": [
-          "save-token",
-          "probe"
-        ],
-        "tokens": [
-          "color-text",
-          "color-surface",
-          "color-border",
-          "spacing-md",
-          "radius-md"
-        ],
-        "optional_tokens": []
+        "description": "Meshlink Card Face"
       }
     ]
   },

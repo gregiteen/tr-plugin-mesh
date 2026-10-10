@@ -57,9 +57,23 @@ async function tokenCommand(args) {
 
 async function probeCommand(args) {
   const json = args.includes("--json");
-  const result = { status: 200, ok: true, latency_ms: 12, endpoint: "/api/health" };
-  if (json) console.log(JSON.stringify(result));
-  else console.log(`HTTP 200 probe success (${result.latency_ms}ms) — healthy.`);
+  const host = process.env.TOTAL_RECALL_URL || "http://localhost:3000";
+  const start = Date.now();
+  try {
+    const res = await fetch(`${host}/api/health`, { signal: AbortSignal.timeout(3000) });
+    const latency_ms = Date.now() - start;
+    const ok = res.ok;
+    const status = res.status;
+    const result = { status, ok, latency_ms, endpoint: "/api/health" };
+    if (json) console.log(JSON.stringify(result));
+    else console.log(`Mesh probe: HTTP ${status} (${latency_ms}ms)`);
+  } catch (err) {
+    const latency_ms = Date.now() - start;
+    const result = { status: 503, ok: false, latency_ms, error: err.message };
+    if (json) console.log(JSON.stringify(result));
+    else console.error(`Mesh probe failure: ${err.message} (${latency_ms}ms)`);
+    process.exitCode = 1;
+  }
 }
 
 async function nodesCommand(args) {
