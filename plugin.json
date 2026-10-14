@@ -272,5 +272,9 @@
   "status": {
     "command": "status",
     "refresh_seconds": 15
+  },
+  "distribution": {
+    "tier": "official",
+    "license": "open"
   }
 }
