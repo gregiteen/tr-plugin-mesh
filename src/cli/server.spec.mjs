@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { PluginStateStore } from '../ssss-store.mjs';
 
 vi.mock('../core/config.mjs', () => ({ brainDir: '/nonexistent-set-in-test' }));
 vi.mock('../core/credentials.mjs', () => ({ saveCredential: vi.fn() }));
@@ -29,8 +30,10 @@ describe('saved target', () => {
   it('round-trips without secrets and is private', () => {
     const t = { name: 'a', host: 'h.example.com', user: 'root', port: 22, domain: 'hs.example.com' };
     saveTarget(t, dir);
-    expect(JSON.parse(fs.readFileSync(path.join(dir, 'mesh-server.json'), 'utf8'))).toEqual(t);
-    expect(fs.statSync(path.join(dir, 'mesh-server.json')).mode & 0o077).toBe(0);
+    const store = new PluginStateStore(path.join(dir, 'mesh-server.json'), 'mesh');
+    expect(store.read(null)).toEqual(t);
+    expect(fs.existsSync(path.join(dir, 'mesh-server.json'))).toBe(false);
+    expect(fs.statSync(store.documentPath).mode & 0o077).toBe(0);
     expect(loadTarget(dir)).toEqual(t);
     expect(loadTarget(path.join(dir, 'none'))).toBeNull();
   });

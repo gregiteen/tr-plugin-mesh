@@ -2,6 +2,7 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { PluginStateStore } from '../ssss-store.mjs';
 import {
   allowedKeys,
   identifyCaller,
@@ -95,14 +96,10 @@ describe('grants', () => {
   it('filters a key list to what is allowed', () => {
     expect(allowedKeys(beta, ['OPENAI_X', 'NOPE', 'STRIPE_KEY'], policy)).toEqual(['OPENAI_X', 'STRIPE_KEY']);
   });
-  it('loads a missing or broken policy as grant-nothing', () => {
+  it('missing native policy grants nothing', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tr-policy-'));
-    expect(loadPolicy(dir)).toEqual({ grants: [] });
-    fs.mkdirSync(path.join(dir, 'config'));
-    fs.writeFileSync(path.join(dir, 'config', 'mesh-secrets-policy.json'), '{oops');
-    expect(loadPolicy(dir)).toEqual({ grants: [] });
-    fs.writeFileSync(path.join(dir, 'config', 'mesh-secrets-policy.json'), JSON.stringify(policy));
-    expect(loadPolicy(dir).grants).toHaveLength(3);
+    try { expect(loadPolicy(dir)).toEqual({ grants: [] }); }
+    finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
 });
 
@@ -133,7 +130,8 @@ describe('grant management', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tr-save-'));
     savePolicy(dir, grantKeys({ grants: [] }, { node: 'mini' }, ['A']));
     expect(loadPolicy(dir).grants).toEqual([{ node: 'mini', keys: ['A'] }]);
-    expect(fs.statSync(path.join(dir, 'config', 'mesh-secrets-policy.json')).mode & 0o077).toBe(0);
+    expect(fs.statSync(new PluginStateStore(path.join(dir, 'config', 'mesh-secrets-policy.json'), 'mesh').documentPath).mode & 0o077).toBe(0);
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 });
 

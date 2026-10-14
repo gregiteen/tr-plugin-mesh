@@ -33,7 +33,7 @@ describe('cli: mesh', () => {
 
   it('handles nodes command with no nodes found', async () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-    vi.spyOn(headscaleClient, 'headscaleFetchWithLegacyFallback').mockResolvedValue({
+    vi.spyOn(headscaleClient, 'headscaleFetch').mockResolvedValue({
       nodes: [],
     });
     vi.spyOn(meshCore, 'listEnrichedMeshNodes').mockReturnValue([]);

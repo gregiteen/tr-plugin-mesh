@@ -184,15 +184,10 @@ describe('createHeadscalePreAuthKey', () => {
     expect(throttledFetch).toHaveBeenCalledTimes(1);
   });
 
-  it('retries with the user name when the server rejects the id (Headscale < 0.26)', async () => {
-    vi.mocked(throttledFetch)
-      .mockResolvedValueOnce(badRequest())
-      .mockResolvedValueOnce(jsonResponse({ preAuthKey: { key: 'k-legacy' } }));
-
-    const result = await createHeadscalePreAuthKey({ userRef: { id: '1', name: 'tr' } }, BRAIN);
-    expect(result.key).toBe('k-legacy');
-    expect(result.user).toBe('tr');
-    expect(JSON.parse(vi.mocked(throttledFetch).mock.calls[1][1].body).user).toBe('tr');
+  it('does not retry rejected IDs using older user-name APIs', async () => {
+    vi.mocked(throttledFetch).mockResolvedValue(badRequest());
+    await expect(createHeadscalePreAuthKey({ userRef: { id: '1', name: 'tr' } }, BRAIN)).rejects.toThrow();
+    expect(throttledFetch).toHaveBeenCalledTimes(1);
   });
 
   it('resolves the user itself when only a name is supplied', async () => {
@@ -205,11 +200,9 @@ describe('createHeadscalePreAuthKey', () => {
     expect(JSON.parse(vi.mocked(throttledFetch).mock.calls[1][1].body).user).toBe('1');
   });
 
-  it('accepts the alternate response shapes headscale versions return', async () => {
-    vi.mocked(throttledFetch).mockResolvedValue(jsonResponse({ preauthkey: { key: 'legacy-key' } }));
-    await expect(
-      createHeadscalePreAuthKey({ userRef: { id: '1', name: 'tr' } }, BRAIN),
-    ).resolves.toMatchObject({ key: 'legacy-key' });
+  it('rejects undocumented response aliases', async () => {
+    vi.mocked(throttledFetch).mockResolvedValue(jsonResponse({ preauthkey: { key: 'unsupported' } }));
+    await expect(createHeadscalePreAuthKey({ userRef: { id: '1', name: 'tr' } }, BRAIN)).rejects.toThrow(/did not return/);
   });
 
   it('throws when the control server returns no key', async () => {

@@ -172,10 +172,10 @@ describe('patchOwnMeshNode access', () => {
     expect(vaultRoot).not.toBe('/tmp/tr-self-entity-vault');
   });
 
-  it('carries a record that only exists in the project brain into the global one', async () => {
-    const legacy = { ...SELF_DOC, access: { ssh_user: 'operator', source: 'manual' } };
+  it('does not copy access from an unrelated project brain', async () => {
+    const unrelated = { ...SELF_DOC, access: { ssh_user: 'operator', source: 'manual' } };
     vi.mocked(listVfsDocumentsUnder).mockImplementation((_dir, root) =>
-      root === '/tmp/tr-self-entity-vault' ? [legacy] : [],
+      root === '/tmp/tr-self-entity-vault' ? [unrelated] : [],
     );
 
     await patchOwnMeshNode();
@@ -183,7 +183,7 @@ describe('patchOwnMeshNode access', () => {
     const { type, content } = lastEnvelope();
     // Created in the global brain (a patch would target a file that is not there).
     expect(type).toBe('operation');
-    expect(content).toContain('"ssh_user":"operator"');
+    expect(content).not.toContain('"ssh_user":"operator"');
   });
 });
 
