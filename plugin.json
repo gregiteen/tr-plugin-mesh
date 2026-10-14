@@ -1,15 +1,20 @@
 {
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "mesh",
-  "name": "TailMesh Control",
-  "version": "0.1.0",
+  "name": "Headscale",
+  "version": "0.2.0",
   "description": "Control-server mesh administration, Tailscale SSH, and peer node discovery.",
   "license": "MIT",
   "branding": {
-    "name": "TailMesh Control",
+    "name": "Headscale",
     "color": "#818cf8",
     "badge": "Mesh Topology",
-    "font": "'Orbitron', sans-serif"
+    "font": "space-grotesk",
+    "logo": "ui/logo.svg",
+    "provider": {
+      "name": "Headscale",
+      "url": "https://headscale.net"
+    }
   },
   "card_face": {
     "skin": "winamp-classic",
@@ -31,16 +36,6 @@
       {
         "subcommand": "probe",
         "label": "200 PROBE"
-      }
-    ],
-    "metrics": [
-      {
-        "label": "STATUS",
-        "value": "READY"
-      },
-      {
-        "label": "PROBE",
-        "value": "200 OK"
       }
     ],
     "touch_layout": "comfortable",
@@ -88,23 +83,93 @@
     "subcommands": [
       {
         "name": "status",
-        "description": "Show which Mesh subcommands are implemented"
+        "description": "Inspect live mesh state",
+        "effect": "read"
+      },
+      {
+        "name": "view",
+        "description": "Inspect live mesh state",
+        "effect": "read"
       },
       {
         "name": "nodes",
-        "description": "List mesh nodes and connectivity status"
+        "description": "Mesh nodes operation",
+        "effect": "read"
+      },
+      {
+        "name": "doctor",
+        "description": "Mesh doctor operation",
+        "effect": "read"
+      },
+      {
+        "name": "ssh",
+        "description": "Mesh ssh operation",
+        "effect": "write"
+      },
+      {
+        "name": "exec",
+        "description": "Mesh exec operation",
+        "effect": "write"
+      },
+      {
+        "name": "access",
+        "description": "Mesh access operation",
+        "effect": "write"
+      },
+      {
+        "name": "ping",
+        "description": "Mesh ping operation",
+        "effect": "read"
+      },
+      {
+        "name": "leader",
+        "description": "Mesh leader operation",
+        "effect": "read"
       },
       {
         "name": "enroll",
-        "description": "Enroll this machine on the Headscale control server"
+        "description": "Mesh enroll operation",
+        "effect": "write"
+      },
+      {
+        "name": "preauthkey",
+        "description": "Mesh preauthkey operation",
+        "effect": "write"
+      },
+      {
+        "name": "policy",
+        "description": "Mesh policy operation",
+        "effect": "write"
       },
       {
         "name": "probe",
-        "description": "Run HTTP 200 health verification probe"
+        "description": "Mesh probe operation",
+        "effect": "read"
       },
       {
         "name": "token",
-        "description": "Manage API key and secrets store credentials"
+        "description": "Mesh token operation",
+        "effect": "write"
+      },
+      {
+        "name": "presence",
+        "description": "Mesh presence operation",
+        "effect": "read"
+      },
+      {
+        "name": "dispatch",
+        "description": "Mesh dispatch operation",
+        "effect": "send"
+      },
+      {
+        "name": "server",
+        "description": "Provision, update and inspect your own Headscale control server on a host you deploy to",
+        "effect": "write"
+      },
+      {
+        "name": "grants",
+        "description": "List, add or remove which enrolled machines may read which secret keys",
+        "effect": "write"
       }
     ]
   },
@@ -151,5 +216,61 @@
       "google-oauth2"
     ],
     "session_verification": true
+  },
+  "runtime": {
+    "modules": {
+      "mesh": "src/core/mesh.mjs",
+      "mesh-access": "src/core/mesh-access.mjs",
+      "mesh-access-sync": "src/core/mesh-access-sync.mjs",
+      "mesh-auth": "src/core/mesh-auth.mjs",
+      "mesh-identity": "src/core/mesh-identity.mjs",
+      "mesh-activity": "src/core/mesh-activity.mjs",
+      "mesh-discover": "src/core/mesh-discover.mjs",
+      "mesh-enroll": "src/core/mesh-enroll.mjs",
+      "mesh-late-bind": "src/core/mesh-late-bind.mjs",
+      "tailscale-cli": "src/core/tailscale-cli.mjs",
+      "headscale-client": "src/core/headscale-client.mjs",
+      "leader-election": "src/core/leader-election.mjs",
+      "network-interfaces": "src/core/network-interfaces.mjs",
+      "lan-discovery": "src/core/lan-discovery.mjs",
+      "device-io": "src/core/device-io.mjs",
+      "registration-watch": "src/core/registration-watch.mjs",
+      "plugin-peers": "src/core/plugin-peers.mjs",
+      "cli": "src/cli/mesh.mjs",
+      "route-mesh": "src/server/routes/mesh.mjs",
+      "route-mesh-presence": "src/server/routes/mesh-presence.mjs",
+      "route-headscale": "src/server/routes/headscale.mjs",
+      "route-plugins-mesh": "src/server/routes/plugins-mesh.mjs",
+      "status": "src/core/status.mjs",
+      "credentials": "src/core/credentials.mjs",
+      "presence": "src/core/presence.mjs"
+    },
+    "routers": [
+      "src/server/routes/mesh.mjs",
+      "src/server/routes/mesh-presence.mjs",
+      "src/server/routes/headscale.mjs",
+      "src/server/routes/plugins-mesh.mjs"
+    ]
+  },
+  "configuration": {
+    "fields": [
+      {
+        "name": "controlUrl",
+        "label": "Control server URL",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "intent": "Keep the Headscale control server current",
+      "schedule": "17 4 * * *",
+      "command": "server update --if-provisioned"
+    }
+  ],
+  "status": {
+    "command": "status",
+    "refresh_seconds": 15
   }
 }

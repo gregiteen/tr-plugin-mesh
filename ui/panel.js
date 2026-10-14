@@ -1,4 +1,4 @@
-// Paste-your-key panel with auto-rotation. Emits `save-token`; the host pipes it to
+// Credential verification and storage are performed by auth through the host. Emits `save-token`; the host pipes it to
 // `total-recall mesh token set --stdin` (stored in secrets, never shown again).
 class MeshPanel extends HTMLElement {
   set view(value) { this._view = value; this.render(); }
@@ -9,7 +9,7 @@ class MeshPanel extends HTMLElement {
     root.replaceChildren();
     const present = Boolean(this._view && this._view.present);
     const style = document.createElement('style');
-    style.textContent = ':host { display:block; color:var(--color-text); background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-md); padding:var(--spacing-md); } .row { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; } input, select { flex:1; min-height:38px; padding:6px 8px; border-radius:var(--radius-md); border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text); } button { min-height:38px; padding:6px 12px; border-radius:var(--radius-md); border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text); font-weight:700; cursor:pointer; }';
+    style.textContent = ':host { display:block; color:var(--color-text); background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-md); padding:var(--spacing-md); } .row { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; } input, select { flex:1; min-height:44px; padding:6px 8px; border-radius:var(--radius-md); border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text); } button { min-height:44px; padding:6px 12px; border-radius:var(--radius-md); border:1px solid var(--color-border); background:var(--color-surface); color:var(--color-text); font-weight:700; cursor:pointer; }';
     const title = document.createElement('h3');
     title.textContent = "Mesh Configuration & Secrets";
     const state = document.createElement('p');
@@ -21,27 +21,13 @@ class MeshPanel extends HTMLElement {
     input.placeholder = "HEADSCALE_API_KEY";
     input.setAttribute('aria-label', "Mesh API key");
 
-    const rotSelect = document.createElement('select');
-    rotSelect.setAttribute('aria-label', 'Auto-rotation schedule');
-    [
-      { val: '30', lbl: 'Rotate every 30 days (Recommended)' },
-      { val: '60', lbl: 'Rotate every 60 days' },
-      { val: '90', lbl: 'Rotate every 90 days' },
-      { val: '0', lbl: 'Manual / No auto-rotation' }
-    ].forEach((r) => {
-      const ro = document.createElement('option');
-      ro.value = r.val;
-      ro.textContent = r.lbl;
-      rotSelect.appendChild(ro);
-    });
-
     const button = document.createElement('button');
     button.type = 'submit'; button.textContent = 'Save and test';
-    form.append(input, rotSelect, button);
+    form.append(input, button);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       this.dispatchEvent(new CustomEvent('save-token', {
-        detail: { key: "HEADSCALE_API_KEY", token: input.value.trim(), rotation_days: parseInt(rotSelect.value, 10) },
+        detail: { key: "HEADSCALE_API_KEY", token: input.value.trim() },
         bubbles: true,
         composed: true
       }));
