@@ -57,6 +57,25 @@ A small daemon, `cloudflared`, opens **outbound-only** connections from the mach
 - No Cloudflare integration exists beyond launching the daemon. No DNS, no tunnel management, no access policies.
 - No single list of "everything reachable from the internet" exists. It would be built from DNS records, the public addresses of machines, tunnel routes, deploy targets and firewall audits, none of which are joined today.
 
+## Is the control server a brick yet?
+
+**No.** Checked 2026-10-24.
+
+What exists and is sound in design:
+
+- `headscale-server.mjs` provisions Headscale on a Debian or Ubuntu host over SSH. It checks the operating system, architecture, systemd and root access, confirms the domain resolves to the host, downloads the official package for the latest release and verifies its SHA-256 against the published checksums, patches the upstream example config (server URL, ACME email, base domain), runs `configtest`, and starts the systemd service. Its only imports are Node built-ins, so it is separable.
+- Updates are staged: a trial instance on a second port, a database backup, the switch, and a rollback if the trial fails. An optional admin console runs in Docker with a pinned image digest.
+- `total-recall new --mesh-on <provider>` ties it to a new project: it needs the deploy plugin with a registered SSH-reachable provider that has a public domain, runs `mesh server init`, and says plainly that the project exists without a server if that step fails.
+
+What is missing:
+
+- **The manifest declares no `brick` and no `capability`.** Vendoring the plugin therefore takes the whole host audience: the card, the CLI and the host-coupled modules. `headscale-client.mjs` loads the host runtime and `cli/server.mjs` imports host credentials, config and state. A project that vendors it would depend on Total Recall at runtime, which shipped apps must not.
+- **The plugin cannot test itself.** Its test script runs `test/*.test.mjs` only. The provisioning specs live under `src/` and need `vitest`, which is not installed in this repository, so they do not run here. They use an injected fake host, so they show the logic and not a real server.
+- **No evidence from the live server.** `mesh server status` reports `provisioned: false` on this machine; the control server in use was not created by this tool. The provisioning path has not been shown to produce a working server in this session.
+- **Not handled, as far as the source shows:** opening ports on a host firewall, creating the DNS record (it only checks one), and any backup outside the update step. Unverified beyond a search of the code.
+
+The brick to extract is `createControlServer({ target, exec })` with provision, update and console, plus a Headscale client with injected transport and credentials. Until then, "a new project gets its own control server" is true only on a machine that already has Total Recall.
+
 ## Layer 1 — Identity
 
 The control server (Headscale) gives each machine a mesh address and lets any machine ask "who is that?" about a connection. That one capability replaces shared bearer tokens: the secrets service, the plugin catalog and presence all authenticate the caller by mesh identity.
@@ -160,6 +179,10 @@ A test saturates a link, so it runs only on demand and says so. macOS ships `net
 ### P7 — The edge as its own owner, joined to the mesh by a public-exposure inventory
 
 The edge is a separate concern from the mesh and should be a separate owner: DNS providers (Vercel today, Cloudflare to add), tunnels, public addresses, certificates. It may be an extension of the domains plugin with a provider abstraction, or a new plugin; that is a decision (below). Either way it consumes the machine inventory (P4) and publishes **one inventory of public exposure**: for each hostname, the record, the origin machine, the path (public address, proxy or tunnel), the protection and the last health probe. The mesh card reads that inventory and never duplicates it. Tunnel management moves out of server startup into operations with a read side.
+
+### P0 — Extract the control server as a brick
+
+Before the card, because a new developer project depends on it: declare `capability` in the manifest, move provisioning, update and console behind an injected `exec`, give the Headscale client an injected transport and credential source, run the provisioning specs from the plugin's own test script, and prove the vendored copy works with Total Recall absent. Then run it once against a real host and record the result.
 
 ### P8 — The card
 
