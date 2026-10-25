@@ -59,22 +59,25 @@ A small daemon, `cloudflared`, opens **outbound-only** connections from the mach
 
 ## Is the control server a brick yet?
 
-**No.** Checked 2026-10-24.
+**Yes, as code; not yet proven against a real host.** Extracted 2026-10-24 (P0).
 
-What exists and is sound in design:
+What the brick is:
 
-- `headscale-server.mjs` provisions Headscale on a Debian or Ubuntu host over SSH. It checks the operating system, architecture, systemd and root access, confirms the domain resolves to the host, downloads the official package for the latest release and verifies its SHA-256 against the published checksums, patches the upstream example config (server URL, ACME email, base domain), runs `configtest`, and starts the systemd service. Its only imports are Node built-ins, so it is separable.
-- Updates are staged: a trial instance on a second port, a database backup, the switch, and a rollback if the trial fails. An optional admin console runs in Docker with a pinned image digest.
-- `total-recall new --mesh-on <provider>` ties it to a new project: it needs the deploy plugin with a registered SSH-reachable provider that has a public domain, runs `mesh server init`, and says plainly that the project exists without a server if that step fails.
+- `capability/` holds the whole host-free control server: `control-server.mjs` (provision, staged update with trial and rollback, the Headplane console), `headscale-api.mjs` (`createHeadscaleApi({ url, token, fetch })` for users, pre-auth keys and policy, plus `buildMeshSshPolicy`) and `index.mjs` (`createControlServer({ target, exec, ... })`). They import only Node built-ins and each other.
+- `plugin.json` declares `capability` with `dependencies: []`, so `plugin vendor` takes the brick audience: six files (the three modules, LICENSE, a reduced `plugin.json` and `package.json`), no UI, no CLI, no `src/`. Total Recall's bundler gained `capability.dependencies` for this, because it used to copy every plugin dependency (here `express`, used only by the host routes) into the brick.
+- The host side keeps what is host-specific: `src/core/headscale-client.mjs` resolves the API key from the auth plugin and supplies the throttled transport, then delegates every call to the brick. `src/cli/server.mjs` imports the brick directly.
 
-What is missing:
+Evidence:
 
-- **The manifest declares no `brick` and no `capability`.** Vendoring the plugin therefore takes the whole host audience: the card, the CLI and the host-coupled modules. `headscale-client.mjs` loads the host runtime and `cli/server.mjs` imports host credentials, config and state. A project that vendors it would depend on Total Recall at runtime, which shipped apps must not.
-- **The plugin cannot test itself.** Its test script runs `test/*.test.mjs` only. The provisioning specs live under `src/` and need `vitest`, which is not installed in this repository, so they do not run here. They use an injected fake host, so they show the logic and not a real server.
-- **No evidence from the live server.** `mesh server status` reports `provisioned: false` on this machine; the control server in use was not created by this tool. The provisioning path has not been shown to produce a working server in this session.
-- **Not handled, as far as the source shows:** opening ports on a host firewall, creating the DNS record (it only checks one), and any backup outside the update step. Unverified beyond a search of the code.
+- The plugin now tests itself: `npm test` runs `node --test` (18 tests, 8 of them for the brick) and then `vitest run` (28 files, 309 tests), with `total-recall-brain`, `vitest` and `supertest` as dev dependencies and `TR_PACKAGE_ROOT` defaulting to the pinned host package.
+- A brick test fails if any capability file imports anything but a Node built-in or a sibling, or mentions the host, `TR_*` or `process.env`.
+- Vendored with the real CLI into an empty project and run with `env -i PATH=/nonexistent` and no `node_modules`: real HTTP to a loopback server minted a pre-auth key, read an unset policy as unset, surfaced a wrong key as 401, and ran an update check through an injected runner.
+- The hosted plugin, running from this source, verified the live control server through the brick client (`control.state: verified`).
 
-The brick to extract is `createControlServer({ target, exec })` with provision, update and console, plus a Headscale client with injected transport and credentials. Until then, "a new project gets its own control server" is true only on a machine that already has Total Recall.
+Still open:
+
+- **No real host has been provisioned with it.** `mesh server status` is `provisioned: false` here, and the control server in use was not made by this tool. Proving provisioning needs a fresh Debian 12+ or Ubuntu 22.04+ host with a domain pointed at it, which is the operator's call.
+- **Not handled, as far as the source shows:** opening ports on a host firewall, creating the DNS record (it only checks one), and any backup outside the update step.
 
 ## Layer 1 — Identity
 
@@ -182,7 +185,7 @@ The edge is a separate concern from the mesh and should be a separate owner: DNS
 
 ### P0 — Extract the control server as a brick
 
-Before the card, because a new developer project depends on it: declare `capability` in the manifest, move provisioning, update and console behind an injected `exec`, give the Headscale client an injected transport and credential source, run the provisioning specs from the plugin's own test script, and prove the vendored copy works with Total Recall absent. Then run it once against a real host and record the result.
+**Done as code 2026-10-24** (see "Is the control server a brick yet?"); the real-host run is still open. Before the card, because a new developer project depends on it: declare `capability` in the manifest, move provisioning, update and console behind an injected `exec`, give the Headscale client an injected transport and credential source, run the provisioning specs from the plugin's own test script, and prove the vendored copy works with Total Recall absent. Then run it once against a real host and record the result.
 
 ### P8 — The card
 

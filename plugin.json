@@ -292,5 +292,10 @@
   "distribution": {
     "tier": "official",
     "license": "open"
+  },
+  "capability": {
+    "entry": "capability/index.mjs",
+    "dependencies": [],
+    "exports": ["createControlServer", "createHeadscaleApi", "buildMeshSshPolicy", "meshTargetOf", "sshExec", "assertSecureControlUrl", "normalizeControlUrl", "shellQuote", "patchConfig", "parseChecksum", "consoleConfig"]
   }
 }

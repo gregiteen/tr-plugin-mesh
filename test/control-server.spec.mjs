@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { meshTargetOf, patchConfig, parseChecksum, provisionHeadscale, updateHeadscale, shellQuote, installConsole, updateConsole, consoleConfig } from './headscale-server.mjs';
+import { meshTargetOf, patchConfig, parseChecksum, provisionHeadscale, updateHeadscale, shellQuote, installConsole, updateConsole, consoleConfig } from '../capability/control-server.mjs';
 
 const target = { name: 'vps-1', host: '203.0.113.10', user: 'root', port: 22, domain: 'hs.example.com' };
 const SHA = 'a'.repeat(64);
