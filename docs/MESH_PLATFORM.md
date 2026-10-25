@@ -6,10 +6,15 @@ Written 2026-10-24 from the source and from live output on the Mac mini. Every r
 
 Configuring the mesh is a small job: enroll a machine, record a login, set a policy. The reason the mesh exists is what it lets everything else do. Once five machines share an address space and each can identify the others, a lot of things stop needing their own server, their own shared token or their own central catalog. This document maps what already rides on the mesh, how it rides, what is missing, and how the pieces should fit.
 
-## Four layers
+## The layers, and the edge
 
 ```
-4  Experience     what a person sees and does          the Mesh card; later Messages and Files
+   the internet
+   ─────────────────────────────────────────────────────────────────────────
+E  Edge           where private meets public          DNS, public addresses, reverse proxy, tunnels,
+                                                       TLS, bot and abuse protection
+   ─────────────── the boundary ───────────────────────────────────────────
+4  Experience     what a person sees and does          the Mesh card; later Messages and Files     what a person sees and does          the Mesh card; later Messages and Files
 3  Services       things built on the primitives       secrets, plugins, updates, scheduled work,
                                                        agents, fleet telemetry and audit, alerts
 2  Primitives     what the mesh itself provides        reach and run, presence, dispatch, file push,
@@ -18,7 +23,39 @@ Configuring the mesh is a small job: enroll a machine, record a login, set a pol
                                                        policy, grants
 ```
 
-The rule that makes this one system: **a layer uses only the layer below it.** A service asks a primitive for reach, never for a raw SSH command. A primitive asks identity who is calling, never for a shared token. Today that rule is followed in some places and not in others (see "How plugins use the mesh").
+The rule that makes this one system: **a layer uses only the layer below it, and the edge is the only place traffic crosses the boundary.** A service asks a primitive for reach, never for a raw SSH command. A primitive asks identity who is calling, never for a shared token. Today that rule is followed in some places and not in others (see "How plugins use the mesh").
+
+## The edge — where private meets public
+
+Everything above is private: reachable only by members. A site or a public endpoint is the opposite, and the two meet at the edge. The mesh matters here because it is the private path *behind* the edge: a public hostname can front a service that runs on any machine the edge can reach over the mesh.
+
+### What exists today
+
+| Piece | Where | What it does | Read operation |
+| --- | --- | --- | --- |
+| DNS and domains | domains plugin | Vercel DNS: records, registration, certificates, mail records. 51 operations. **No Cloudflare DNS.** | `domains records`, `domains list` |
+| Reverse proxy and releases | deploy plugin | blue/green slots and a proxy switch on provider hosts, with health probes | `deploy status`, `deploy probe` |
+| Tunnel | **core**, not a plugin | the server starts `cloudflared` itself, in quick-tunnel or named-tunnel mode, from wizard settings; its state is a process check | none: only `active` or `inactive` from a health response that needs authentication |
+| Public route | mesh plugin | `/api/public/plugins/:id/bundle` serves a plugin the owner chose to share, pinned by content hash | none |
+| Bot and abuse protection | security plugin | site audit and site shield, with a Turnstile verification | `security site-audit` |
+| Real bindings | core | which addresses a server actually bound, as opposed to which it was expected to bind | not a command |
+
+### How a tunnel works (from Cloudflare's documentation)
+
+A small daemon, `cloudflared`, opens **outbound-only** connections from the machine to Cloudflare. The machine needs no public address and no open inbound port. A tunnel is an object with an identifier; a public hostname is a DNS record pointing at it; routing rules map each hostname to a service the daemon can reach. Rules live either in Cloudflare (remotely managed) or in a file on the machine (locally managed). A quick tunnel gets a random temporary address, and a named tunnel is permanent and needs credentials. The documentation describes routing to local services; that a single connector can front services on other machines over the mesh follows from the design but **has not been verified here**.
+
+### Why it belongs in the picture
+
+1. **Exposure is the reverse of membership.** Trust asks who is inside. Exposure asks what is reachable from outside, under which hostname, through which machine, protected by what. Both are one boundary.
+2. **A mesh-only service must never be public.** The signing admin API is meant to listen on the mesh address only. Whether anything is bound publicly is checkable (real bindings, firewall state), and it is the check that matters most.
+3. **A tunnel gives a machine a public face without a public address.** The Mac mini and the laptop have none. A tunnel is how either could serve a site, and it widens exposure in a way no network setting shows.
+4. **The cloud server is already public.** The client reports its direct address as a public one, so whatever listens there is exposed unless the firewall says otherwise.
+
+### What is missing
+
+- No operation reads a tunnel: its name, its hostnames, the machines behind it, or whether it is connected.
+- No Cloudflare integration exists beyond launching the daemon. No DNS, no tunnel management, no access policies.
+- No single list of "everything reachable from the internet" exists. It would be built from DNS records, the public addresses of machines, tunnel routes, deploy targets and firewall audits, none of which are joined today.
 
 ## Layer 1 — Identity
 
@@ -120,9 +157,13 @@ Proposed operations: list what each machine advertises and what is approved; adv
 
 A test saturates a link, so it runs only on demand and says so. macOS ships `networkQuality` (macOS 12 and later, roughly fifteen seconds, upload and download capacity plus a responsiveness figure, with a machine-readable mode). Other systems and machine-to-machine throughput need a tool that has not been chosen or verified here. Each result is an SSSS event with its time, so the card shows "last measured" and never an always-fresh figure. Capacity also informs the file-space size limit (P3), exit-node choice (P5) and deploy transfers.
 
-### P7 — The card
+### P7 — The edge as its own owner, joined to the mesh by a public-exposure inventory
 
-The card shows the platform, not only the network: **Machines** (reach, path and presence), **Flows** (what is moving and whether it is healthy, per flow and per machine, including deployments and service health), **Placement** (what can run where), **Trust** (including exit nodes and routes), **Join**. **Messages** and **Files** are added when P2 and P3 exist, and not before, because the card never shows a feature that has no operation behind it.
+The edge is a separate concern from the mesh and should be a separate owner: DNS providers (Vercel today, Cloudflare to add), tunnels, public addresses, certificates. It may be an extension of the domains plugin with a provider abstraction, or a new plugin; that is a decision (below). Either way it consumes the machine inventory (P4) and publishes **one inventory of public exposure**: for each hostname, the record, the origin machine, the path (public address, proxy or tunnel), the protection and the last health probe. The mesh card reads that inventory and never duplicates it. Tunnel management moves out of server startup into operations with a read side.
+
+### P8 — The card
+
+The card shows the platform, not only the network: **Machines** (reach, path and presence), **Flows** (what is moving and whether it is healthy, per flow and per machine, including deployments and service health), **Placement** (what can run where), **Boundary** (members, policy, grants, exit nodes and routes on the inside; public exposure on the outside), **Join**. **Messages** and **Files** are added when P2 and P3 exist, and not before, because the card never shows a feature that has no operation behind it.
 
 ## Operations the card depends on, and which do not exist
 
@@ -134,8 +175,11 @@ The card draws only what has an operation behind it. Each missing operation belo
 | Flows, Machines | service health per node | no (route only) |
 | Flows | deployments | yes, `deploy status` |
 | Flows | transfer log | no |
-| Trust | exit nodes and routes: list, advertise, approve, use, clear | no |
-| Trust | retire a recorded machine | no |
+| Boundary | exit nodes and routes: list, advertise, approve, use, clear | no |
+| Boundary | tunnels: name, hostnames, machines behind them, connected or not | no (process check only) |
+| Boundary | public exposure inventory: hostname, origin, path, protection, probe | no |
+| Boundary | what is actually bound to a public address on each machine | partly: security audit, per machine |
+| Boundary | retire a recorded machine | no |
 | Placement, Machines | speed: run, and last result | no |
 | Messages, Files | everything in P2 and P3 | no |
 
@@ -148,3 +192,5 @@ The card draws only what has an operation behind it. Each missing operation belo
 5. Should the card be allowed to run commands and send files on the operator's behalf, or only observe and administer?
 6. Should any machine be an exit node, and if so which one? An exit node sees all the traffic of every client that uses it.
 7. Cloud deployment: does the cloud server become a registered deploy host, so that one inventory serves both?
+8. Where does the edge live: an extension of the domains plugin with a Cloudflare provider, or a new plugin? Is Cloudflare the intended long-term provider, or does it sit beside Vercel DNS?
+9. Which machines may serve publicly, and through what: a public address, the proxy, or a tunnel? Is any machine behind a home connection meant to serve a site?

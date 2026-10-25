@@ -42,7 +42,7 @@ One operator, mid-task, who suspects a machine cannot be reached, wants to know 
 | 1 | "I can't reach X" or "is everything up?" | Constant | Machines |
 | 2 | "Is what rides on the mesh actually working?" (secrets, updates, plugins, scheduled work) | Often | Flows |
 | 3 | "Where can this run?" (needs Docker, Claude, a camera, a display) | Often | Placement |
-| 4 | "Who and what is inside, and what may they do?" | Occasionally, and after any change | Trust |
+| 4 | "What is inside, what is exposed, and what may they do?" | Occasionally, and after any change | Boundary |
 | 5 | "Add a machine." | Rarely | Join |
 | 6 | "Send something to a machine or a person; see what was said." | Will be constant | Messages and Files, **when those capabilities exist** |
 
@@ -144,11 +144,20 @@ Below the matrix, **where work runs**: scheduled tasks and agent processes group
 
 **Choosing columns filters rows.** Selecting Docker and Claude shows only the machines that have both. That is the actual task, so it is the interaction.
 
-## Screen 4 — Trust
+## Screen 4 — Boundary
 
-Exit nodes and subnet routes belong here, because each one widens the boundary: an exit node sees all the traffic of every client that uses it. The section appears when the operations in `docs/MESH_PLATFORM.md` (P5) exist. Until then the card does not claim there are none, because it cannot read them; it says exit nodes are not readable.
+Two halves of one boundary, side by side on a wide card.
+
+- **Inside**: who is a member, what the policy lets members do, what each may read, and any exit node or subnet route.
+- **Outside**: what is reachable from the internet. For each public hostname, the origin machine, the path (a public address, the proxy or a tunnel), the protection and the last probe. The most important line on the whole card is any service meant to be mesh-only that is bound to a public address.
+
+The outside half draws only what can be read today: DNS records from the domains plugin matched to the public addresses of machines, deploy health, and the firewall findings of the security audit. It says plainly that tunnels, their hostnames and the machines behind them are **not readable**, because no operation reads them (see `docs/MESH_PLATFORM.md`, "The edge"). It does not say there are none.
+
+Exit nodes and subnet routes belong on the inside half, because each one widens the boundary: an exit node sees all the traffic of every client that uses it. The section appears when the operations in `docs/MESH_PLATFORM.md` (P5) exist. Until then the card does not claim there are none, because it cannot read them; it says exit nodes are not readable.
 
 The boundary: who is inside, what the policy lets them do, and what they may read.
+
+**Inside half.**
 
 - **Members.** Count of machines on the control server, including those that cannot host a login. A recorded-only record is not a member.
 - **Policy in plain words.** The ACL and SSH rules are translated into sentences from the returned policy, and any selector the card does not recognise is shown exactly as written, never guessed at. The policy in force today renders as: any member may reach any port on any member; any member may SSH to any member as a non-root user or as root. Root SSH is marked, because the CLI itself calls it discouraged. Policy editing stays on the command line, behind a dry run, and the card shows the command.
