@@ -17,7 +17,8 @@ const SOURCES = {
 };
 
 export function meshDeclarations() {
-  return JSON.parse(fs.readFileSync(new URL('../../plugin.json', import.meta.url), 'utf8')).mesh;
+  const manifest = JSON.parse(fs.readFileSync(new URL('../../plugin.json', import.meta.url), 'utf8'));
+  return { ...manifest.mesh, provides: manifest.mesh.provides.map(capability => ({ ...capability, effect: manifest.cli.subcommands.find(operation => operation.name === capability.operation)?.effect })) };
 }
 
 export function parseCliObject(text) {

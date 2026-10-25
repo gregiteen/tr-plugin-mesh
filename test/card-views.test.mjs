@@ -92,11 +92,13 @@ test('matrix filters preserve unknowns and only match confirmed capability cells
   const card = await cardWith(normal);
   await card.show('placement');
   const checkbox = card.shadowRoot.querySelector('input[aria-label="Require runtime:node"]');
+  checkbox.focus();
   checkbox.checked = true;
   checkbox.dispatchEvent(new dom.window.Event('change'));
   const rows = card.shadowRoot.querySelector('table tbody').textContent;
   assert.match(rows, /desktop/);
   assert.doesNotMatch(rows, /phone/);
+  assert.equal(card.shadowRoot.activeElement.getAttribute('aria-label'), 'Require runtime:node');
   card.remove();
 });
 test('integration matrix renders the owner manifest and actual source evidence separately', async () => {
@@ -105,6 +107,7 @@ test('integration matrix renders the owner manifest and actual source evidence s
   const matrix = card.shadowRoot.querySelector('[aria-label="Plugin integration capability matrix"]');
   assert.match(matrix.textContent, /Authentication verified/);
   assert.equal(matrix.querySelectorAll('tbody tr').length, meshDeclaration.integrations.length);
+  assert.equal(card.shadowRoot.querySelector('[aria-label="Declared mesh primitives"]').querySelectorAll('tbody tr').length, meshDeclaration.provides.length);
   assert.match(matrix.textContent, /Not checked/);
   card.remove();
 });

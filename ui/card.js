@@ -70,6 +70,7 @@ export class MeshlinkControlCard extends HTMLElement {
     super(); this.status = null; this.doctor = null; this.leader = null;
     this.errors = {}; this.views = {}; this.loading = {}; this.pings = {};
     this.screen = 'machines'; this.selected = null; this.filters = new Set();
+    this.loginDrafts = {};
     this.busy = false; this.confirmEnrollment = false;
   }
   get screens() { return [
@@ -177,6 +178,8 @@ export class MeshlinkControlCard extends HTMLElement {
   }
   paint() {
     const root = this.shadowRoot; if (!root?.querySelector('#body')) return;
+    const focused = root.activeElement;
+    const focusKey = focused && ['id', 'aria-label', 'name'].map(attribute => [attribute, focused.getAttribute(attribute)]).find(([, value]) => value);
     const verdict = meshVerdict(this.status, this.doctor, this.leader);
     root.querySelector('#verdict').textContent = verdict.text; root.querySelector('#verdict').dataset.tone = verdict.tone;
     const status = this.status;
@@ -192,6 +195,7 @@ export class MeshlinkControlCard extends HTMLElement {
     const firstRun = status?.configured === false && ['no-headscale-api-key', 'no-control-url'].includes(status.control?.reason);
     body.replaceChildren(firstRun ? this.firstRun() : this.screen === 'machines' ? this.machines(nodes) : this.screen === 'flows' ? this.flows() : this.screen === 'placement' ? this.placement(nodes) : this.screen === 'boundary' ? this.boundary(nodes) : this.join());
     root.querySelector('#foot').textContent = this.lastAttempt ? `Last refresh attempted ${this.lastAttempt}. Hardware and access records retain their own dates.` : 'No observations yet.';
+    if (focusKey) [...root.querySelectorAll('button,input,summary')].find(element => element.getAttribute(focusKey[0]) === focusKey[1])?.focus({ preventScroll: true });
   }
   presenceFor(node) {
     const source = this.views.machines?.sources?.presence;
@@ -239,7 +243,7 @@ export class MeshlinkControlCard extends HTMLElement {
     const form = this.el('form', { class: 'login-form' });
     const controls = {};
     for (const [key, label, value] of [['user', 'Login account', ''], ['host', 'SSH host', node.ip || ''], ['port', 'Port', '22'], ['identity', 'Key file path (optional)', '']]) {
-      const input = this.el('input', { name: key, value, ...(key === 'user' ? { required: '' } : {}), ...(key === 'port' ? { type: 'number', min: '1', max: '65535' } : {}) });
+      const input = this.el('input', { name: key, value: this.loginDrafts[node.ip]?.[key] ?? value, oninput: event => { (this.loginDrafts[node.ip] ||= {})[key] = event.target.value; }, ...(key === 'user' ? { required: '' } : {}), ...(key === 'port' ? { type: 'number', min: '1', max: '65535' } : {}) });
       controls[key] = input; form.append(this.el('label', { text: label }, input));
     }
     form.append(this.el('button', { type: 'submit', text: 'Record login' }));
@@ -326,7 +330,9 @@ export class MeshlinkControlCard extends HTMLElement {
       return this.el('tr', {}, this.el('th', { text: integration.id }), this.el('td', { text: integration.owner }), this.el('td', { text: integration.purpose }), this.el('td', { text: state, dataset: { tone } }), this.el('td', { text: integration.evidence }), this.el('td', { text: source?.checked_at || (integration.id === 'ssh' ? this.lastAttempt : DASH) }));
     });
     const table = this.el('table', {}, this.el('thead', {}, this.el('tr', {}, ['Integration', 'Owner', 'Declared purpose', 'Observed result', 'Evidence means', 'Attempted'].map(text => this.el('th', { text })))), this.el('tbody', {}, rows));
-    return this.section('Plugin integration matrix', this.text('Support comes from this plugin’s manifest. Read results certify only the named observation, not every action in an integration.', 'muted'), this.button('Verify integrations', () => void Promise.all(['machines', 'flows', 'boundary', 'join'].map(screen => this.readView(screen, true))), { ...(this.busy || Object.keys(this.loading).length ? { disabled: '' } : {}) }), rows.length ? this.el('div', { class: 'table-wrap', tabindex: '0', 'aria-label': 'Plugin integration capability matrix' }, table) : this.text('Manifest integration declarations were not returned.', 'muted'));
+    const primitives = list(declarations?.provides);
+    const primitiveTable = this.el('table', {}, this.el('thead', {}, this.el('tr', {}, ['Primitive', 'Operation', 'Effect', 'Observation contract'].map(text => this.el('th', { text })))), this.el('tbody', {}, primitives.map(capability => this.el('tr', {}, [capability.id, capability.operation, capability.effect || 'See command declaration', capability.observation || 'No read-back contract'].map(text => this.el('td', { text }))))));
+    return this.section('Plugin integration matrix', this.text('Support comes from this plugin’s manifest. Read results certify only the named observation, not every action in an integration.', 'muted'), this.button('Verify integrations', () => void Promise.all(['machines', 'flows', 'boundary', 'join'].map(screen => this.readView(screen, true))), { ...(this.busy || Object.keys(this.loading).length ? { disabled: '' } : {}) }), rows.length ? this.el('div', { class: 'table-wrap', tabindex: '0', 'aria-label': 'Plugin integration capability matrix' }, table) : this.text('Manifest integration declarations were not returned.', 'muted'), this.el('details', {}, this.el('summary', { text: `${primitives.length} declared mesh primitives` }), this.text('Effects come from the command declaration. This inventory grants no authority and does not certify unobserved actions.', 'muted'), this.el('div', { class: 'table-wrap', tabindex: '0', 'aria-label': 'Declared mesh primitives' }, primitiveTable)));
   }
   boundary(nodes) {
     const sources = this.views.boundary?.sources || {};
