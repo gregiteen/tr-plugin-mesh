@@ -32,7 +32,7 @@ Composed commands: `total-recall composable-cli library --json`.
 - **security** v0.3.2 · active · `total-recall security` [platforms | device | android | machine | network | fleet | status | audit | scan | harden | plugins | secure-all | encrypt | decrypt | probe | token | challenge | bot-mitigate | site-audit | site-shield]: Machine and device security as
 - **creative-search** v2.1.1 · active · `total-recall csearch` [config | query | health | engines | categories | deep | remember | stats]: SearXNG-powered creative metas
 - **decision** v0.1.2 · active · `total-recall decision` [status | run | sets | log | test]: Typed decisions (choice, binar
-- **deploy** v0.2.0 · active · `total-recall deploy` [status | stage | switch | release | rollback | retire | providers | probe | token | optimize | optimize-clean]: Zero-downtime multi-provider d
+- **deploy** v0.2.0 · active · `total-recall deploy` [status | stage | switch | release | rollback | retire | providers | hosts | probe | token | optimize | optimize-clean]: Zero-downtime multi-provider d
 - **design** v0.2.1 · active · `total-recall design` [status | tokens | css | tailwind]: Design system synthesis, token
 - **domains** v0.3.1 · active · `total-recall domains` [status | check | token | settings | view | set | list | info | add | update | remove | config | verification | claim | apex-projects | records | record | record-add | record-update | record-rm | search | availability | availability-bulk | price | price-bulk | buy | buy-many | renew | transfer-in | transfer-status | auth-code | auto-renew | nameservers | contact-schema | contact-status | order | tlds | tld | tld-price | project-list | project-get | project-add | project-update | project-remove | project-verify | project-move | certs | cert | cert-issue | cert-upload | cert-rm]: Unified Vercel DNS management,
 - **dsh** v1.1.2 · active · `total-recall dsh` [status | sessions | tools | models | model | plugins]: DeepSeek Harness (DSH) integra
@@ -104,9 +104,11 @@ Production applications must have isolated dedicated credentials, phone numbers,
 
 ---
 
-### NEVER ask the user for a credential before searching EVERY Total Recall secrets store. [never-ask-for-a-secret-before-searching-all-tr-stores]
+### One secrets store per host; search it before asking for a credential [never-ask-for-a-secret-before-searching-all-tr-stores]
 
-NEVER ask the user for a credential before searching EVERY Total Recall secrets store. The store is chosen by brain/cwd and DIFFERS per repo: global = ~/.agent/skills/total-recall/config/secrets.enc (list it with: TR_SECRETS_BRAIN=/Users/gregoryiteen/.agent/skills/total-recall total-recall auth secret list), workspace = /Users/gregoryiteen/github/.agent/skills/total-recall/config/secrets.enc, and per-repo <repo>/.agent/skills/total-recall/config/secrets.enc. Known provider keys: VERCEL_API_TOKEN, VERCEL_TEAM_ID, SMTP2GO_API_KEY, DEVELOPER_SMTP2GO_API_KEY, MAILCOW_API_KEY, DEVELOPER_MAILCOW_API_KEY, MAILCOW_URL. Keys carry a repos= binding. A key missing from one store is NOT missing everywhere - search them ALL (auth secret list + auth secret catalog) before telling the user it is gone.
+There is exactly ONE secrets store per host: the global auth store (~/.agent/skills/total-recall/config/secrets.enc on the Mini, /root/.agent/skills/total-recall/config/secrets.enc on the cloud node). Per-repo stores were a defect: the auth CLI resolved its store from the cwd, so running it inside a repo created that repo's own secrets.enc. Fixed 2026-10-25 (tr-plugin-auth 508b938): the CLI always uses the global store, TR_SECRETS_BRAIN is the only override, and --project/--layer are refused. All stray stores were merged with 'auth secret merge-store' and archived encrypted under config/store-archive/2026-10-25/ on each host. If a per-repo secrets.enc ever appears again, it is breakage: merge it and find what created it.
+
+NEVER ask Greg for a credential before searching the one store: 'total-recall auth secret list' (or 'list --json' for bindings, tags and provides; never values) and 'auth secret catalog'. Repo usage lives in each key's metadata (repos binding, tags, provides), not in separate files.
 
 ---
 
@@ -251,6 +253,12 @@ Every Total Recall release must be propagated everywhere before it counts as don
 ### Hermes must only be used through Total Recall: invoke and orchestrate Hermes through Total... [invariants-27427531]
 
 Hermes must only be used through Total Recall: invoke and orchestrate Hermes through Total Recall's harness layer (total-recall harness dispatch hermes) or cli-agents, never as an unmanaged standalone entrypoint.
+
+---
+
+### Production keys per app, developer keys for private and open-source work, tagged for monitoring [invariants-d6d813b2]
+
+Each production service owns distinct, app-named credentials bound to its repo; DEVELOPER_ and unbound keys serve private, testing and open-source work only. Tag every key's repos and usage for monitoring.
 
 ---
 

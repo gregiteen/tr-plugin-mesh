@@ -59,7 +59,7 @@ A small daemon, `cloudflared`, opens **outbound-only** connections from the mach
 
 ## Is the control server a brick yet?
 
-**Yes, as code; not yet proven against a real host.** Extracted 2026-10-24 (P0).
+**Yes, and proven against a real host.** Extracted 2026-10-24 (P0); provisioned a real server 2026-10-25.
 
 What the brick is:
 
@@ -73,10 +73,11 @@ Evidence:
 - A brick test fails if any capability file imports anything but a Node built-in or a sibling, or mentions the host, `TR_*` or `process.env`.
 - Vendored with the real CLI into an empty project and run with `env -i PATH=/nonexistent` and no `node_modules`: real HTTP to a loopback server minted a pre-auth key, read an unset policy as unset, surfaced a wrong key as 401, and ran an update check through an injected runner.
 - The hosted plugin, running from this source, verified the live control server through the brick client (`control.state: verified`).
+- Real host, 2026-10-25: a fresh DigitalOcean Ubuntu 24.04 droplet at `mesh-brick-test.gregiteen.xyz`, provisioned by the vendored brick with only `node` on PATH. Headscale v0.29.6 came up on a Let's Encrypt certificate with the console (loopback only), the first user, an API key and a pre-auth key in about 25 s; `createHeadscaleApi` read the user, minted a key and read the policy, and `update({ checkOnly: true })` reported it current. The droplet and DNS record were destroyed afterwards.
+- That run found a bug the fakes could not: the `.deb` starts Headscale at install on the example config (loopback :8080), and `systemctl enable --now` left that process running, so the written config never loaded. Provisioning now restarts the service and allows about a minute for the first certificate.
 
 Still open:
 
-- **No real host has been provisioned with it.** `mesh server status` is `provisioned: false` here, and the control server in use was not made by this tool. Proving provisioning needs a fresh Debian 12+ or Ubuntu 22.04+ host with a domain pointed at it, which is the operator's call.
 - **Not handled, as far as the source shows:** opening ports on a host firewall, creating the DNS record (it only checks one), and any backup outside the update step.
 
 ## Layer 1 — Identity
@@ -185,7 +186,7 @@ The edge is a separate concern from the mesh and should be a separate owner: DNS
 
 ### P0 — Extract the control server as a brick
 
-**Done as code 2026-10-24** (see "Is the control server a brick yet?"); the real-host run is still open. Before the card, because a new developer project depends on it: declare `capability` in the manifest, move provisioning, update and console behind an injected `exec`, give the Headscale client an injected transport and credential source, run the provisioning specs from the plugin's own test script, and prove the vendored copy works with Total Recall absent. Then run it once against a real host and record the result.
+**Done 2026-10-24; real-host run done 2026-10-25** (see "Is the control server a brick yet?"). Before the card, because a new developer project depends on it: declare `capability` in the manifest, move provisioning, update and console behind an injected `exec`, give the Headscale client an injected transport and credential source, run the provisioning specs from the plugin's own test script, and prove the vendored copy works with Total Recall absent. Then run it once against a real host and record the result.
 
 ### P8 — The card
 

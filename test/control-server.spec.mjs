@@ -76,12 +76,15 @@ describe('provisionHeadscale', () => {
     const h = host(freshRules());
     const r = await provisionHeadscale(target, { exec: h.exec, ...common });
     expect(r).toMatchObject({ controlUrl: 'https://hs.example.com', version: 'v0.30.0', user: 'owner', userId: 7, apiKey: 'hskey-api-test', preAuthKey: 'pre-key' });
-    const order = ['os-release', 'sha256sum -c', 'config-example', 'cat > /etc/headscale/config.yaml', 'configtest', 'enable --now', '/health', 'users create', 'apikeys create', 'preauthkeys create --user 7'];
+    const order = ['os-release', 'sha256sum -c', 'config-example', 'cat > /etc/headscale/config.yaml', 'configtest', 'systemctl restart headscale', '/health', 'users create', 'apikeys create', 'preauthkeys create --user 7'];
     const idx = order.map((s) => h.calls.findIndex((c) => c.script.includes(s)));
     expect(idx.every((i) => i >= 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
     expect(h.calls[idx[3]].stdin).toContain('mode: database');
     expect(h.calls.some((c) => c.script.includes(SHA))).toBe(true);
+    // Regression (real host, 2026-10-25): the package starts Headscale on the example
+    // config at install; `enable --now` kept that process, so the written config never loaded.
+    expect(h.ran(/enable --now headscale/)).toBe(false);
   });
   it('refuses a host that already has Headscale', async () => {
     const h = host([[/os-release/, ok(pre({ HEADSCALE: '/usr/bin/headscale' }))]]);
