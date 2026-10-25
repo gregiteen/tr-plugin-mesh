@@ -71,7 +71,7 @@ Four rungs, always in this order, each in one of four states: passed, failed, no
 | Rung | Question | Source | Measured |
 | --- | --- | --- | --- |
 | Control | Does the control server see it online? | `status` | now |
-| Path | Does the network path answer? | `ping` | now, from this machine |
+| Path | Does the network path answer? | `ping`, and direct or relayed once an operation exposes it | now, from this machine |
 | Login | Is an SSH login recorded for it? | `status` access | recorded, with its verification date |
 | Run | Did a command execute on it? | `doctor` | now, from this machine |
 
@@ -123,6 +123,9 @@ Job 2 is the one the first version missed entirely. The mesh's value is what it 
 | Scheduled work | which tasks exist, on which node they run, and whether placement is per node or a selected node | `user-automations list` |
 | Agents | running and recent agent processes, and the node each runs on | `agent list` |
 | Alerts | recent mesh events from the alert ledger | `alerts log` |
+| Deployments | the active slot and release of each registered deploy host; an empty list stated as "no host is registered with deploy", which is the case today | `deploy status` |
+
+Three more flows belong here and are **not drawn until an operation exists**: service health per node, exit nodes and routes, and speed. The "Operations the card depends on" table in `docs/MESH_PLATFORM.md` lists them. Deployments are read from the deploy plugin and never duplicated: the mesh owns machines, deploy owns releases.
 
 The row's headline is computed from the returned data. The fleet-update row would today read as a failure with its reason, because the last run failed on most consumers. A flow whose read operation fails says so, with the error and the time, and never reads as healthy.
 
@@ -142,6 +145,8 @@ Below the matrix, **where work runs**: scheduled tasks and agent processes group
 **Choosing columns filters rows.** Selecting Docker and Claude shows only the machines that have both. That is the actual task, so it is the interaction.
 
 ## Screen 4 — Trust
+
+Exit nodes and subnet routes belong here, because each one widens the boundary: an exit node sees all the traffic of every client that uses it. The section appears when the operations in `docs/MESH_PLATFORM.md` (P5) exist. Until then the card does not claim there are none, because it cannot read them; it says exit nodes are not readable.
 
 The boundary: who is inside, what the policy lets them do, and what they may read.
 
@@ -178,6 +183,10 @@ Every operation not on the card is listed here on purpose, so that an omission c
 ## Failure states, all first-class
 
 Control server unverified; mesh disconnected; a source unreadable (named, with its error and time); a peer's presence unavailable; a machine not on the control server; a login recorded but never verified; a rung not yet checked. None of these renders as a zero, a blank or a reassuring word.
+
+## Identity of a machine
+
+A machine is keyed by its mesh address everywhere on the card. The client reports names that differ from the node records (the cloud server as `portfolio-site`, the phone as `localhost`), so a name is a label and never a key.
 
 ## Layout and accessibility
 

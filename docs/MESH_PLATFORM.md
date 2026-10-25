@@ -38,6 +38,17 @@ The control server (Headscale) gives each machine a mesh address and lets any ma
 | File push | bytes, 256 KiB at most | stdin through SSH, written atomically, SHA-256 checked at both ends | built, push only | none: no transfer log |
 | Device capabilities | screen, microphone, camera, speaker, headless | recorded on the node record, with sources | built | `status` |
 | Leadership | which machine runs singleton work and releases secrets | pinned strategy | built | `leader` |
+| Path quality | whether a peer is reached directly or through a relay | the client's own status; a peer with a current direct address is direct, an empty one is relayed through a named region | **observed, not exposed by any mesh operation** | none |
+| Exit nodes and routes | all of a machine's internet traffic, or a whole subnet, through another machine | a machine advertises, the control server approves, a client chooses | **not built**: enrollment carries existing preferences forward, and nothing lists, advertises, approves or uses them | none |
+| Speed | measured capacity, internet and machine to machine | a deliberate test that saturates a link | **not built**: only round-trip time exists (`ping`, and an HTTP health round trip) | none |
+
+### Observed on 2026-10-24, from this machine
+
+- Path: the laptop is **direct** over IPv6 (relay region `den` as fallback); the cloud server is **direct**; the phone is **relayed only** (`den`); the Chromebook is offline. The laptop's 2.4 s round trip is therefore not a relay symptom, and nothing explains it yet.
+- Names: the client reports the cloud server as `portfolio-site` and the phone as `localhost`, while the node records call them `cloud` and `iphone`. **Machines must be keyed by mesh address, never by reported name.**
+- Exit nodes: none advertised, none in use. The Headscale client in this plugin reaches users, enrollment keys and policy only, and has no node or route endpoints.
+- This machine's client is recorded as the `sandboxed` variant. Tailscale's own comparison lists exit-node support as "yes" for both the App Store and standalone macOS builds, and "partial" for the open-source daemon, which can advertise but cannot use one. So capability depends on the variant each machine runs, and the card has to read it, not assume it.
+- Services: the cloud server's service answers `/health` with 200 in 2.0 s and the laptop's in 0.6 s. Earlier the same cloud service showed "fetch failed" in `presence`. Intermittent or a different path; not diagnosed.
 
 ## Layer 3 — Services built on the primitives
 
@@ -51,6 +62,8 @@ The control server (Headscale) gives each machine a mesh address and lets any ma
 | Fleet telemetry and audit | system-monitor, security, code-quality | metrics and findings gathered from each reachable node | built | their own CLIs |
 | Private services | signing, brain servers, pairing | services that listen on the mesh address only | built | `pairing` |
 | Alerts | operator-alerts | node offline, leader change, secret sync failed | built | `alerts log` |
+| Deployments | deploy | releases to provider hosts: blue/green slots, health probe, proxy switch, rollback, retirement. Providers are DigitalOcean, Hetzner and generic VPS | built; **on this machine it has 0 registered hosts and an unknown active slot**, so the cloud server is a mesh node here and not a deploy host | `deploy status`, `deploy probe` |
+| Service health | per-node brain servers and mesh-only services | an HTTP health request to each node's service port, taken from its node record | the route exists in the server; **no CLI read operation** | none |
 
 ## What is not built
 
@@ -95,9 +108,36 @@ A plugin declares what it provides to the mesh and what it needs from it: primit
 - Every transfer is an SSSS event with who, what, hash and outcome. That is the transfer log the card needs and today lacks.
 - `file put` stays for pushing a small file to a machine that cannot pull.
 
-### P4 — The card
+### P4 — One machine inventory, with deploy as a consumer
 
-The card shows the platform, not only the network: **Machines** (reach and presence), **Flows** (what is moving and whether it is healthy, per flow and per machine), **Placement** (what can run where), **Trust**, **Join**. **Messages** and **Files** are added when P2 and P3 exist, and not before, because the card never shows a feature that has no operation behind it.
+The mesh owns **machines and how they connect**. Deploy owns **what runs on a provider host and how it is released**. They must not each keep their own list of "the cloud server". A deploy host is a machine: its record lives with the mesh node, its role and labels (both empty today) say what it is for, and deploy reaches it through the recorded login. The mesh card then shows deployments as a flow, and the deploy card shows machines it can target, and neither owns the other's data.
+
+### P5 — Exit nodes and routes as operations
+
+Proposed operations: list what each machine advertises and what is approved; advertise an exit node or a subnet route; approve or revoke it on the control server; choose or clear an exit node on a client. Per Headscale's documentation the model is a double opt-in: the machine announces `0.0.0.0/0` and `::/0` for an exit node or a subnet range for a router, and the control server must then approve it, either by hand or through `autoApprovers` in the policy, which this plugin already edits. The documentation found describes the command-line and policy flow; no API route for approval was found, so whether it goes through the command line or an API has to be checked against the installed Headscale version. An exit node carries all of a client's traffic, so every exit node widens the trust boundary and belongs on the Trust screen.
+
+### P6 — Speed as a recorded measurement, never a live number
+
+A test saturates a link, so it runs only on demand and says so. macOS ships `networkQuality` (macOS 12 and later, roughly fifteen seconds, upload and download capacity plus a responsiveness figure, with a machine-readable mode). Other systems and machine-to-machine throughput need a tool that has not been chosen or verified here. Each result is an SSSS event with its time, so the card shows "last measured" and never an always-fresh figure. Capacity also informs the file-space size limit (P3), exit-node choice (P5) and deploy transfers.
+
+### P7 — The card
+
+The card shows the platform, not only the network: **Machines** (reach, path and presence), **Flows** (what is moving and whether it is healthy, per flow and per machine, including deployments and service health), **Placement** (what can run where), **Trust** (including exit nodes and routes), **Join**. **Messages** and **Files** are added when P2 and P3 exist, and not before, because the card never shows a feature that has no operation behind it.
+
+## Operations the card depends on, and which do not exist
+
+The card draws only what has an operation behind it. Each missing operation belongs in the owning CLI, as a read first.
+
+| Needed by | Operation | Exists |
+| --- | --- | --- |
+| Machines | path per peer: direct or relayed, and the relay region | no |
+| Flows, Machines | service health per node | no (route only) |
+| Flows | deployments | yes, `deploy status` |
+| Flows | transfer log | no |
+| Trust | exit nodes and routes: list, advertise, approve, use, clear | no |
+| Trust | retire a recorded machine | no |
+| Placement, Machines | speed: run, and last result | no |
+| Messages, Files | everything in P2 and P3 | no |
 
 ## Open decisions for the operator
 
@@ -106,3 +146,5 @@ The card shows the platform, not only the network: **Machines** (reach and prese
 3. Does a device that cannot run Total Recall, such as the phone, take part? If so, through what?
 4. How long do messages and shared-file records live?
 5. Should the card be allowed to run commands and send files on the operator's behalf, or only observe and administer?
+6. Should any machine be an exit node, and if so which one? An exit node sees all the traffic of every client that uses it.
+7. Cloud deployment: does the cloud server become a registered deploy host, so that one inventory serves both?
