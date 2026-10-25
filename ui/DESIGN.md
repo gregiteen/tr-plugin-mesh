@@ -209,3 +209,9 @@ A machine is keyed by its mesh address everywhere on the card. The client report
 ## What was wrong with the first version
 
 It joined `status` and `doctor` into one severity label, so the ladder was lost. It treated a phone's missing login as a defect. It printed raw payload states as three adjacent words. It had no notion of where the operator is, no capability view, no trust view and no way to fix what it reported. It never rendered against real data. It was a list of commands with a verdict on top.
+
+## Implemented host contract — 2026-10-25
+
+The five views now follow this design. The card reads the host's frozen permitted-operation list. The dashboard currently mounts the face read-only, so login administration and re-enrollment appear as explicit CLI handoffs there; a writable host can expose the forms and target-specific confirmation. This preserves host enforcement instead of drawing mutation buttons that cannot execute.
+
+The Placement view also renders the plugin-owned manifest integration matrix. It labels declarations separately from timestamped observations and explains what each read proves. Unknown activity, stale presence, untested capabilities, failed reads and missing configuration are distinct. Native guard contention is handled by the generic SSSS owner without dropping auth audit records. Unsupported primitive authorization, exposure/tunnel inventories and route management are not represented as implemented capabilities.

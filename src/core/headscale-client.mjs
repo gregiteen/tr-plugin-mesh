@@ -10,7 +10,8 @@ const { loadPluginModule: __loadOwnedPlugin } = await importHostModule('src/core
  * brick (`capability/headscale-api.mjs`). No control-server URL is ever
  * hardcoded — it comes from the operator's own secret entry or environment.
  */
-const { getSecretsCatalog, getSecret, defaultBrainDir } = await __loadOwnedPlugin('auth', 'secrets-store');
+const { getSecretsCatalog, getSecret } = await __loadOwnedPlugin('auth', 'secrets-store');
+const { hostSecretsBrainDir } = await __loadOwnedPlugin('auth', 'host-secrets-store');
 import { throttledFetch } from './throttled-fetch.mjs';
 import { createHeadscaleApi, assertSecureControlUrl, normalizeControlUrl, buildMeshSshPolicy } from '../../capability/headscale-api.mjs';
 
@@ -28,11 +29,11 @@ export function headscaleUrlFromEnv() {
  * Locate the operator's headscale credential without knowing its key name.
  * Any secret whose provider is `headscale` is treated as the control-server token.
  *
- * Only the explicitly selected auth store is searched. Missing credentials
- * and unlock failures never select another brain or ambient token.
+ * Auth selects its one store for this host (or explicit TR_SECRETS_BRAIN).
+ * The caller's project brain never creates or selects a second credential store.
  */
 async function locateHeadscaleKey(brainDir) {
-  const target = brainDir || defaultBrainDir();
+  const target = hostSecretsBrainDir();
 
   const local = await getSecretsCatalog(target);
   const hit = local.keys.find((k) => k.provider === 'headscale');
@@ -109,7 +110,7 @@ async function hostApi(brainDir) {
 
 /**
  * Authenticated request against the control server's API.
- * `brainDir` is required so the caller's brain scope selects the credential.
+ * Credentials always come from the auth owner's host-store selector.
  */
 export async function headscaleFetch(path, options = {}, brainDir) {
   return (await hostApi(brainDir)).request(path, options);

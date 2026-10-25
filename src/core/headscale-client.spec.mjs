@@ -1,7 +1,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const secretsStore = vi.hoisted(() => ({ getSecretsCatalog: vi.fn(), getSecret: vi.fn(), defaultBrainDir: vi.fn(() => '/fixture/auth') }));
+const secretsStore = vi.hoisted(() => ({ getSecretsCatalog: vi.fn(), getSecret: vi.fn(), defaultBrainDir: vi.fn(() => '/fixture/auth'), hostSecretsBrainDir: vi.fn(() => '/fixture/auth') }));
 vi.mock('../host-runtime.mjs', () => ({ importHostModule: vi.fn(async relative => relative === 'src/core/plugin-runtime.mjs' ? { loadPluginModule: async () => secretsStore } : relative === 'src/server/routes/_shared.mjs' ? { BRAIN_DIR: '/fixture/auth' } : {}) }));
 
 vi.mock('./throttled-fetch.mjs', () => ({
@@ -85,11 +85,11 @@ describe('resolveHeadscaleConfig', () => {
     await expect(resolveHeadscaleConfig(BRAIN)).rejects.toThrow(/not configured/i);
   });
 
-  it('never reads another brain when the selected store has no control key', async () => {
+  it('uses only the auth-owned store even when called from a project brain', async () => {
     secretsStore.getSecretsCatalog.mockResolvedValue({ keys: [] });
     await expect(resolveHeadscaleConfig(BRAIN)).rejects.toThrow(/not configured/);
     expect(secretsStore.getSecretsCatalog).toHaveBeenCalledTimes(1);
-    expect(secretsStore.getSecretsCatalog).toHaveBeenCalledWith(BRAIN);
+    expect(secretsStore.getSecretsCatalog).toHaveBeenCalledWith('/fixture/auth');
     expect(secretsStore.getSecret).not.toHaveBeenCalled();
   });
 

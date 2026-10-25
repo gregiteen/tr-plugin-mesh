@@ -17,3 +17,19 @@ test('every file the manifest references exists', () => {
   const refs = [manifest.cli?.handler, manifest.compile?.generator, manifest.ui?.design_tokens, ...(manifest.skills || []).map((s) => s.path), ...(manifest.ui?.elements || []).map((e) => e.module)].filter(Boolean);
   for (const ref of refs) assert.ok(fs.existsSync(path.join(root, ref)), `missing ${ref}`);
 });
+
+test('mesh capabilities reference actual declared operations and runtime owners', () => {
+  assert.equal(manifest.mesh.version, 1);
+  const operations = new Set(manifest.cli.subcommands.map(row => row.name));
+  for (const capability of manifest.mesh.provides) {
+    assert.ok(operations.has(capability.operation), capability.id);
+    assert.ok(manifest.runtime.modules[capability.runtime], capability.runtime);
+  }
+  for (const endpoint of manifest.mesh.endpoints) {
+    const file = manifest.runtime.modules[endpoint.runtime];
+    assert.ok(file && fs.existsSync(path.join(root, file)));
+    assert.match(endpoint.path, /^\/api\/mesh\//);
+    assert.equal(endpoint.authentication, 'mesh peer');
+  }
+  assert.equal(new Set(manifest.mesh.integrations.map(row => row.id)).size, manifest.mesh.integrations.length);
+});

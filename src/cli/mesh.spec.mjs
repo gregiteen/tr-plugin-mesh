@@ -43,6 +43,18 @@ describe('cli: mesh', () => {
     const output = logSpy.mock.calls.map((c) => c.join(' ')).join('\n');
     expect(output).toContain('No nodes found.');
   });
+  it('doctor emits one strict JSON payload and never writes login metadata', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(meshCore, 'listEnrichedMeshNodes').mockReturnValue([{ hostname: 'peer', ip: '100.64.0.99', online: true }]);
+    vi.spyOn(meshAccess, 'resolveNodeAccess').mockReturnValue({ complete: true, target: 'fixture@100.64.0.99' });
+    vi.spyOn(meshCore, 'execMeshCommand').mockResolvedValue({ success: true, stdout: 'node=/bin/node git=/bin/git', stderr: '' });
+    const write = vi.spyOn(meshCore, 'setMeshNodeAccess');
+    await meshCli(['doctor', '--json']);
+    const result = JSON.parse(log.mock.calls.map(call => call.join(' ')).join('\n'));
+    expect(result[0].runtimes).toEqual(['node', 'git']);
+    expect(result[0].tested_runtimes).toContain('docker');
+    expect(write).not.toHaveBeenCalled();
+  });
 
   it('handles policy get command when no policy is set', async () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});

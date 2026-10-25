@@ -29,6 +29,8 @@ vi.mock('../../core/mesh-activity.mjs', () => ({
 }));
 
 vi.mock('../../core/mesh.mjs', () => ({
+  meshVaultRoot: () => '/fixture/vault',
+  listEnrichedMeshNodes: vi.fn().mockReturnValue([{ hostname: 'remote-mini', ip: '100.64.0.2', online: true, brain_port: 3900 }]),
   getMeshPeers: vi.fn().mockReturnValue([
     { hostname: 'remote-mini', ip: '100.64.0.2', online: true }
   ]),
@@ -75,6 +77,7 @@ describe('mesh-presence router', () => {
     expect(res.body.active_device.active_surface).toBe('antigravity');
     expect(res.body.peers).toHaveLength(1);
     expect(res.body.peers[0].node_id).toBe('remote-mini');
+    expect(fetch).toHaveBeenCalledWith('http://100.64.0.2:3900/api/mesh/presence/local', expect.any(Object));
   });
 
   it('GET /api/mesh/presence/local returns lightweight local record', async () => {

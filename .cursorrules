@@ -81,12 +81,6 @@ DO NOT SKIP THIS. Run Total Recall CLI help and context first before doing anyth
 
 ---
 
-### Always push everything [always-push-everything]
-
-Always push everything, in every repository, without being asked and without filtering. 'Push' means the entire working tree, not only the commits I authored: stage all changes including generated files, config, lockfiles, agent surfaces and files created by other tools, commit them, and push to the remote. Never leave unpushed commits or a dirty working tree. Never ask whether to push something, and never leave pre-existing modifications behind on the reasoning that they were not mine.
-
----
-
 ### Email only ARRIVES if BOTH directions exist: OUTBOUND = a SMTP2GO-VERIFIED sender domain (SPF... [email-needs-both-outbound-sender-and-inbound-mx-mailbox]
 
 Email only ARRIVES if BOTH directions exist: OUTBOUND = a SMTP2GO-VERIFIED sender domain (SPF 'v=spf1 include:spf.smtp2go.com ~all', DKIM CNAME '<selector>._domainkey.<domain> -> dkim.smtp2go.net', return-path CNAME '<rpath>.<domain> -> return.smtp2go.net'); INBOUND = MX '<domain> -> mail.ultrachat.app' AND the domain+mailbox created in Mailcow. A verified sender alone bounces. Always 'dig MX <domain>' and check the Mailcow mailbox before declaring mail fixed. SMTP2GO free plan caps at 5 senders.
@@ -110,6 +104,16 @@ NEVER ask Greg for a credential before searching the one store: 'total-recall au
 ### Never use GitHub Actions [never-use-github-actions]
 
 Never use GitHub Actions, in any repository, for any purpose: no workflow files, no CI pipelines, no automated triggers on push or pull request. Gates and deploys stay manual — the Mac mini runs scripts/remote-gates.sh directly, and releases go through scripts/gro-ops.py stage/verify/activate over ssh. Verified 2026-10-17: removed 25 workflow files and dependabot.yml from dsh-private, including the 12 that fired automatically on push, pull_request, schedule, issues or workflow_run and sent notification email.
+
+---
+
+### Push only when Greg tells you to [push-only-on-request]
+
+Never push without Greg explicitly telling you to. Pushing and deploying cost money and are gated on his word, not on your judgment: wait for an explicit instruction to push, and never push proactively, preemptively, or "to be helpful" at the end of a task. When the work is committed and ready, stop and ask.
+
+When Greg DOES tell you to push, push EVERYTHING in that repository — the entire working tree, every dirty file, not just the files you happened to touch. Stage all changes including generated files, config, lockfiles, agent surfaces, and files created by other tools or by other agents. Commit them and push to the remote. Never leave unpushed commits or a dirty working tree behind in a repo you were told to push, and never omit pre-existing modifications on the reasoning that they were not yours.
+
+Scope: only the repositories Greg names or that are part of the current task. Never sweep unrelated repositories on the machine. The same approval gate applies to deploys, releases and any action that spends money.
 
 ---
 
@@ -179,9 +183,9 @@ Mailcow (mail.ultrachat.app) API auth comes ONLY from its own DB api table. If t
 
 ---
 
-### Nine default runtime and development plugins [all-plugins-every-repo-default]
+### One shared plugin folder, per-repository on/off [all-plugins-every-repo-default]
 
-Default bundle: auth, mesh, openwiki, composable-cli, cli-agents, code-quality, security, embeddings and git-sentinel. Include the runtime foundation and routine agent development tools in new and existing repository brains; other plugins remain optional.
+One shared plugin folder per machine. The nine defaults (auth, mesh, openwiki, composable-cli, cli-agents, code-quality, security, embeddings, git-sentinel) are installed once, in the global brain, and every repository resolves them from there. A repository never receives its own copy: it switches a shared plugin on or off with its own `plugin_record` overlay (`total-recall plugin on|off <id>` in that repository, `--all-repos` for the whole machine, `--clear` to follow the shared setting again). Copies left inside repositories by earlier releases are audited and removed with `total-recall plugin copies [--apply]`. Other plugins remain optional and may still be installed per repository.
 
 ---
 

@@ -221,3 +221,9 @@ The card draws only what has an operation behind it. Each missing operation belo
 7. Cloud deployment: does the cloud server become a registered deploy host, so that one inventory serves both?
 8. Where does the edge live: an extension of the domains plugin with a Cloudflare provider, or a new plugin? Is Cloudflare the intended long-term provider, or does it sit beside Vercel DNS?
 9. Which machines may serve publicly, and through what: a public address, the proxy, or a tunnel? Is any machine behind a home connection meant to serve a site?
+
+## Implementation update — 2026-10-25
+
+P1's descriptive contract is now present as `plugin.json.mesh`: provided primitives, consumed integration owners/evidence, served peer endpoints and placement description. The five card views consume this declaration through the read-only `mesh view <screen>` contract. Independent source envelopes preserve failed reads, partial peer states and observation timestamps. This does not implement P1's proposed per-primitive grant enforcement; no such authorization is inferred from manifest metadata.
+
+The existing file-push operation is declared, but there is still no transfer-history read. Routes, tunnels, exposure inventory, speed, messages and shared file spaces remain unsupported, and their absence is not inferred from missing telemetry. Current execution probes measure available commands and name the tested set; they do not alter access records. Auth-store selection belongs to the auth owner, and every credential read retains native audit events.

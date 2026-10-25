@@ -10,7 +10,7 @@ vi.mock('../auth.mjs', () => ({
   requireScope: () => (req, res, next) => next(),
 }));
 
-const secretsStore = vi.hoisted(() => ({ getSecretsCatalog: vi.fn(), getSecret: vi.fn(), defaultBrainDir: vi.fn(() => '/fixture/auth') }));
+const secretsStore = vi.hoisted(() => ({ getSecretsCatalog: vi.fn(), getSecret: vi.fn(), defaultBrainDir: vi.fn(() => '/fixture/auth'), hostSecretsBrainDir: vi.fn(() => '/fixture/auth') }));
 vi.mock('../../host-runtime.mjs', () => ({ importHostModule: vi.fn(async relative => relative === 'src/core/plugin-runtime.mjs' ? { loadPluginModule: async () => secretsStore } : relative === 'src/server/routes/_shared.mjs' ? { BRAIN_DIR: '/fixture/auth' } : {}) }));
 
 vi.mock('../../core/throttled-fetch.mjs', () => ({
