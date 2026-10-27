@@ -51,6 +51,9 @@ function printHelp() {
     nodes                  List mesh nodes and how to reach each one
     ssh <node> [cmd…]      Open a session using the node's recorded access
     exec <node> <cmd…>     Execute a command on a node non-interactively (--json)
+    leader [--json]        Show the elected leader and its server port
+    leader pin <ip> [--port <n>]
+                           Pin the leader node and the port its server answers on
     access <node>          Show resolved access for a node
     access <node> --user <u> [--port <n>] [--host <h>] [--identity <path>]
                            Record how to reach a node
@@ -591,7 +594,19 @@ export default async function meshCli(argv = []) {
     }
 
     if (command === 'leader') {
-      const { getLeaderInfo, isLeader } = await import('../core/leader-election.mjs');
+      const { getLeaderInfo, isLeader, setLeaderPin } = await import('../core/leader-election.mjs');
+      if (args[0] === 'pin') {
+        const ip = args[1];
+        const portIndex = args.indexOf('--port');
+        const port = portIndex >= 0 ? args[portIndex + 1] : undefined;
+        if (!ip || ip.startsWith('-')) {
+          fail('Usage: total-recall mesh leader pin <mesh-ip> [--port <leader server port>]');
+          return;
+        }
+        const pinned = setLeaderPin({ ip, port });
+        console.log(`Leader pinned to ${pinned.leaderIp}${pinned.leaderPort ? `:${pinned.leaderPort}` : ''} in ${pinned.file}`);
+        return;
+      }
       const leaderInfo = await getLeaderInfo();
       const thisIsLeader = await isLeader();
       if (args.includes('--json')) {
@@ -602,7 +617,7 @@ export default async function meshCli(argv = []) {
         console.log('No leader elected (no mesh nodes online).');
         return;
       }
-      console.log(`👑 Current Cluster Leader: ${leaderInfo.hostname} (${leaderInfo.ip})`);
+      console.log(`👑 Current Cluster Leader: ${leaderInfo.hostname} (${leaderInfo.ip}${leaderInfo.port ? `:${leaderInfo.port}` : ''})`);
       console.log(`   Strategy: ${leaderInfo.strategy}`);
       console.log(`   Local node: ${thisIsLeader ? 'LEADER (this node runs cluster workloads)' : 'FOLLOWER'}`);
       return;

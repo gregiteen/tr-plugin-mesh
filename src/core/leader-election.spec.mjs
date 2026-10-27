@@ -7,7 +7,9 @@ import {
   getLeaderInfo,
   isLeader,
   leaderPin,
+  leaderPort,
   renewLease,
+  setLeaderPin,
   releaseLease,
   tryAcquireLease,
 } from './leader-election.mjs';
@@ -182,6 +184,7 @@ describe('leader pin config fallback (bare-shell daemon)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     delete process.env.TR_LEADER_IP;
+    delete process.env.TR_LEADER_PORT;
     fs.rmSync(PIN_BRAIN_DIR, { recursive: true, force: true });
   });
 
@@ -207,6 +210,39 @@ describe('leader pin config fallback (bare-shell daemon)', () => {
       ip: NODE_C.ip,
       strategy: 'pinned-mesh-ip',
     });
+  });
+
+  it('reports the pinned leader port so followers stop assuming their own', async () => {
+    writePin(JSON.stringify({ leaderIp: NODE_C.ip, leaderPort: 3900 }));
+    vi.mocked(getMeshPeers).mockReturnValue([NODE_A, NODE_C]);
+    expect(leaderPort()).toBe(3900);
+    expect(await getLeaderInfo()).toEqual({
+      hostname: NODE_C.hostname,
+      ip: NODE_C.ip,
+      strategy: 'pinned-mesh-ip',
+      port: 3900,
+    });
+
+    process.env.TR_LEADER_PORT = '4100';
+    expect(leaderPort()).toBe(4100);
+    process.env.TR_LEADER_PORT = 'not-a-port';
+    expect(leaderPort()).toBeNull();
+  });
+
+  it('falls back to the pinned peer\'s recorded brain port', async () => {
+    writePin(JSON.stringify({ leaderIp: NODE_C.ip }));
+    vi.mocked(getMeshPeers).mockReturnValue([NODE_A, { ...NODE_C, brain_port: 3900 }]);
+    expect((await getLeaderInfo()).port).toBe(3900);
+  });
+
+  it('writes the pin and port while keeping the operator note', () => {
+    writePin(JSON.stringify({ leaderIp: NODE_A.ip, note: 'cloud leads' }));
+    const written = setLeaderPin({ ip: NODE_C.ip, port: '3900' }, PIN_BRAIN_DIR);
+    expect(written).toMatchObject({ leaderIp: NODE_C.ip, leaderPort: 3900, note: 'cloud leads' });
+    expect(leaderPin()).toBe(NODE_C.ip);
+    expect(leaderPort()).toBe(3900);
+    expect(() => setLeaderPin({ ip: 'nope' }, PIN_BRAIN_DIR)).toThrow('mesh IPv4');
+    expect(() => setLeaderPin({ ip: NODE_C.ip, port: 70000 }, PIN_BRAIN_DIR)).toThrow('Invalid leader port');
   });
 
   it('prefers TR_LEADER_IP over the file', () => {
