@@ -27,6 +27,7 @@ import {
 } from '../core/headscale-client.mjs';
 import {
   findMeshNode,
+  isSelfNode,
   listEnrichedMeshNodes,
   meshVaultRoot,
   setMeshNodeAccess,
@@ -387,6 +388,14 @@ export default async function meshCli(argv = []) {
 
       if (!node) {
         fail(`No mesh node matches "${target}".`, 'Run `total-recall mesh nodes` to list them.');
+        return;
+      }
+
+      if (isSelfNode(node)) {
+        fail(
+          `"${node.hostname}" is this machine — the mesh never tunnels a node into itself.`,
+          'Run the command locally; `mesh ssh`/`mesh exec` address peers.',
+        );
         return;
       }
 

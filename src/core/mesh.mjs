@@ -679,11 +679,53 @@ export async function patchOwnMeshNode(options = {}) {
  * @param {boolean} [options.loginShell=true]
  * @returns {Promise<{ node: string, hostname: string, ip: string, exitCode: number, success: boolean, stdout: string, stderr: string }>}
  */
+/**
+ * Is `node` the machine running this command?
+ *
+ * Every host reaches itself through its own sshd, so `mesh ssh`/`mesh exec`
+ * aimed at self is a misconfiguration, not a remote call: it burns an auth
+ * round-trip, fails under `BatchMode` when this host holds no key for its own
+ * account, and hides the real intent (work that belongs to the local machine).
+ *
+ * Identity comes only from what the local daemon and registry report: the
+ * `self` flag, an exact address, or a whole hostname under any of its MagicDNS
+ * forms. Short labels are compared for HOSTNAMES ONLY — applied to an address
+ * they would compare the first octet, which every node on a shared range has
+ * in common, and match unrelated peers. Never key on a device name, a tailnet
+ * domain or an address range.
+ */
+export function isSelfNode(node, selfOverride) {
+  if (!node) return false;
+  if (node.self) return true;
+  const self = selfOverride === undefined ? getMeshSelf() : selfOverride;
+  if (!self) return false;
+
+  const isAddress = (value) => value.includes(':') || /^\d{1,3}(\.\d{1,3}){3}$/.test(value);
+  const clean = (v) => String(v || '').replace(/\.$/, '').toLowerCase();
+  const selfValues = [self.hostname, self.ip, self.name].filter(Boolean).map(clean);
+  const selfAddresses = new Set(selfValues.filter(isAddress));
+  const selfNames = new Set(selfValues.filter((v) => !isAddress(v)));
+  const selfLabels = new Set([...selfNames].map((v) => v.split('.')[0]));
+
+  return [node.hostname, node.ip, node.name].filter(Boolean).map(clean).some((candidate) => {
+    if (selfAddresses.has(candidate)) return true;
+    if (selfNames.has(candidate)) return true;
+    // A hostname may arrive fully qualified or bare; an address may not.
+    return !isAddress(candidate) && selfLabels.has(candidate.split('.')[0]);
+  });
+}
+
 export async function execMeshCommand(target, command, options = {}) {
   const { vaultRoot = meshVaultRoot(), timeoutMs = 60_000, loginShell = true } = options;
   const node = findMeshNode(target, vaultRoot);
   if (!node) {
     throw new Error(`No mesh node matches "${target}".`);
+  }
+  if (isSelfNode(node)) {
+    throw new Error(
+      `"${node.hostname}" is this machine, and the mesh never tunnels a node into itself. `
+      + 'Run the command locally; the mesh CLI addresses peers.',
+    );
   }
   const resolved = resolveNodeAccess(node);
   if (!resolved.complete) {
