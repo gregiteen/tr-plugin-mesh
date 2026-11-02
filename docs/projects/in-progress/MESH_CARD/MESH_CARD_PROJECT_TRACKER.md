@@ -57,6 +57,11 @@ Maintain and verify `<tr-mesh-card>` as a bespoke, tokenized mesh topology conso
 | 2026-11-02T08:42:00Z | Claude Code | NR-8: bumped `package.json`, `package-lock.json`, `plugin.json` to 0.2.6; `total-recall compile` refreshed surfaces (mesh v0.2.6) | Surfaces current |
 | 2026-11-02T08:44:00Z | Claude Code | NR-8: release gates on Gregorys-Mac-mini.local: `npm test`; `npm pack --dry-run` | rc=0; node:test 39/39, vitest 361/361; 57 files, no specs/tests/docs/.agent |
 | 2026-11-02T08:45:00Z | Claude Code | NR-8: found Total Recall `pruneReplacementArchives` follows symlinks, so `plugin install --replace` over a linked install would delete the linked checkout's `node_modules`; the mini's link is left as is (it already serves the release) | Raised as a follow-up for the total-recall repo |
+| 2026-11-02T08:23:00Z | Claude Code | NR-8: commits `46eb51c` (track propagated `.agent/skills`) and `6824a48` (Release 0.2.6); tags `v0.2.5`→a332783, `v0.2.6`→6824a48; `git push origin main v0.2.5 v0.2.6` | rc=0; origin/main 6824a48, both tags on origin |
+| 2026-11-02T08:24:40Z | Claude Code | NR-8: `npm publish` | `+ tr-plugin-mesh@0.2.6`; `npm view` 0.2.6 latest, gitHead 6824a48 |
+| 2026-11-02T08:25:00Z | Claude Code | NR-8: Mac mini — install is a symlink to this checkout, left as is | `plugin info mesh` v0.2.6 valid; `mesh exec portfolio-site hostname` → `mail` (rc 0) |
+| 2026-11-02T08:25:10Z | Claude Code | NR-8: MacBook — `total-recall plugin install https://github.com/gregiteen/tr-plugin-mesh.git --replace --global`, detached (the plugin runner kills `mesh exec` after 30 s) | rc=0; v0.2.6 from git, valid, express installed; from the MacBook `mesh exec portfolio-site hostname` → `mail` |
+| 2026-11-02T08:25:10Z | Claude Code | NR-8: cloud droplet — same git-URL install, detached | Plugin files, deps and record written by 08:25 (`plugin info` v0.2.6 from git, valid); post-install recompile across the droplet's brains (Ollama embeddings) still running at 08:34, log `/tmp/mesh-0.2.6-install.log`; `mesh exec portfolio-site` refused as self, `mesh access 6` → `greg@100.64.0.6` |
 
 ## ⏳ Phase 5: Live Visual Inspection & Release Gate
 Goal: Verify live visual rendering on dark dashboard and obtain release approval.
