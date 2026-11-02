@@ -35,6 +35,27 @@ describe('mesh status', () => {
     expect(getMeshPeers({ includeSelf: true })).toHaveLength(2);
     expect(spawnSync).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps the machine-reported hostname and every address beside the DNS name', () => {
+    // The control server lists a node under the hostname it reports, which
+    // differs from its DNS name once renamed; dropping it here is what made a
+    // listed name unresolvable.
+    const renamed = {
+      Self: status.Self,
+      Peer: {
+        a: { HostName: 'portfolio-site', DNSName: 'cloud.mesh.', TailscaleIPs: ['100.64.0.1', 'fd7a:115c:a1e0::1'], Online: true },
+      },
+    };
+    vi.mocked(spawnSync).mockReturnValue({ status: 0, stdout: JSON.stringify(renamed) });
+    expect(getMeshPeers()).toEqual([
+      expect.objectContaining({
+        hostname: 'cloud.mesh',
+        os_hostname: 'portfolio-site',
+        ip: '100.64.0.1',
+        ips: ['100.64.0.1', 'fd7a:115c:a1e0::1'],
+      }),
+    ]);
+  });
 });
 
 describe('ensureMeshNodeEntities', () => {

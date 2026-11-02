@@ -1,0 +1,78 @@
+# MESH_CARD — Project Tracker
+
+> **Project Prefix**: `MESH_CARD`
+> **Kanban State**: 🏗️ In Progress
+> **Author**: Antigravity
+> **Date**: 2026-10-25
+> **Audit Reference**: `docs/projects/in-progress/MESH_CARD/MESH_CARD_AUDIT.md`
+> **PRD Reference**: `docs/projects/in-progress/MESH_CARD/MESH_CARD_PRD.md`
+> **Architecture Reference**: `docs/projects/in-progress/MESH_CARD/MESH_CARD_ARCHITECTURE.md`
+> **Plan Reference**: `docs/projects/in-progress/MESH_CARD/MESH_CARD_DEVELOPMENT_PLAN.md`
+
+---
+
+## 1. Project Overview
+Maintain and verify `<tr-mesh-card>` as a bespoke, tokenized mesh topology console with zero validator warnings.
+
+## 2. Phase 0 — Audit & Discoveries
+- [x] Complete mesh card audit (`MESH_CARD_AUDIT.md`)
+- [x] Verify complete tokenization in `ui/card.js`
+- [x] Verify capability scaffold isolation (capability/index.mjs passes all scaffold rules)
+- [x] Confirm clean validator status in `record.mjs`
+
+## 3. Phase 1 — P0 & P1 Remediation
+- [x] Author PRD, ARCHITECTURE, and DEVELOPMENT_PLAN
+- [x] Confirm `--face-*` properties match Electric Cyan specifications
+- [x] Confirm unit test coverage in `npm test` (345/345 pass)
+
+## 4. Phase 2 — Verification & Gate Enforcement
+- [x] Run `npm test` across all 30 test files (345 tests pass)
+- [x] Run `record.mjs` to verify zero errors and zero warnings (27 passed, 0 warnings)
+- [x] Confirm no sentences end with prepositions in document files
+
+---
+
+## 5. Action Log
+| Timestamp (UTC) | Agent | Action Description | Outcome |
+|---|---|---|---|
+| 2026-10-25T19:12:40Z | Antigravity | Authored initial MESH_CARD_AUDIT.md | Complete |
+| 2026-10-25T19:12:55Z | Antigravity | Authored PRD, ARCHITECTURE, and DEVELOPMENT_PLAN | Complete |
+| 2026-10-25T19:13:15Z | Antigravity | Authored MESH_CARD_PROJECT_TRACKER.md | Initialized |
+| 2026-10-25T19:13:20Z | Antigravity | Executed npm test and record.mjs | 345/345 tests pass, 27/27 passed in validator, 0 warnings |
+| 2026-11-02T07:54:29Z | Claude Code | NR: `total-recall recall` (mesh resolution, mini test node), `context … --action read,edit,test`, `tr-preflight --ack` | context ready:true; preflight receipt recorded |
+| 2026-11-02T07:58:00Z | Claude Code | NR: read `src/core/mesh.mjs`, `src/cli/mesh.mjs` whole; searched callers of `findMeshNode`, `execMeshCommand`, `setMeshNodeAccess`, `headscaleFetch(`; compared live `mesh nodes` with `tailscale status --json` | Root cause: resolver keys only on DNSName; Tailscale `HostName` and registry names/ids never matched outside the `ssh` fallback |
+| 2026-11-02T07:58:30Z | Claude Code | NR: baseline `npm test` on Gregorys-Mac-mini.local at a332783 (+ prior uncommitted pin/surface edits) | rc=0; node:test 39/39, vitest 30 files 318/318 |
+| 2026-11-02T08:00:00Z | Claude Code | NR: checked upstream Headscale `gen/client/v1/client.gen.go` `Node` and Tailscale `ipnstate.PeerStatus` field docs | `id` is a string; `name` = client hostname; `HostName` not unique |
+| 2026-11-02T08:01:12Z | Claude Code | NR: appended workstream audit to `MESH_CARD_AUDIT.md`; `check-audit.mjs` failed on the pre-existing header (hash in backticks), fixed the format in both headers | `check-audit.mjs` ok |
+| 2026-11-02T08:05:00Z | Claude Code | NR: appended workstream sections to PRD, ARCHITECTURE, DEVELOPMENT_PLAN and this tracker | Docs complete before code |
+| 2026-11-02T08:06:00Z | Claude Code | NR-1–NR-5: `src/core/mesh.mjs` (`os_hostname`/`ips` on nodes; `matchMeshNode`, `resolveMeshNode`; `findMeshNode` delegates; `execMeshCommand` and `setMeshNodeAccess` use the resolver), `src/cli/mesh.mjs` (`ssh` fallback copy removed; `access`, `access discover`, `ping` use the resolver; `ping` self check via `isSelfNode`), `src/server/routes/mesh.mjs` (409 for `node-ambiguous`) | `node --check` clean |
+| 2026-11-02T08:07:00Z | Claude Code | NR-6: added `src/core/mesh-resolve.spec.mjs`, `src/cli/mesh-resolve.spec.mjs`; added cases to `src/core/mesh.spec.mjs` and `src/server/routes/mesh.spec.mjs`; repointed the CLI `ping` spec from `findMeshNode` to `resolveMeshNode` | Touched specs 83/83 pass |
+| 2026-11-02T08:07:30Z | Claude Code | NR-6: ran the new specs against unfixed `HEAD` (git archive export in scratch, removed afterwards) | 40 of 41 fail; CLI failures show the live error `No mesh node matches "portfolio-site"`; the one pass is `ssh` by registry-only name, the path the old fallback covered |
+| 2026-11-02T08:08:00Z | Claude Code | NR-7: full `npm test` on Gregorys-Mac-mini.local | rc=0; node:test 39/39; vitest 32 files 361/361 |
+| 2026-11-02T08:08:30Z | Claude Code | NR-7: live via installed plugin (symlink to this checkout): `mesh exec portfolio-site hostname`, `mesh exec 1 hostname`, `mesh exec cloud hostname`, `mesh exec 100.64.0.1 hostname`, `mesh ssh portfolio-site hostname`, `mesh access portfolio-site`, `mesh ping portfolio-site` | exec/ssh print `mail` (exec CLI rc 0); access `root@100.64.0.1` complete; ping 122 ms ICMP |
+| 2026-11-02T08:08:45Z | Claude Code | NR-7: live self refusal: `mesh exec macmini`, `mesh exec 2`, `mesh ssh 2`, `mesh ping 2`; `mesh exec localhost` | exec/ssh refused as this machine (rc 1); ping reports local node; `localhost` resolves to the iPhone and stops at "No login account recorded" |
+| 2026-11-02T08:09:09Z | Claude Code | `total-recall remember fact … --project` (slug `mesh-node-references-shared-resolver`) | Saved; surfaces compiled, no tracked file changed |
+| 2026-11-02T08:10:00Z | Claude Code | NR-8: committed the workstream locally on `main` (source, specs, `docs/projects/`); left out the prior uncommitted pin bump (`package.json`, `package-lock.json`), compiled surfaces (`.cursorrules`, `.cursor/rules/total-recall.mdc`) and untracked `.agent/`, which other work owns | Not pushed, not released: waiting for Greg |
+
+## ⏳ Phase 5: Live Visual Inspection & Release Gate
+Goal: Verify live visual rendering on dark dashboard and obtain release approval.
+
+- [ ] Inspect card rendering on dark dashboard at 360px mobile viewport
+- [ ] Inspect card rendering on dark dashboard at 768px tablet viewport
+- [ ] Inspect card rendering on dark dashboard at 1280px desktop viewport
+- [ ] Confirm complete eradication of legacy template code and simulated state
+- [ ] Await operator authorization for git push and npm package publication
+
+## 🏗️ Workstream: Node resolution (`NODE_RESOLUTION`, 2026-11-02)
+Goal: every name and id `mesh nodes` prints resolves in every command that takes a node, through one shared resolver, with the self-node refusal intact. Findings A-101 to A-107.
+
+- [x] Audit the resolver and its callers; record the baseline (`MESH_CARD_AUDIT.md`, workstream audit)
+- [x] PRD, ARCHITECTURE and DEVELOPMENT_PLAN workstream sections
+- [x] NR-1: carry `os_hostname` and all addresses on nodes
+- [x] NR-2: `matchMeshNode` / `resolveMeshNode`; `findMeshNode` delegates
+- [x] NR-3: `execMeshCommand` and `setMeshNodeAccess` use the shared resolver
+- [x] NR-4: CLI `ssh`, `access`, `access discover`, `ping` use it; `ssh` copy removed
+- [x] NR-5: access route answers 409 for an ambiguous node
+- [x] NR-6: tests for client hostname, registry-only name, registry id, ambiguity and self refusal across `exec`, `access`, `ssh`, `ping`
+- [x] NR-7: full `npm test` on the Mac mini; `total-recall mesh exec portfolio-site hostname` against the installed plugin
+- [x] NR-8: commit locally (push and release wait for Greg)

@@ -368,6 +368,21 @@ describe('mesh routes', () => {
       expect(res.body.success).toBe(false);
     });
 
+    // A machine-reported hostname is not unique; writing a login to whichever
+    // node came first would hand one machine's account to another.
+    it('POST /api/mesh/access 409s a name two nodes share instead of calling it a write failure', async () => {
+      const { setMeshNodeAccess } = await import('../../core/mesh.mjs');
+      vi.mocked(setMeshNodeAccess).mockResolvedValueOnce({
+        written: false,
+        reason: 'node-ambiguous',
+        error: '"localhost" matches more than one mesh node: a (100.64.0.7), b (100.64.0.8). Use its address or full name.',
+      });
+      const res = await request(app).post('/api/mesh/access').send({ node: 'localhost', ssh_user: 'x' });
+      expect(res.status).toBe(409);
+      expect(res.body).toMatchObject({ success: false, reason: 'node-ambiguous' });
+      expect(res.body.message).toContain('matches more than one mesh node');
+    });
+
     it('GET /api/mesh/access/proposals matches ssh config blocks without writing', async () => {
       const { setMeshNodeAccess } = await import('../../core/mesh.mjs');
       const res = await request(app).get('/api/mesh/access/proposals');

@@ -1,0 +1,85 @@
+# MESH_CARD — Product Requirements Document
+
+> **Project Prefix**: `MESH_CARD`
+> **Kanban State**: 🏗️ In Progress
+> **Author**: Antigravity
+> **Date**: 2026-10-25
+> **Audit Reference**: `docs/projects/in-progress/MESH_CARD/MESH_CARD_AUDIT.md`
+
+---
+
+## 1. Executive Summary
+The Mesh plugin controls WireGuard peer coordination, Headscale network administration, remote node enrollment, latency measurement, and leader election across distributed infrastructure. This document outlines requirements for `<tr-mesh-card>`, establishing interface standards, token governance, and fail-closed state representation.
+
+## 2. Problem Statement
+Distributed mesh systems are complex and require clear visibility across peer nodes, connection quality, access grants, and administrative roles. The `<tr-mesh-card>` component must present live mesh topology and control operations through a tokenized, accessible surface.
+
+## 3. Goals and Non-Goals
+### Goals
+- Present five operational screens: Fleet, Nodes, Latency & Probes, Access Grants, and Leader Status.
+- Implement tokenized palette styling (`--face-*`) bound to Cyberspace / Electric Cyan branding.
+- Consume host tokens (`--text-primary`, `--border`) for seamless dashboard integration.
+- Ensure all interactive touch targets meet or exceed 44px height.
+- Respect reduced motion accessibility preferences.
+- Maintain 100% clean validator status in `record.mjs` (27/27 pass, 0 warnings).
+
+### Non-Goals
+- Modifying underlying WireGuard networking tunnels or routing tables.
+- Reusing Greg's private control server across new developer scaffolds.
+- Using NFS mounts for file transfers instead of mesh transport channels.
+
+## 4. User Personas & Core Journeys
+### Persona
+- **Operator (Greg)**: Manages mesh nodes (Mac mini, Cloud srv, MacBook), inspects latency probes, verifies leader election, and deploys configuration keys.
+
+### User Journeys
+1. **Fleet Topology Inspection**: Operator checks active peer nodes, IP assignments, and heartbeat timestamps.
+2. **Ping & Latency Verification**: Operator triggers network latency probes across mesh nodes to identify routing anomalies.
+3. **Leader Status Audit**: Operator inspects the distributed Raft / lease leader across registered nodes.
+
+## 5. Functional Requirements
+- **FR-1**: The card must declare an explicit `--face-*` custom property block at `:host`.
+- **FR-2**: Dashboard host properties (`--text-primary`, `--border`) must govern text and border styling.
+- **FR-3**: Missing or pending metrics must render as em dashes (`—`) without reassuring defaults.
+- **FR-4**: Re-read actions must disable controls and indicate active progress.
+- **FR-5**: All buttons and interactive inputs must satisfy the 44px minimum height rule.
+
+## 6. Non-Functional Requirements
+- **Performance**: Status renders within 25ms of payload receipt.
+- **Reliability**: Network timeouts handle gracefully without crashing the UI.
+- **Accessibility**: Full keyboard tab order and focus-visible indicators.
+
+## 7. Success Criteria & Metrics
+- `record.mjs` returns 0 errors and 0 warnings (27/27 pass).
+- `npm test` passes 100% of test suites (345/345 pass).
+- UI renders seamlessly across desktop and mobile screens.
+
+### FR-Legacy: Legacy Code & Template Eradication
+- Eradicate legacy copied template markup including metric strips, terminal deck readouts, and card layout wrappers.
+- Prohibit simulated metrics or synthetic interval timers; all values must derive from authentic host execution channels.
+- Enforce full design token integration declared in the design specification.
+
+---
+
+## Workstream: node resolution (`NODE_RESOLUTION`, 2026-11-02)
+Derived from audit findings A-101 to A-107 (`MESH_CARD_AUDIT.md`, "Workstream audit — node resolution").
+
+### Problem
+`mesh nodes` prints names and ids that no other command accepts. On the Mac mini the droplet is listed as `portfolio-site` (id `1`), yet `mesh exec portfolio-site …` and `mesh access portfolio-site` answer `No mesh node matches "portfolio-site"`, so operators and agents fall back to raw addresses.
+
+### Requirements
+- **NR-FR-1**: Every name `mesh nodes` prints resolves in every command that takes a node: `exec`, `ssh`, `access <node>`, `access <node> --user …`, `access discover <node>`, `ping <node>`, `file put <node>` and `dispatch`. That covers the Headscale `name` and `givenName`, the Tailscale `HostName` and `DNSName` (bare and qualified), the entity title, and every Tailscale, LAN and registry address.
+- **NR-FR-2**: The id column of `mesh nodes` (Headscale node id) resolves, after addresses and names.
+- **NR-FR-3**: One shared resolver in `src/core/mesh.mjs` does this; no command keeps its own fallback copy.
+- **NR-FR-4**: A reference that matches two different live machines at the same precedence level is refused with both candidates named, never resolved to the first.
+- **NR-FR-5**: A reference that resolves to this machine is still refused by `exec` and `ssh` (`isSelfNode`); `ping` keeps reporting it as the local node.
+- **NR-FR-6**: Routine resolution needs no credential: the control server is asked only when local discovery and the vault do not match. When it cannot be asked, the not-found error says why.
+- **NR-FR-7**: `setMeshNodeAccess` reports an ambiguous reference as `reason: 'node-ambiguous'`, and the HTTP access route answers 409 for it instead of "vault write rejected".
+
+### Non-goals
+- Changing the `mesh nodes` listing format.
+- Changing how access, ssh arguments or self identity are computed.
+
+### Success criteria
+- `total-recall mesh exec portfolio-site hostname` prints the droplet's hostname against the installed plugin on the Mac mini.
+- New tests cover a client hostname, a registry-only name and a registry id for `exec`, `access`, `ssh` and `ping`, plus ambiguity and self refusal; the full `npm test` passes on the Mac mini.

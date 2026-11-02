@@ -87,12 +87,13 @@ describe('cli: mesh', () => {
 
   it('handles ping command for a single node', async () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
-    vi.spyOn(meshCore, 'findMeshNode').mockReturnValue({
+    vi.spyOn(meshCore, 'resolveMeshNode').mockResolvedValue({
       hostname: 'test-node',
       ip: '100.64.0.99',
       online: true,
       self: false,
     });
+    vi.spyOn(meshCore, 'isSelfNode').mockReturnValue(false);
     const throttled = await import('../core/throttled-fetch.mjs');
     vi.spyOn(throttled, 'throttledFetch').mockResolvedValue({
       ok: true,
