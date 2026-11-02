@@ -20,36 +20,36 @@ Composed commands: `total-recall composable-cli library --json`.
 - **cli-agents** v0.2.0 · active · `total-recall cli-agents` [status | catalog | nodes | inspect | run-command | runtime | dispatch | docs-status | docs-refresh | docs-ensure | maintenance | setup | docs-sources | docs-read | docs-search]: Discover, configure, document
 - **code-quality** v0.2.2 · active · `total-recall code-quality` [report | snapshot | gate | config | detect | init]: Fail-closed deterministic code
 - **composable-cli** v0.2.2 · active · `total-recall composable-cli` [status | create | read | update | remove | list | show | history | rollback | test | promote | library]: Dynamic agent command composit
-- **embeddings** v0.1.0 · active · `total-recall embeddings` [status | models | pull | benchmark | coverage]: Local embedding model manageme
-- **git-sentinel** v1.1.2 · active · `total-recall git-sentinel` [audit | diff]: Worktree hygiene, branch inspe
-- **mesh** v0.2.2 · active · `total-recall mesh` [file | status | view | nodes | doctor | ssh | exec | access | ping | leader | enroll | preauthkey | policy | probe | token | presence | dispatch | server | grants]: Control-server mesh administra
-- **openwiki** v0.1.1 · active · `total-recall openwiki` [status | hubs | ingest | probe]: Multi-repo knowledge graph and
-- **security** v0.3.2 · active · `total-recall security` [platforms | device | android | machine | network | fleet | status | audit | scan | harden | plugins | secure-all | encrypt | decrypt | probe | token | challenge | bot-mitigate | site-audit | site-shield]: Machine and device security as
 - **creative-search** v2.1.1 · active · `total-recall csearch` [config | query | health | engines | categories | deep | remember | stats]: SearXNG-powered creative metas
 - **decision** v0.1.2 · active · `total-recall decision` [status | run | sets | log | test]: Typed decisions (choice, binar
 - **deploy** v0.2.0 · active · `total-recall deploy` [status | stage | switch | release | rollback | retire | providers | hosts | probe | token | optimize | optimize-clean]: Zero-downtime multi-provider d
 - **design** v0.2.1 · active · `total-recall design` [status | tokens | css | tailwind]: Design system synthesis, token
 - **domains** v0.3.1 · active · `total-recall domains` [status | setup | mail | agent | billing | check | token | settings | view | set | list | info | add | update | remove | config | verification | claim | apex-projects | records | record | record-add | record-update | record-rm | search | availability | availability-bulk | price | price-bulk | buy | buy-many | renew | transfer-in | transfer-status | auth-code | auto-renew | nameservers | contact-schema | contact-status | order | tlds | tld | tld-price | project-list | project-get | project-add | project-update | project-remove | project-verify | project-move | certs | cert | cert-issue | cert-upload | cert-rm]: Unified DNS management, domain
 - **dsh** v1.1.2 · active · `total-recall dsh` [status | sessions | tools | models | model | plugins]: DeepSeek Harness (DSH) integra
+- **embeddings** v0.1.0 · active · `total-recall embeddings` [status | models | pull | benchmark | coverage]: Local embedding model manageme
+- **git-sentinel** v1.1.2 · active · `total-recall git-sentinel` [audit | diff]: Worktree hygiene, branch inspe
 - **hermes** v0.2.0 · active · `total-recall hermes` [status | dispatch | gateway | skills | plugins | tools | model | config | auth]: Hermes Agent runtime: monitor
-- **image-generator** v0.1.2 · active · `total-recall image-generator` [generate | models]: Visual asset studio for brandi
+- **image-generator** v0.1.2 · active · `total-recall image-generator` [generate | job | jobs | cancel | models | providers | status | describe | image | delete | pin | unpin | pins | provider]: Generate images through any co
 - **maps** v0.1.2 · active · `total-recall maps` [status | geocode | reverse | places | route | probe | token]: Location and mapping tools for
 - **marketing** v0.1.0 · active · `total-recall marketing` [status | brand | lint | seo-audit | links | campaigns]: Brand vision, copy compliance
+- **mesh** v0.2.6 · active · `total-recall mesh` [file | status | view | nodes | doctor | ssh | exec | access | ping | leader | enroll | preauthkey | policy | probe | token | presence | dispatch | server | grants]: Control-server mesh administra
 - **okf** v0.1.1 · active · `total-recall okf` [status | validate | schemas | probe | export | import | lint | project]: Open Knowledge Framework schem
 - **openclaw** v0.1.0 · active · `total-recall openclaw` [status | sync | channels | skills | gateway]: OpenClaw agent runtime: gatewa
+- **openwiki** v0.1.6 · active · `total-recall openwiki` [status | hubs | ingest | bootstrap | probe | refresh]: Multi-repo knowledge graph and
 - **operator-alerts** v1.0.2 · active · `total-recall alerts` [send | test | config | log]: Operator alert dispatcher acro
 - **phone** v0.1.1 · active · `total-recall phone` [session | numbers | status | jobs | health | run | call | message | contact | voicemail | agent | settings | compliance]: Telephony, direct line invento
 - **phone-companion** v0.3.1 · active · `total-recall phone-companion` [status | download | start | notify]: Gro CRM mobile companion (http
+- **security** v0.3.3 · active · `total-recall security` [platforms | device | android | machine | network | fleet | status | audit | scan | harden | plugins | secure-all | encrypt | decrypt | probe | token | challenge | bot-mitigate | site-audit | site-shield]: Machine and device security as
 - **signing** v0.2.2 · active · `total-recall signing` [status | admin-api | account | token]: Digital agreement signing engi
 - **skill-manager** v1.1.3 · active · `total-recall skill-manager` [configure | status | audit | optimize | route]: Conservative skill optimizatio
 - **sticker-generator** v1.0.1 · active · `total-recall sticker-generator` [status | catalog | generate | upscale | quote | submit | orders]: High-quality sticker generator
 - **stripe** v0.1.3 · active · `total-recall stripe` [status | checkout | payment-intent | webhook | refund | probe | token]: Payment processing, checkout s
-- **system-monitor** v1.1.2 · active · `total-recall system-monitor` [status | sample | nodes | fleet]: Host load and memory telemetry
+- **system-monitor** v1.1.3 · active · `total-recall system-monitor` [status | sample | nodes | fleet]: Host load and memory telemetry
 - **text** v0.1.1 · active · `total-recall text` [threads | get | cancel | numbers | ingest | status | send | history | verify]: Direct SMS/MMS messaging, numb
 - **tickets** v0.1.1 · active · `total-recall tickets` [status | tiers | list | issue | hold | scan | verify | summary | pass]: Tiered ticket types, holds, re
 - **tr-transcribe** v0.1.2 · active · `total-recall tr-transcribe` [status | transcribe]: Speech-to-text audio file tran
 - **translator** v0.1.2 · active · `total-recall translator` [status | locales | scan | translate | probe | token]: Automated multilingual transla
-- **user-automations** v1.0.3 · active · `total-recall user-automations` [list]: Shows installed scheduled plug
+- **user-automations** v1.0.3 · active · `total-recall user-automations` [list | status | show | cancel]: Inspect automation sources, tr
 
 
 
@@ -97,6 +97,12 @@ When consolidating project trackers, first transfer all unfinished work and evid
 ### Always web search current documentation before planning or implementation [invariants-23eff2fb]
 
 Always search the web for current official documentation before beginning any planning, architecture, project documentation, or implementation task. Never create project documents or plan integrations without verifying the latest documentation first.
+
+---
+
+### If you notice anything broken, fix it immediately or include it in the active project and... [invariants-718c0fdc]
+
+If you notice anything broken, fix it immediately or include it in the active project and complete the fix as part of that project.
 
 ---
 
@@ -325,6 +331,18 @@ pm2 keeps the environment a process was first started with and lets it override 
 ### Reading the mandatory Total Recall and SSSS skills is enforced by the fail-closed command... [invariants-71985461]
 
 Reading the mandatory Total Recall and SSSS skills is enforced by the fail-closed command 'total-recall tr-preflight', never by the advisory 'tr-first'. Run 'tr-preflight --check' before task work; it exits 1 until 'tr-preflight --ack' records a fresh receipt matching both skill hashes.
+
+---
+
+### Latency claims for authenticated endpoints must be measured through the authenticated path (npm... [invariants-80fa1905]
+
+Latency claims for authenticated endpoints must be measured through the authenticated path (npm run jsn -- <cmd> for JSN). An unauthenticated curl returning 401 in ~0.1s measures nothing and must never be reported as the endpoint's latency. Verified 2026-10-29: 'public /api/jsn/today 11.06s' was a 401, while the real authenticated call is 2.2-3.0s.
+
+---
+
+### Design from first principles for the requested outcome. [invariants-d4e014d9]
+
+Design from first principles for the requested outcome. Treat existing code as evidence, retaining it only when its verified value justifies reuse; replace inferior implementations rather than preserving legacy behavior.
 
 ---
 

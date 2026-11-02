@@ -53,6 +53,10 @@ Maintain and verify `<tr-mesh-card>` as a bespoke, tokenized mesh topology conso
 | 2026-11-02T08:08:45Z | Claude Code | NR-7: live self refusal: `mesh exec macmini`, `mesh exec 2`, `mesh ssh 2`, `mesh ping 2`; `mesh exec localhost` | exec/ssh refused as this machine (rc 1); ping reports local node; `localhost` resolves to the iPhone and stops at "No login account recorded" |
 | 2026-11-02T08:09:09Z | Claude Code | `total-recall remember fact … --project` (slug `mesh-node-references-shared-resolver`) | Saved; surfaces compiled, no tracked file changed |
 | 2026-11-02T08:10:00Z | Claude Code | NR-8: committed the workstream locally on `main` (source, specs, `docs/projects/`); left out the prior uncommitted pin bump (`package.json`, `package-lock.json`), compiled surfaces (`.cursorrules`, `.cursor/rules/total-recall.mdc`) and untracked `.agent/`, which other work owns | Not pushed, not released: waiting for Greg |
+| 2026-11-02T08:40:00Z | Claude Code | NR-8: Greg approved in this session ("Yes, release 0.2.6"; "Commit it" for `.agent/skills`). Found npm 0.2.5 published from a332783 with no `v0.2.5` tag and `plugin.json` left at 0.2.4 | Release is 0.2.6; tag v0.2.5 added at a332783 |
+| 2026-11-02T08:42:00Z | Claude Code | NR-8: bumped `package.json`, `package-lock.json`, `plugin.json` to 0.2.6; `total-recall compile` refreshed surfaces (mesh v0.2.6) | Surfaces current |
+| 2026-11-02T08:44:00Z | Claude Code | NR-8: release gates on Gregorys-Mac-mini.local: `npm test`; `npm pack --dry-run` | rc=0; node:test 39/39, vitest 361/361; 57 files, no specs/tests/docs/.agent |
+| 2026-11-02T08:45:00Z | Claude Code | NR-8: found Total Recall `pruneReplacementArchives` follows symlinks, so `plugin install --replace` over a linked install would delete the linked checkout's `node_modules`; the mini's link is left as is (it already serves the release) | Raised as a follow-up for the total-recall repo |
 
 ## ⏳ Phase 5: Live Visual Inspection & Release Gate
 Goal: Verify live visual rendering on dark dashboard and obtain release approval.
