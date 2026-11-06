@@ -85,6 +85,33 @@ describe('cli: mesh', () => {
     expect(output).toContain('Current Cluster Leader: cloud.mesh');
   });
 
+  it('keeps leader status read-only and requires the declared write operation for a pin', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const leader = await import('../core/leader-election.mjs');
+    const write = vi.spyOn(leader, 'setLeaderPin').mockReturnValue({ leaderIp: '100.64.0.99', leaderPort: 3300 });
+    const owner = (await import('../../cli.mjs')).run;
+    await owner(['node', 'total-recall', 'mesh', 'leader', 'pin', '100.64.0.99', '--json']);
+    expect(process.exitCode).toBe(1);
+    expect(JSON.parse(log.mock.calls.at(-1)[0])).toMatchObject({ ok: false });
+    expect(write).not.toHaveBeenCalled();
+
+    process.exitCode = 0;
+    await owner(['node', 'total-recall', 'mesh', 'leader-pin', '100.64.0.99', '--port', '3300', '--json']);
+    expect(process.exitCode).toBe(0);
+    expect(write).toHaveBeenCalledWith({ ip: '100.64.0.99', port: '3300' });
+    expect(JSON.parse(log.mock.calls.at(-1)[0])).toEqual({ ok: true, leaderIp: '100.64.0.99', leaderPort: 3300 });
+  });
+
+  it('refuses to mint an enrollment credential for machine JSON output', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const mint = vi.spyOn(headscaleClient, 'createHeadscalePreAuthKey');
+    const owner = (await import('../../cli.mjs')).run;
+    await owner(['node', 'total-recall', 'mesh', 'preauthkey', '--json']);
+    expect(process.exitCode).toBe(1);
+    expect(JSON.parse(log.mock.calls.at(-1)[0])).toMatchObject({ ok: false });
+    expect(mint).not.toHaveBeenCalled();
+  });
+
   it('handles ping command for a single node', async () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(meshCore, 'resolveMeshNode').mockResolvedValue({

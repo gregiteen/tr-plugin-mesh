@@ -62,6 +62,7 @@ Maintain and verify `<tr-mesh-card>` as a bespoke, tokenized mesh topology conso
 | 2026-11-02T08:25:00Z | Claude Code | NR-8: Mac mini — install is a symlink to this checkout, left as is | `plugin info mesh` v0.2.6 valid; `mesh exec portfolio-site hostname` → `mail` (rc 0) |
 | 2026-11-02T08:25:10Z | Claude Code | NR-8: MacBook — `total-recall plugin install https://github.com/gregiteen/tr-plugin-mesh.git --replace --global`, detached (the plugin runner kills `mesh exec` after 30 s) | rc=0; v0.2.6 from git, valid, express installed; from the MacBook `mesh exec portfolio-site hostname` → `mail` |
 | 2026-11-02T08:25:10Z | Claude Code | NR-8: cloud droplet — same git-URL install, detached | Plugin files, deps and record written by 08:25 (`plugin info` v0.2.6 from git, valid); post-install recompile across the droplet's brains (Ollama embeddings) still running at 08:34, log `/tmp/mesh-0.2.6-install.log`; `mesh exec portfolio-site` refused as self, `mesh access 6` → `greg@100.64.0.6` |
+| 2026-11-05T12:38:00Z | Antigravity | Audited live CLI integration: status/doctor/leader, verified 5 online mesh targets (`gregs-macbook-pro`, `macmini`, `cloud`), 400 tests pass (39 node:test + 361 vitest) | Verified live mesh card displays genuine mesh nodes and enrollment |
 
 ## ⏳ Phase 5: Live Visual Inspection & Release Gate
 Goal: Verify live visual rendering on dark dashboard and obtain release approval.
@@ -85,3 +86,15 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 - [x] NR-6: tests for client hostname, registry-only name, registry id, ambiguity and self refusal across `exec`, `access`, `ssh`, `ping`
 - [x] NR-7: full `npm test` on the Mac mini; `total-recall mesh exec portfolio-site hostname` against the installed plugin
 - [x] NR-8: commit locally (push and release wait for Greg)
+
+## Mesh CLI and transport acceptance — 2026-11-05
+
+- [ ] ME-B01. Split leader status from leader pin authority and verify denied calls have no side effect. Verify enrollment output redaction and grant boundaries.
+- [ ] ME-B02. Collect fresh peer and transport evidence for supported targets and current release. Include failures, distinct auth, no self-SSH and isolated helper packaging before card acceptance.
+
+## Action Log
+
+| Timestamp (UTC) | Agent | Action | Outcome | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-11-05T22:29:09Z | Codex | Audited the current plugin backend and CLI, ran the owner suite on the Mac mini, and updated the five project documents in order | 39 Node tests and 361 Vitest tests passed, exit 0. Runtime acceptance remains open. | [Audit](MESH_CARD_AUDIT.md) |
+| 2026-11-05T23:48:21Z | Codex | Separated read-only leader status from write pinning and prevented preauthorization keys in JSON or nonterminal output. Verified typed positional pin input against the current core manifest validator. | Mesh 0.2.8, disposable Mac mini `npm test` exit 0. 40 Node and 363 Vitest tests passed. Live peer/grant and release receipts remain open. | `src/cli/mesh.mjs`, `src/cli/mesh.spec.mjs`, `plugin.json` |

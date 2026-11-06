@@ -87,3 +87,7 @@ flowchart TD
 - `isSelfNode` is untouched and runs after resolution in `exec` and `ssh`; resolution never strips the `self` flag.
 - The registry is never required for a name the local daemon or vault already knows.
 - No device names, tailnet domains or address ranges in product code; fixtures use `example.test`.
+
+## Mesh CLI and transport acceptance — 2026-11-05
+
+Use owner resolution to establish a unique target before SSH, authenticated remote execution or grant changes. Record authorization separately from network and execution. Resolve control keys through Auth and never forward them into card output. Keep the declared helper capability portable with caller-provided settings and transport. Apply writes through the owning mesh/native state path.

@@ -33,3 +33,10 @@ test('mesh capabilities reference actual declared operations and runtime owners'
   }
   assert.equal(new Set(manifest.mesh.integrations.map(row => row.id)).size, manifest.mesh.integrations.length);
 });
+
+test('leader status and pin have distinct effects, and enrollment output is terminal text', () => {
+  const operations = new Map(manifest.cli.subcommands.map(row => [row.name, row]));
+  assert.equal(operations.get('leader').effect, 'read');
+  assert.equal(operations.get('leader-pin').effect, 'write');
+  assert.equal(operations.get('preauthkey').output, 'text');
+});

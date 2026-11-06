@@ -1,14 +1,16 @@
 {
   "name": "tr-plugin-mesh",
-  "version": "0.2.6",
+  "version": "0.2.8",
   "type": "module",
   "description": "Headscale and Tailscale SSH control-server mesh administration and node discovery",
   "scripts": {
-    "test": "node --test test/*.test.mjs && vitest run"
+    "test": "node --test test/*.test.mjs && vitest run",
+    "ssss": "ssss"
   },
   "license": "MIT",
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "@gregiteen/ssss-cli": "0.14.4"
   },
   "files": [
     "cli.mjs",
@@ -24,7 +26,10 @@
   "devDependencies": {
     "jsdom": "^29.1.1",
     "supertest": "^7.3.1",
-    "total-recall-brain": "3.41.3",
+    "total-recall-brain": "3.42.1",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "@ssss/cli": "npm:@gregiteen/ssss-cli@0.14.4"
   }
 }

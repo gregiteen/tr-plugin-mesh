@@ -222,3 +222,13 @@ The operator reads names off `mesh nodes` and types them back. A listed name tha
 - [x] Baseline tests run before any change, results recorded in NR-8
 - [x] Every finding has a severity and a disposition
 - [x] Audit Status Complete and audited commit recorded
+
+## Mesh CLI and transport acceptance — 2026-11-05
+
+Current Mac mini baseline from a disposable copy of the working source (base `beefd28` with local changes) and already installed dependencies. `npm test` exited 0. 39 Node tests and 361 Vitest tests passed. The first run failed one meshVaultRoot fixture because the audit set an outer AGENT_DIR before module initialization. Letting the suite's per-worker root take precedence produced the result above with unchanged source. Installed-host, hardware and provider receipts remain separate.
+
+**ME-B01 (P1)**. `plugin.json` marks `leader` read, yet `src/cli/mesh.mjs:601–614` implements `leader pin` with `setLeaderPin`. Separate or scope the mutating path before using this label for host authorization. `preauthkey` intentionally prints one secret for a CLI operator at `src/cli/mesh.mjs:589–597`. Keep it out of machine/status/card responses and document how authorized enrollment receives the key.
+
+**ME-B02 (P1)**. `cli.mjs:29–36` shows that `status` and JSON `nodes` report observations while `probe` sets failure on unverified control. Membership, access record, network reachability and actual remote execution are separate. The manifest declares a specific control/SSH helper capability with eleven exports. No consumer BRICK.md was present. The declaration does not transfer the Total Recall routes, UI or grant handling to a standalone consumer.
+
+Reviewed [Tailscale SSH access policy](https://tailscale.com/docs/features/tailscale-ssh) and [Tailscale access control](https://tailscale.com/docs/features/access-control) on November 5.

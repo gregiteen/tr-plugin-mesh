@@ -45,3 +45,9 @@ This plan defines the milestones for establishing project management documentati
 - **Wrong-machine exec** from non-unique client hostnames — mitigated by ambiguity refusal (NR-FR-4).
 - **Stale vault records sharing a reused address** — live and registry candidates win within a tier.
 - **Credential prompts in loops** (`access sync`, `ensureMeshNodeEntities`) — registry asked only on a local miss; those loops pass names the local daemon already knows.
+
+## Mesh CLI and transport acceptance — 2026-11-05
+
+1. Fix and verify command effects and denied mutation for leader, grants and enrollment, including read-only card requests.
+2. Exercise supported CLI and route paths from the Mac mini with disposable input and a separately authorized mesh acceptance. Verify status and actual remote exits separately.
+3. Verify the listed capability exports in a host-free consumer, then compare card output with the installed CLI.

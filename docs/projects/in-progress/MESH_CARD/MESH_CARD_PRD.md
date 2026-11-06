@@ -83,3 +83,9 @@ Derived from audit findings A-101 to A-107 (`MESH_CARD_AUDIT.md`, "Workstream au
 ### Success criteria
 - `total-recall mesh exec portfolio-site hostname` prints the droplet's hostname against the installed plugin on the Mac mini.
 - New tests cover a client hostname, a registry-only name and a registry id for `exec`, `access`, `ssh` and `ping`, plus ambiguity and self refusal; the full `npm test` passes on the Mac mini.
+
+## Mesh CLI and transport acceptance — 2026-11-05
+
+**ME-R1.** Restrict leader pinning, grants, enrollment and remote writes to explicit effects and verified targets. Return useful, redacted JSON and actual failure for denied or unreachable operations. A read-only view must never mutate the local or remote brain.
+
+**ME-R2.** Verify supported enrolled node discovery, transport, literal argv/output, actual exit, timeout and disconnect on authorized targets. Keep local and cloud brains separate. Card acceptance requires the same observed data and error semantics. Prove the declared helper brick separately.
