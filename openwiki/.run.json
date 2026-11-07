@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "runId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378",
   "mode": "update",
-  "phase": "generating",
+  "phase": "planning",
   "startedAt": "2026-11-06T05:05:34.360Z",
   "language": "en",
   "languageChanged": false,
   "requiredRewritePages": [],
   "initialPages": [],
-  "sourceFingerprint": "sha256:57e6429f9fdd1c3ca79dd6629274108e7e66c1594fb0f0dc497ceff712477be8",
-  "targetGitHead": "d358581edec1441bbc4c1c65d14ca2a8aecffa0e",
+  "sourceFingerprint": "sha256:899edb1ba703600b10f63181214664fdcd4a19f8d21a1ac5fae46bbbd861a75c",
+  "targetGitHead": "bc6a7145c636bdfdfad96e5186a16585aec16f68",
   "actor": {
     "producerActor": "openwiki/0.7.3",
     "metadataModel": "deepseek/deepseek-chat"
@@ -24,23 +24,5 @@
   "beforeContentSnapshot": "fcc772c3f9b4ade7d21f107a82498e7cff43cbab5f6ca67325eb126b387a806b",
   "preparedWiki": {
     "generatedProvenance": []
-  },
-  "plan": {
-    "pages": [
-      {
-        "id": "5a3d1948-320e-457d-b266-ac8bd93a46b3",
-        "path": "/openwiki/quickstart.md",
-        "title": "Quickstart",
-        "purpose": "Guide to navigate through the OpenWiki hierarchy and get started with repository understanding.",
-        "seedPaths": [
-          "INSTRUCTIONS.md",
-          "README.md"
-        ],
-        "relatedPages": [],
-        "instructions": [],
-        "status": "pending"
-      }
-    ],
-    "deletePages": []
   }
 }
