@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "runId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378",
+  "mode": "update",
+  "phase": "planning",
+  "startedAt": "2026-11-06T05:05:34.360Z",
+  "language": "en",
+  "languageChanged": false,
+  "requiredRewritePages": [],
+  "initialPages": [],
+  "sourceFingerprint": "sha256:31dc97e71698cf31162d1de4146ed5c4a636b52d464dc7f5a088bc992cfc6f77",
+  "targetGitHead": "a32e387b44a77f2e6a7bc2cbf9127b20d322d0b2",
+  "actor": {
+    "producerActor": "openwiki/0.7.3",
+    "metadataModel": "deepseek/deepseek-chat"
+  },
+  "previousLastUpdate": {
+    "updatedAt": "2026-11-04T21:37:11.057Z",
+    "command": "init",
+    "model": "deepseek/deepseek-chat",
+    "status": "interrupted",
+    "language": "en"
+  },
+  "beforeContentSnapshot": "fcc772c3f9b4ade7d21f107a82498e7cff43cbab5f6ca67325eb126b387a806b",
+  "preparedWiki": {
+    "generatedProvenance": []
+  }
+}
