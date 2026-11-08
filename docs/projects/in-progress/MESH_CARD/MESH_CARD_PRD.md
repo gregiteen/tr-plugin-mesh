@@ -89,3 +89,9 @@ Derived from audit findings A-101 to A-107 (`MESH_CARD_AUDIT.md`, "Workstream au
 **ME-R1.** Restrict leader pinning, grants, enrollment and remote writes to explicit effects and verified targets. Return useful, redacted JSON and actual failure for denied or unreachable operations. A read-only view must never mutate the local or remote brain.
 
 **ME-R2.** Verify supported enrolled node discovery, transport, literal argv/output, actual exit, timeout and disconnect on authorized targets. Keep local and cloud brains separate. Card acceptance requires the same observed data and error semantics. Prove the declared helper brick separately.
+
+## ME-UI · Mesh Home and SSSS operation blocks
+
+- Publish Mesh Home with Machines, Flows, Placement, Boundary, and Join. Show live node state, control verification, and saved Auth credential presence separately. Continue to label recorded-only nodes and unverified execution explicitly.
+- Include SSSS page blocks for every declared operation. Bind verified nonsecret output fields where the owner returns structured data. Provide terminal handoffs for interactive SSH and enrollment key issuance.
+- Keep shared credential handling with Auth. Retire the card, publish the root design, and load the fleet execution probe on explicit operator input.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 globalThis.HTMLElement = class {};
 globalThis.customElements = { get: () => undefined, define: () => {} };
-const { asObject, joinNodes, meshVerdict } = await import('../ui/card.js');
+const { asObject, joinNodes, meshVerdict } = await import('../ui/home.js');
 
 const node = (over) => ({ hostname: 'a', ip: '100.64.0.2', online: true, access_state: 'configured', ...over });
 const connected = { state: 'connected', control: { verified: true }, nodes: [node()] };
