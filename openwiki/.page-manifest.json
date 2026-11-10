@@ -1,4 +1,19 @@
 {
   "schemaVersion": 1,
-  "pages": {}
+  "pages": {
+    "/openwiki/architecture/host-runtime.md": {
+      "gitHead": "e57c1997ea5325a2abe95faa315181ae476493f1",
+      "sourceFingerprint": "sha256:4a775a458e00aa35aaab153cce26d3c75e89b7fefa84c54d72c6a52ab7ab3251",
+      "pageVersion": "sha256:7022d5892c0c580063266c3f19d73ff4d5c74cc3df0f5e413ad316b09960d391",
+      "completedBy": "openwiki/0.7.3",
+      "completedRunId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378"
+    },
+    "/openwiki/architecture/server.md": {
+      "pageVersion": "sha256:73d11d9178901aa6ec62915ce5732b4b7b338b2088b1f7a247e56ecf30be1f21",
+      "completedBy": "openwiki/0.7.3",
+      "completedRunId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378",
+      "gitHead": "e57c1997ea5325a2abe95faa315181ae476493f1",
+      "sourceFingerprint": "sha256:4a775a458e00aa35aaab153cce26d3c75e89b7fefa84c54d72c6a52ab7ab3251"
+    }
+  }
 }
