@@ -14,8 +14,8 @@
     "/openwiki/testing/agent-tests.md",
     "/openwiki/workflows/agent-execution.md"
   ],
-  "sourceFingerprint": "sha256:2599d9b3bb2c9d49a22104a7c6e6fd192014267bdd1607ec61e9569986036ff2",
-  "targetGitHead": "b62ee32111a15f60339e868fdf115e2643628a17",
+  "sourceFingerprint": "sha256:56aae87e22a02b4be547054e5db0834370afd760467de40ff29a65ea6c5379c2",
+  "targetGitHead": "5f9e6b216bbdba3af8b84fa44646f6eacf2767d9",
   "actor": {
     "producerActor": "openwiki/0.7.3",
     "metadataModel": "deepseek/deepseek-chat"
@@ -77,48 +77,30 @@
   "plan": {
     "pages": [
       {
-        "id": "153d7375-5f61-4c0b-9279-350905eea3e3",
+        "id": "44891194-26e8-4758-9146-1b0f86d148e1",
         "path": "/openwiki/architecture/agent-system.md",
         "title": "Agent System Architecture",
-        "purpose": "Describes the core architecture of the agent system, including components and their interactions.",
+        "purpose": "Describes the core architecture of the agent system, including its components, interactions, and design principles.",
         "seedPaths": [
-          "src/core/",
-          "src/host-runtime.mjs",
-          "src/server/"
+          "DESIGN.md",
+          "README.md",
+          "src/agent/index.ts"
         ],
         "relatedPages": [
           "/openwiki/testing/agent-tests.md",
           "/openwiki/workflows/agent-execution.md"
         ],
         "instructions": [],
-        "status": "complete",
-        "completedBy": "openwiki/0.7.3"
+        "status": "skipped"
       },
       {
-        "id": "42db1ef4-84b9-4a1e-ac5b-cc6e560c90ce",
+        "id": "6c3b4485-6f3e-4ed4-b2bf-03cdf4482deb",
         "path": "/openwiki/concepts/skills.md",
         "title": "Skills System",
-        "purpose": "Explains the skills system, including how skills are defined, loaded, and executed by agents.",
+        "purpose": "Explains the skills system, including how skills are defined, loaded, and executed within the agent framework.",
         "seedPaths": [
-          "skills/",
-          "src/core/",
-          "test/capability.test.mjs"
-        ],
-        "relatedPages": [
-          "/openwiki/testing/agent-tests.md",
-          "/openwiki/workflows/agent-execution.md"
-        ],
-        "instructions": [],
-        "status": "pending"
-      },
-      {
-        "id": "df741fa6-0107-4647-9a44-f6f71e9dcf9f",
-        "path": "/openwiki/testing/agent-tests.md",
-        "title": "Agent Testing",
-        "purpose": "Covers the testing strategy and framework for the agent system, including unit and integration tests.",
-        "seedPaths": [
-          "test-support/",
-          "test/"
+          "skills/mermaid-diagrams/SKILL.md",
+          "skills/write-connector/SKILL.md"
         ],
         "relatedPages": [
           "/openwiki/architecture/agent-system.md",
@@ -128,31 +110,46 @@
         "status": "pending"
       },
       {
-        "id": "67b0fb88-e568-4629-877c-cb217ab63bf1",
+        "id": "c0e307f2-208c-4938-878c-3bb2a6279c31",
+        "path": "/openwiki/testing/agent-tests.md",
+        "title": "Agent Testing",
+        "purpose": "Covers the testing strategy for the agent system, including unit tests, integration tests, and test support utilities.",
+        "seedPaths": [
+          "test/home.test.mjs",
+          "test/manifest.test.mjs"
+        ],
+        "relatedPages": [
+          "/openwiki/architecture/agent-system.md",
+          "/openwiki/workflows/agent-execution.md"
+        ],
+        "instructions": [],
+        "status": "pending"
+      },
+      {
+        "id": "306320af-098e-41a6-8792-bbc05a2d08ce",
         "path": "/openwiki/workflows/agent-execution.md",
         "title": "Agent Execution Workflow",
         "purpose": "Documents the end-to-end workflow of agent execution, including initialization, task handling, and termination.",
         "seedPaths": [
-          "src/core/",
-          "src/server/",
-          "test/control-server.spec.mjs"
+          "src/cli/mesh.mjs",
+          "test/home.test.mjs"
         ],
         "relatedPages": [
           "/openwiki/architecture/agent-system.md",
-          "/openwiki/concepts/skills.md"
+          "/openwiki/testing/agent-tests.md"
         ],
         "instructions": [],
         "status": "pending"
       },
       {
-        "id": "6a10af70-4b4c-492f-8007-b029a95e4373",
+        "id": "26ea5210-abc4-49fb-8f51-bfdc1d3c5ec1",
         "path": "/openwiki/quickstart.md",
-        "title": "Quickstart Guide",
-        "purpose": "Provides a high-level overview of the repository and routes users to relevant documentation pages.",
+        "title": "Quickstart",
+        "purpose": "Provides a high-level overview of the repository and routes users to key documentation pages for understanding and working with the system.",
         "seedPaths": [
           "AGENTS.md",
-          "README.md",
-          "package.json"
+          "DESIGN.md",
+          "README.md"
         ],
         "relatedPages": [
           "/openwiki/architecture/agent-system.md",
