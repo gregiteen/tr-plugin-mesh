@@ -1,19 +1,40 @@
 {
   "schemaVersion": 1,
   "pages": {
-    "/openwiki/architecture/host-runtime.md": {
-      "gitHead": "e57c1997ea5325a2abe95faa315181ae476493f1",
-      "sourceFingerprint": "sha256:4a775a458e00aa35aaab153cce26d3c75e89b7fefa84c54d72c6a52ab7ab3251",
-      "pageVersion": "sha256:7022d5892c0c580063266c3f19d73ff4d5c74cc3df0f5e413ad316b09960d391",
-      "completedBy": "openwiki/0.7.3",
-      "completedRunId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378"
-    },
-    "/openwiki/architecture/server.md": {
-      "pageVersion": "sha256:73d11d9178901aa6ec62915ce5732b4b7b338b2088b1f7a247e56ecf30be1f21",
+    "/openwiki/architecture/agent-system.md": {
+      "pageVersion": "sha256:8253aab687666b9fa9345804850c6a83a8d79d4704010c127d6740d71ca26040",
       "completedBy": "openwiki/0.7.3",
       "completedRunId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378",
-      "gitHead": "e57c1997ea5325a2abe95faa315181ae476493f1",
-      "sourceFingerprint": "sha256:4a775a458e00aa35aaab153cce26d3c75e89b7fefa84c54d72c6a52ab7ab3251"
+      "gitHead": "e70e7c58339cf4659e0c4877339e6155d99d81e7",
+      "sourceFingerprint": "sha256:01a6ffeb55e3e36d10d55d4ebdb7a6c2fd42f8c8d9cf72b667f86c73f9152a45"
+    },
+    "/openwiki/concepts/skills.md": {
+      "pageVersion": "sha256:077e1bbed3bc4180e5223b950f6a6f128df1cd7ed1c037a231c546b0dc308169",
+      "completedBy": "openwiki/0.7.3",
+      "completedRunId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378",
+      "gitHead": "e70e7c58339cf4659e0c4877339e6155d99d81e7",
+      "sourceFingerprint": "sha256:01a6ffeb55e3e36d10d55d4ebdb7a6c2fd42f8c8d9cf72b667f86c73f9152a45"
+    },
+    "/openwiki/quickstart.md": {
+      "pageVersion": "sha256:df67fd906123256ad73549d1641651e2524ed350ac484659cf0e598c376f2dae",
+      "completedBy": "openwiki/0.7.3",
+      "completedRunId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378",
+      "gitHead": "e70e7c58339cf4659e0c4877339e6155d99d81e7",
+      "sourceFingerprint": "sha256:01a6ffeb55e3e36d10d55d4ebdb7a6c2fd42f8c8d9cf72b667f86c73f9152a45"
+    },
+    "/openwiki/testing/agent-tests.md": {
+      "pageVersion": "sha256:e5d9e38a1abfd748386c1a63e957c0baea6f18a1dd5f5dd70ba5a8ff5fab4613",
+      "completedBy": "openwiki/0.7.3",
+      "completedRunId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378",
+      "gitHead": "e70e7c58339cf4659e0c4877339e6155d99d81e7",
+      "sourceFingerprint": "sha256:01a6ffeb55e3e36d10d55d4ebdb7a6c2fd42f8c8d9cf72b667f86c73f9152a45"
+    },
+    "/openwiki/workflows/agent-execution.md": {
+      "pageVersion": "sha256:018b37610ed55ad67994069689e68077cecdefbacb0af42d00f20094ac1518be",
+      "completedBy": "openwiki/0.7.3",
+      "completedRunId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378",
+      "gitHead": "e70e7c58339cf4659e0c4877339e6155d99d81e7",
+      "sourceFingerprint": "sha256:01a6ffeb55e3e36d10d55d4ebdb7a6c2fd42f8c8d9cf72b667f86c73f9152a45"
     }
   }
 }

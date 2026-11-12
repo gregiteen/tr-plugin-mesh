@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:df67fd906123256ad73549d1641651e2524ed350ac484659cf0e598c376f2dae",
+  "claims": [
+    {
+      "id": "claim_59085560e2414b13a61d3c7781c5d0eb",
+      "statement": "OpenWiki allows verification of claims through evidence that uses canonical repository URIs.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L20-L25",
+          "version": "repo-lines-v1:sha256:d19dbca6bf33a1e9a806e24b8b910d8e7e92b6b93952e67b3f91b61920844d33:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMDZjNTYxZDVjMzI3MzQzNjg1MjY4YTQ2YjMzOTFmMzk5OGVlZTg5MGQyYmU1MWYwZDIxY2M0YTUzYWU2ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjU4MDliZTE2MjhmOTYxNTNiM2UyYzVlMjBkMzcwM2NjMjNjNjVjZWNkMTJiZjUwMGY0YjY2MjI5OTRiZGRiOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTI2Y2ZhYjhhYzk3NzU2MjIwYjEwZjc4N2I2N2VlZDFiNWYwMzRmNjY1M2MwMTNkYzdjNTE5OGJlYjhhOWYyZCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-06T05:05:34.360Z"
+  }
+}
