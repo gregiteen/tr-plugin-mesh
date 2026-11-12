@@ -240,3 +240,7 @@ The five fleet views live in the retired card, while the panel only configures t
 The mixed-effect `token` operation requires write authority even for presence. The Home needs a dedicated read operation that returns a boolean. Enrollment key issuance and interactive SSH use the terminal. Fleet execution probes run an explicit fixed command on peers and should start only when the operator requests that observation. The existing probe still lists the deprecated Gemini harness alongside Antigravity.
 
 Reviewed [Tailscale CLI status and ping](https://tailscale.com/docs/reference/tailscale-cli), [Headscale registration](https://headscale.net/0.28.0/ref/registration/), and [Headscale policy](https://headscale.net/stable/ref/policy/).
+
+## Focused operator blocks — 2026-11-08
+
+The installed catalog has 20 validated page blocks and covers every declared operation. The authenticated Global Brain dashboard runner completed the `view --json` local read with exit 0. More focused entries are needed for local enrollment, verified control, fleet observations and SSH. Live provider, privileged and remote operations remain separate acceptance checks.

@@ -58,3 +58,7 @@ This plan defines the milestones for establishing project management documentati
 2. Add the read-only token presence command and show control, local, fleet, and Auth observations independently. Mark enrollment key output sensitive, request execution checks explicitly, and use Antigravity for Google harness probes.
 3. Hand-author SSSS page blocks covering the 21 declared operations. Verify structured bindings with live read results or existing isolated tests and owner handlers.
 4. Run the owner tests, candidate manifest and native host checks, standalone SSSS validation, an offline package listing, and a read-only browser preview on the Mac mini.
+
+## Focused operator blocks — 2026-11-08
+
+Author distinct blocks for local enrollment, verified control, fleet observations and SSH. Validate them through the installed owner and run the package's existing tests. Exercise safe installed workflows and record separate evidence for any unavailable provider path.

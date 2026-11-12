@@ -95,3 +95,7 @@ Derived from audit findings A-101 to A-107 (`MESH_CARD_AUDIT.md`, "Workstream au
 - Publish Mesh Home with Machines, Flows, Placement, Boundary, and Join. Show live node state, control verification, and saved Auth credential presence separately. Continue to label recorded-only nodes and unverified execution explicitly.
 - Include SSSS page blocks for every declared operation. Bind verified nonsecret output fields where the owner returns structured data. Provide terminal handoffs for interactive SSH and enrollment key issuance.
 - Keep shared credential handling with Auth. Retire the card, publish the root design, and load the fleet execution probe on explicit operator input.
+
+## Focused operator blocks — 2026-11-08
+
+Cover routine operator workflows with owner-authored blocks, including local enrollment, verified control, fleet observations and SSH. Each block must identify actual operations or output fields and explain the operator's next step.
