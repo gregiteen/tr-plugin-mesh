@@ -3,9 +3,6 @@ type: agent-workflow
 title: Agent Execution Workflow
 description: Step-by-step process for how the OpenWiki agent executes tasks, manages state and handles results
 tags: [agent, workflow, execution]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-06T05:05:34.360Z
 sources:
   - id: openwiki-source-55ca12d94707cec2e01e495b
     resource: repo://node_modules/openwiki/dist/agent/index.d.ts

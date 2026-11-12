@@ -3,9 +3,6 @@ type: guide
 title: Quickstart
 description: A concise guide to understanding the repository structure and navigating the OpenWiki system.
 tags: [getting-started, repository, navigation]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-06T05:05:34.360Z
 sources:
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md

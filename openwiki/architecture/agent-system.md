@@ -3,13 +3,13 @@ type: architecture component
 title: Agent System
 description: Overview of the agent system architecture, including core components and their interactions.
 tags: [architecture, agent, system]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-06T05:05:34.360Z
 sources:
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
 generated: { by: "openwiki/0.7.3", at: "2026-11-06T05:05:34.360Z" }
+verified:
+  - by: openwiki/0.7.3
+    at: 2026-11-12T20:59:08.209Z
 ---
 
 ## Overview

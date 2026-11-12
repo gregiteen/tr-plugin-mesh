@@ -3,9 +3,6 @@ type: testing strategy
 title: Agent Tests
 description: Overview of the testing strategy for agents, including unit and integration tests.
 tags: [testing, agent, vitest]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-06T05:05:34.360Z
 sources:
   - id: openwiki-source-5d97cce0726565c1f002128a
     resource: repo://test/capability.test.mjs

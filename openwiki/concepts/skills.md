@@ -3,9 +3,6 @@ type: system-module
 title: Skills System
 description: Modular components providing specialized capabilities and domain knowledge for OpenWiki agents.
 tags: [agent, extensibility, workflow]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-06T05:05:34.360Z
 sources:
   - id: openwiki-source-20d884105555d2890522e438
     resource: repo://node_modules/openwiki/skills/mermaid-diagrams/SKILL.md

@@ -1,12 +1,12 @@
 {
-  "startedAt": "2026-11-10T20:34:08.182Z",
-  "completedAt": "2026-11-10T20:34:29.503Z",
-  "sourceCommit": "e70e7c58339cf4659e0c4877339e6155d99d81e7",
-  "action": "refreshed",
+  "startedAt": "2026-11-12T21:35:53.252Z",
+  "completedAt": "2026-11-12T21:40:54.414Z",
+  "sourceCommit": "b62ee32111a15f60339e868fdf115e2643628a17",
+  "action": "partial",
   "mode": "update",
-  "exitCode": 0,
-  "signal": null,
+  "exitCode": 1,
+  "signal": "SIGTERM",
   "error": "",
-  "stdout": "Ingesting from LangSmith…\nLangSmith is not configured for this repository.\nDocumenting page 5 of 5 · /openwiki/quickstart.md\nFinalizing repository wiki\n",
+  "stdout": "",
   "stderr": ""
 }
