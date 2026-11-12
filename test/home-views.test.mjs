@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const meshDeclaration = JSON.parse(fs.readFileSync(new URL('../plugin.json', import.meta.url))).mesh;
 const dom = new JSDOM('<!doctype html><body></body>', { url: 'http://localhost/' });
 for (const key of ['window', 'document', 'HTMLElement', 'customElements', 'CustomEvent']) globalThis[key] = dom.window[key];
-const { MeshlinkControlCard, joinNodes, meshVerdict } = await import('../ui/card.js');
+const { MeshHome, joinNodes, meshVerdict } = await import('../ui/home.js');
 const status = { configured: true, state: 'connected', control: { verified: true, url: 'https://control.example.test' }, enrollment: { hostname: 'local', state: 'enrolled', backend_state: 'Running' }, nodes: [
   { hostname: 'desktop', ip: '100.64.0.2', online: true, access_state: 'configured', os: 'linux', io: { display: { present: true }, measured_at: '2026-10-01T00:00:00Z' } },
   { hostname: 'phone', ip: '100.64.0.3', online: true, access_state: 'not-configured', os: 'iOS' },
@@ -13,19 +13,42 @@ const status = { configured: true, state: 'connected', control: { verified: true
 const doctor = [{ hostname: 'desktop', ip: '100.64.0.2', reachable: true, sshConfigured: true, runtimes: ['node'], harnesses: [], tested_runtimes: ['node', 'docker'], tested_harnesses: ['codex'] }];
 const source = (data) => ({ ok: true, data, checked_at: '2026-10-25T00:00:00Z' });
 async function cardWith(run) {
-  const card = new MeshlinkControlCard();
+  const card = new MeshHome();
   card.host = { pluginId: 'mesh', run };
   document.body.append(card);
   await card.read();
+  await card.readDoctor();
   return card;
 }
 const normal = async (op, args) => {
   if (op === 'status') return status;
+  if (op === 'nodes') return { nodes: status.nodes };
+  if (op === 'token-status') return { present: true };
   if (op === 'doctor') return doctor;
   if (op === 'leader') return { leader: { hostname: 'desktop' } };
   if (op === 'view') return { screen: args[0], declarations: meshDeclaration, sources: { status: source(status), presence: source({ peers: [] }), grants: source({ grants: [] }), policy: source({ policy: { acls: [{ action: 'accept', src: ['*'], dst: ['*:*'] }] } }), agents: source([]), tasks: source({ tasks: [] }), plugins: { ok: false, error: 'Peer unavailable', checked_at: '2026-10-25T00:00:00Z' } } };
   throw new Error('Unexpected operation');
 };
+test('Home reads Auth and roster independently and waits for the fleet execution action', async () => {
+  const home = new MeshHome();
+  const calls = [];
+  home.host = {
+    operations: ['status', 'nodes', 'token-status', 'doctor', 'leader', 'view'],
+    async run(operation, args) {
+      calls.push(operation);
+      return operation === 'token-status' ? { present: true, credential: 'private-fixture' } : normal(operation, args);
+    }
+  };
+  document.body.append(home);
+  try {
+    await home.read();
+    assert.deepEqual(calls.sort(), ['leader', 'nodes', 'status', 'token-status', 'view']);
+    assert.match(home.shadowRoot.querySelector('#strip').textContent, /Saved in Auth/);
+    assert.doesNotMatch(home.shadowRoot.textContent, /private-fixture/);
+    home.shadowRoot.getElementById('verify-fleet').click();
+    assert.equal(calls.filter(call => call === 'doctor').length, 1);
+  } finally { home.remove(); }
+});
 test('five domain screens and persistent control details replace command-oriented tabs', async () => {
   const card = await cardWith(normal);
   assert.deepEqual(card.screens.map(s => s.label), ['Machines', 'Flows', 'Placement', 'Boundary', 'Join']);
@@ -70,7 +93,7 @@ test('readonly host exposes handoffs instead of unusable mutation buttons', asyn
   const card = await cardWith(normal);
   card.host.operations = ['status', 'view', 'doctor', 'leader', 'ping'];
   await card.show('join');
-  assert.match(card.shadowRoot.querySelector('#body').textContent, /card is read-only/);
+  assert.match(card.shadowRoot.querySelector('#body').textContent, /Home is read-only/);
   assert.equal([...card.shadowRoot.querySelectorAll('button')].some(button => /^Re-enroll/.test(button.textContent)), false);
   card.remove();
 });

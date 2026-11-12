@@ -39,4 +39,7 @@ test('leader status and pin have distinct effects, and enrollment output is term
   assert.equal(operations.get('leader').effect, 'read');
   assert.equal(operations.get('leader-pin').effect, 'write');
   assert.equal(operations.get('preauthkey').output, 'text');
+  assert.equal(operations.get('preauthkey').sensitive_output, true);
+  assert.equal(operations.get('token-status').effect, 'read');
+  assert.equal(operations.get('token').effect, 'write');
 });

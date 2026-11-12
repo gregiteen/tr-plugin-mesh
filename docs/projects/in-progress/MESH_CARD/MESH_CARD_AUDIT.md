@@ -232,3 +232,15 @@ Current Mac mini baseline from a disposable copy of the working source (base `be
 **ME-B02 (P1)**. `cli.mjs:29–36` shows that `status` and JSON `nodes` report observations while `probe` sets failure on unverified control. Membership, access record, network reachability and actual remote execution are separate. The manifest declares a specific control/SSH helper capability with eleven exports. No consumer BRICK.md was present. The declaration does not transfer the Total Recall routes, UI or grant handling to a standalone consumer.
 
 Reviewed [Tailscale SSH access policy](https://tailscale.com/docs/features/tailscale-ssh) and [Tailscale access control](https://tailscale.com/docs/features/access-control) on November 5.
+
+## ME-UI · Mesh Home and SSSS operation blocks
+
+The five fleet views live in the retired card, while the panel only configures the Auth credential. The CLI declares 20 operations and the owner has no SSSS blocks. The Mini's live `status`, `nodes`, and `token status` returned separate control and enrollment observations, six node records, and credential presence. The Home can use those contracts without equating a saved key, local network state, membership, login, and remote execution.
+
+The mixed-effect `token` operation requires write authority even for presence. The Home needs a dedicated read operation that returns a boolean. Enrollment key issuance and interactive SSH use the terminal. Fleet execution probes run an explicit fixed command on peers and should start only when the operator requests that observation. The existing probe still lists the deprecated Gemini harness alongside Antigravity.
+
+Reviewed [Tailscale CLI status and ping](https://tailscale.com/docs/reference/tailscale-cli), [Headscale registration](https://headscale.net/0.28.0/ref/registration/), and [Headscale policy](https://headscale.net/stable/ref/policy/).
+
+## Focused operator blocks — 2026-11-08
+
+The installed catalog has 20 validated page blocks and covers every declared operation. The authenticated Global Brain dashboard runner completed the `view --json` local read with exit 0. More focused entries are needed for local enrollment, verified control, fleet observations and SSH. Live provider, privileged and remote operations remain separate acceptance checks.

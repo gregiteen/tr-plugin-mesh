@@ -91,3 +91,13 @@ flowchart TD
 ## Mesh CLI and transport acceptance — 2026-11-05
 
 Use owner resolution to establish a unique target before SSH, authenticated remote execution or grant changes. Record authorization separately from network and execution. Resolve control keys through Auth and never forward them into card output. Keep the declared helper capability portable with caller-provided settings and transport. Apply writes through the owning mesh/native state path.
+
+## ME-UI · Mesh Home and SSSS operation blocks
+
+The owner Home reuses the five existing fleet views and loads `status`, `nodes`, `leader`, and `token-status` through the authenticated command bridge. `token-status` and `token status` use the same shared Auth metadata. The Home command returns presence only. The Auth credential panel remains a separate interface.
+
+Use the existing per-view reads, reachability ladder, placement matrix, and explicit mutation controls. Load `doctor` from the fleet verification button and preserve pending, unavailable, and recorded states. The enrollment key command stays terminal-only and declares sensitive output. The root `DESIGN.md` defines the Home and SSSS block tokens.
+
+## Focused operator blocks — 2026-11-08
+
+Store focused SSSS blocks in `ui/chunks` and reuse the owner commands, selected-brain access policy and existing design. Bind only verified output pointers. Keep privileged and sensitive controls behind existing safeguards.

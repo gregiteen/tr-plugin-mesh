@@ -98,3 +98,23 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 | --- | --- | --- | --- | --- |
 | 2026-11-05T22:29:09Z | Codex | Audited the current plugin backend and CLI, ran the owner suite on the Mac mini, and updated the five project documents in order | 39 Node tests and 361 Vitest tests passed, exit 0. Runtime acceptance remains open. | [Audit](MESH_CARD_AUDIT.md) |
 | 2026-11-05T23:48:21Z | Codex | Separated read-only leader status from write pinning and prevented preauthorization keys in JSON or nonterminal output. Verified typed positional pin input against the current core manifest validator. | Mesh 0.2.8, disposable Mac mini `npm test` exit 0. 40 Node and 363 Vitest tests passed. Live peer/grant and release receipts remain open. | `src/cli/mesh.mjs`, `src/cli/mesh.spec.mjs`, `plugin.json` |
+
+## ME-UI · Mesh Home and SSSS operation blocks
+
+- [x] Package native Home, root design, and Auth presence.
+- [x] Cover all 21 operations with owner-authored SSSS blocks.
+- [x] Verify owner tests, contracts, package, and read-only Home in the isolated checkout.
+
+| Timestamp (UTC) | Agent | Action | Outcome | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-11-08T09:16Z | Codex | ME-UI owner validation | 41 Node tests, 363 Vitest tests, 28 candidate manifest and Home checks, and all 20 SSSS blocks passed. The blocks bind 45 fields across 21 operations. The offline package contains the root design, Home, credential panel, and all 20 blocks. | `npm test`, `record.mjs . --manifest --home`, `total-recall ssss validate`, `npm pack --dry-run --offline` |
+| 2026-11-08T09:16Z | Codex | ME-UI live read verification | A 380-pixel sandboxed Chrome frame rendered five members from six records and five fleet views. The real owner reported verified control, local connectivity, and the Auth presence boolean. The ladder separated Control, Path, Login, and Run. A design token change applied in place. Additional CLI reads verified login, ping, policy, enrollment, presence, and provisioning fields. Write results were traced to owner handlers and isolated tests. | [Network atlas](../../../../ui/chunks/network-atlas.md), [Mesh Home](../../../../ui/home.js) |
+
+## Focused operator blocks — 2026-11-08
+
+- [x] Author and validate focused operator blocks and verify installed safe workflows.
+
+| Timestamp (UTC) | Agent | Action | Outcome |
+| --- | --- | --- | --- |
+| 2026-11-08T23:05Z | Codex | Audited authenticated dashboard read and installed chunk catalog | 20 blocks, no missing operations or catalog diagnostics. The local read returned exit 0. |
+| 2026-11-08T23:16Z | Codex | Validated 22 blocks, verified package contents and exercised the installed dashboard runner | Installed control status was verified, locally enrolled and connected. Status and the independent roster returned five nodes. Four were online and one was offline. Every declared operation remains covered with zero catalog diagnostics. |
