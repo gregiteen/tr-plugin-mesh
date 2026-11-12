@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8253aab687666b9fa9345804850c6a83a8d79d4704010c127d6740d71ca26040",
+  "claims": [
+    {
+      "id": "claim_0a338046c2cb4a7b9636b59af7a29891",
+      "statement": "The agent system manages the lifecycle of agents, including registration and termination.",
+      "evidence": [
+        {
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:d40b5840dfec204b2c6abf528b1d97b3c236d145f3e1a89d2c93f93336f0ba67"
+        }
+      ]
+    },
+    {
+      "id": "claim_ebeb1e553abf491fa907fadb7f06db2b",
+      "statement": "The system coordinates task execution among agents.",
+      "evidence": [
+        {
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:d40b5840dfec204b2c6abf528b1d97b3c236d145f3e1a89d2c93f93336f0ba67"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ba9babc81734b38ad2add3a155af207",
+      "statement": "The system is designed to be scalable and fault-tolerant.",
+      "evidence": [
+        {
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:d40b5840dfec204b2c6abf528b1d97b3c236d145f3e1a89d2c93f93336f0ba67"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-06T05:05:34.360Z"
+  }
+}

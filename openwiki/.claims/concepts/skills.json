@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:077e1bbed3bc4180e5223b950f6a6f128df1cd7ed1c037a231c546b0dc308169",
+  "claims": [
+    {
+      "id": "claim_5292d97689f54f89955783238292f0f4",
+      "statement": "The skills system provides specialized capabilities and domain knowledge through modular, self-documenting skill definitions.",
+      "evidence": [
+        {
+          "resource": "repo://node_modules/openwiki/skills/mermaid-diagrams/SKILL.md",
+          "version": "repo-file-v1:sha256:cb49ce575481a5593ce9e8feeaef4dab524b8e8dad54a80044685c3065eee319"
+        },
+        {
+          "resource": "repo://node_modules/openwiki/skills/write-connector/SKILL.md",
+          "version": "repo-file-v1:sha256:27cd555e83024fa3d869b1520354ad9349fb2617c65690a5fdab6176ee8ba898"
+        }
+      ]
+    },
+    {
+      "id": "claim_e15ae5ef34ab4f0dbd3eba1b50c26331",
+      "statement": "Skills are progressively disclosed: users first see a high-level description and must explicitly read the full SKILL.md file for detailed instructions.",
+      "evidence": [
+        {
+          "resource": "repo://node_modules/openwiki/skills/mermaid-diagrams/SKILL.md",
+          "version": "repo-file-v1:sha256:cb49ce575481a5593ce9e8feeaef4dab524b8e8dad54a80044685c3065eee319"
+        },
+        {
+          "resource": "repo://node_modules/openwiki/skills/write-connector/SKILL.md",
+          "version": "repo-file-v1:sha256:27cd555e83024fa3d869b1520354ad9349fb2617c65690a5fdab6176ee8ba898"
+        }
+      ]
+    },
+    {
+      "id": "claim_44aef18826ff44e7bee04540cd3c5552",
+      "statement": "Each skill includes a SKILL.md file with a standardized frontmatter header (name, description) and detailed usage instructions.",
+      "evidence": [
+        {
+          "resource": "repo://node_modules/openwiki/skills/mermaid-diagrams/SKILL.md",
+          "version": "repo-file-v1:sha256:cb49ce575481a5593ce9e8feeaef4dab524b8e8dad54a80044685c3065eee319"
+        },
+        {
+          "resource": "repo://node_modules/openwiki/skills/write-connector/SKILL.md",
+          "version": "repo-file-v1:sha256:27cd555e83024fa3d869b1520354ad9349fb2617c65690a5fdab6176ee8ba898"
+        }
+      ]
+    },
+    {
+      "id": "claim_362a5550f7ed48848b8d72d261e00e50",
+      "statement": "The mermaid-diagrams skill provides guidelines for embedding Mermaid diagrams in wiki pages, including syntax rules and diagram type selection.",
+      "evidence": [
+        {
+          "resource": "repo://node_modules/openwiki/skills/mermaid-diagrams/SKILL.md",
+          "version": "repo-file-v1:sha256:cb49ce575481a5593ce9e8feeaef4dab524b8e8dad54a80044685c3065eee319"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e98fc7fe9824b1c8b998fc09fe6a896",
+      "statement": "The write-connector skill provides a structured workflow for implementing new OpenWiki connectors, including security and ingestion rules.",
+      "evidence": [
+        {
+          "resource": "repo://node_modules/openwiki/skills/write-connector/SKILL.md",
+          "version": "repo-file-v1:sha256:27cd555e83024fa3d869b1520354ad9349fb2617c65690a5fdab6176ee8ba898"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-06T05:05:34.360Z"
+  }
+}

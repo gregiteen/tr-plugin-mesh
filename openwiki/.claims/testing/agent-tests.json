@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e5d9e38a1abfd748386c1a63e957c0baea6f18a1dd5f5dd70ba5a8ff5fab4613",
+  "claims": [
+    {
+      "id": "claim_2d797c7a328b41aa8dcdb4460ef6a62a",
+      "statement": "The agent testing strategy includes unit tests for individual agent components and integration tests for agent interactions, configured via Vitest.",
+      "evidence": [
+        {
+          "resource": "repo://vitest.config.mjs#L1-L10",
+          "version": "repo-lines-v1:sha256:b50d286e1df6252eb5550b02d4600e88ff6b61d215f8f77d1bc1f7569e97a350:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkMGNiYzM0OTk3ODNmMjJiM2Q5YmI5YTBkZDljNjAzZTczY2Y4MDkxZmRiNzVhMjgzZDllZWY4YzAxNzkyMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1M2Q1OGRhYWEyMmJmZjE2NmIzZjFlNWIxM2Q2OWY3NjdiZTUzYzE5M2FjY2QyOGUyOWZhMTRiN2I2NjQwZTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eba09af939cf4ab9830f5043096f2e4c",
+      "statement": "Agent tests cover various aspects of functionality, including capabilities (repo://test/capability.test.mjs), control (repo://test/control-server.spec.mjs), and host runtime (repo://test/host-runtime.test.mjs).",
+      "evidence": [
+        {
+          "resource": "repo://test/capability.test.mjs",
+          "version": "repo-file-v1:sha256:3b4f875d0352d78f5abd821c5bcfe43d26bd2ed9c0c044fa132dfc2e6a9095ca"
+        },
+        {
+          "resource": "repo://test/control-server.spec.mjs",
+          "version": "repo-file-v1:sha256:bb52552e54a2b742731e7de9a36c0d51f28fb3be6fa0a8f2145b1d19893e756c"
+        },
+        {
+          "resource": "repo://test/host-runtime.test.mjs",
+          "version": "repo-file-v1:sha256:8bc1b247635e7ad911722dcbe7602c5477b6c6effd51b788b9592cfd2a167a45"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-06T05:05:34.360Z"
+  }
+}

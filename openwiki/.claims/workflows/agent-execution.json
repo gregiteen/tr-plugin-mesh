@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:018b37610ed55ad67994069689e68077cecdefbacb0af42d00f20094ac1518be",
+  "claims": [
+    {
+      "id": "claim_2cdcc1eb068641e78ed774c599717e02",
+      "statement": "The OpenWiki agent follows a structured workflow for executing tasks comprising initialization, planning, content generation and finalization phases.",
+      "evidence": [
+        {
+          "resource": "repo://node_modules/openwiki/dist/agent/index.d.ts",
+          "version": "repo-file-v1:sha256:6bfeda28b5fd4d0e6bdbd83af60ff6ab6b32dc1712716ba52635a22dafeb25a5"
+        },
+        {
+          "resource": "repo://node_modules/openwiki/dist/agent/repository-runner.d.ts",
+          "version": "repo-file-v1:sha256:44f72213b8740ffdb44fa7ea3c118b60e40d32d299c2937f15840d57bf89b8c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_d43e563770a74ddc95282641c20d249a",
+      "statement": "Key execution concerns include concurrency control, state persistence, telemetry capture and error handling.",
+      "evidence": [
+        {
+          "resource": "repo://node_modules/openwiki/dist/agent/index.d.ts",
+          "version": "repo-file-v1:sha256:6bfeda28b5fd4d0e6bdbd83af60ff6ab6b32dc1712716ba52635a22dafeb25a5"
+        },
+        {
+          "resource": "repo://node_modules/openwiki/dist/agent/repository-runner.d.ts",
+          "version": "repo-file-v1:sha256:44f72213b8740ffdb44fa7ea3c118b60e40d32d299c2937f15840d57bf89b8c6"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-06T05:05:34.360Z"
+  }
+}
