@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:9c336fe7f556e4c573166f171a4a8d87386e85e6652e0a50be9366e2a26084bc",
+  "claims": [
+    {
+      "id": "claim_c533d58a44494b71b374df46ad299a00",
+      "statement": "The Mesh plugin validates SSH targets by checking host patterns, user patterns, port configuration, and domain names before including them in the mesh.",
+      "evidence": [
+        {
+          "resource": "repo://capability/control-server.mjs#L20-L28",
+          "version": "repo-lines-v1:sha256:e0c42eccca020780399e068bd2c67c89e8a4583618f2e712e4e946bfa4702bb2:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjBjODYyYzhiYzZlZmFlNTJlZTc4MDVlMThlZTIxM2JlNDUxNGI0YWQyN2MzOTY0OTIwZWY5MmY5YWZhMzE5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjg3OTViNDI0M2U3OGQ5NDMyNGE3YjRlNjAwOWU3N2UwYzJhZDk2MGY4NDc1NGI0ZWQ3MjAxZWMwMDMzZWY5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDY1NThmNTQ4NDUwNDBlNGRhOTg2MmQzZjU1NmU5YzBmNDQ1MTZmM2M0ZDY1MWIzNGIxZjhhZDc2NzYwY2Q0MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_e997cd8244e244879d1560aa9d68d07d",
+      "statement": "Remote command execution is handled through sshExec which uses batch mode, strict host key checking, and proper sudo escalation when needed.",
+      "evidence": [
+        {
+          "resource": "repo://capability/control-server.mjs#L30-L42",
+          "version": "repo-lines-v1:sha256:564f798265f66b4395bd6d1082eb2ab5f08ef9905994c1b0c50ab4f79ca92dcb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5NTMzMzAwNmJjNDFiNWNjNGMyNGI5ZDA5Y2Y4ODkwMjNkZTBkYTFhMTI2MWVhYWQwNDg1YzdiMDFhN2I3OGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmODMzNjA2YjYwZGFjN2Y0NTYzMzhlODRlZDVmNzEwNDg5ODdjMTYyYTUzYTY3NDZmOWUwYjk5NDEyNWVhNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMGYyZDNhM2FhZGEyNzU4NjQ1NzhkMGE0MzkxNTYzOGQ1NDNmZWNhMmM5NDg1OGRiOTQxMjExZTg2Y2VmMmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c68039a10d91411a8c95ed1f0738901e",
+      "statement": "The system verifies mesh access by testing SSH connectivity between nodes with the configured users.",
+      "evidence": [
+        {
+          "resource": "repo://test/access-verify.test.mjs#L1-L11",
+          "version": "repo-lines-v1:sha256:98a8f898f66d1737f2924bbde3d7a405e0609ca5fdad4d5825420145a10653ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzYjYxZTE3ZTAxMjU1NWM5ODQ1NjM4ZGM5MDMzNTVhNGMzMmI4MWQ1OGZmNTMzZWY2ZGQyMDEyNTlhN2M2NGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-13T00:01:55.242Z"
+  }
+}

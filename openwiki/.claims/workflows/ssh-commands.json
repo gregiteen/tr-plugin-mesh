@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:a7775bb97f8a05bd8757a8e80eca029e0fe4c36ebd64eab83cbb1b4082f39eb1",
+  "claims": [
+    {
+      "id": "claim_6abb6e93dd5c494d8431830dbbb37172",
+      "statement": "SSH Command Workflows page provides detailed workflows for executing SSH commands and transferring files using the Mesh plugin.",
+      "evidence": [
+        {
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:d2b84a347a86f9d4ed37e27b96c0ed28ea20497235e212754d6bc5e3f6237736"
+        },
+        {
+          "resource": "repo://cli.mjs",
+          "version": "repo-file-v1:sha256:5f5a5d402ab6b0f18604ba2203f261569923f764a45c98c91c782993fcb0f011"
+        },
+        {
+          "resource": "repo://test/mesh-files.test.mjs",
+          "version": "repo-file-v1:sha256:9184bd7184d09f86b2a9cdab8b2202f6cd04816b0f46464b4d345214b0a8dbd9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.3",
+    "at": "2026-11-13T00:01:55.242Z"
+  }
+}

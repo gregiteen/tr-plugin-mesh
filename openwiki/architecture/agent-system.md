@@ -4,12 +4,12 @@ title: Agent System
 description: Overview of the agent system architecture, including core components and their interactions.
 tags: [architecture, agent, system]
 sources:
-  - id: openwiki-source-23775c3de52f3ab95a13cb8b
-    resource: repo://README.md
+  - id: openwiki-source-be4432bff28f41da7f772112
+    resource: repo://src/cli/mesh.mjs
 generated: { by: "openwiki/0.7.3", at: "2026-11-06T05:05:34.360Z" }
 verified:
   - by: openwiki/0.7.3
-    at: 2026-11-12T20:59:08.209Z
+    at: 2026-11-12T23:30:56.328Z
 ---
 
 ## Overview

@@ -4,9 +4,16 @@ title: Quickstart
 description: A concise guide to understanding the repository structure and navigating the OpenWiki system.
 tags: [getting-started, repository, navigation]
 sources:
+  - id: openwiki-source-082f920c502f6365eb5fbe9c
+    resource: repo://capability/index.mjs
+  - id: openwiki-source-6e6e0516c7e2cc93dd718b69
+    resource: repo://cli.mjs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
 generated: { by: "openwiki/0.7.3", at: "2026-11-06T05:05:34.360Z" }
+verified:
+  - by: openwiki/0.7.3
+    at: 2026-11-13T00:01:55.242Z
 ---
 
 # Quickstart

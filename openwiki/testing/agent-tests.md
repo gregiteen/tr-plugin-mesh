@@ -13,6 +13,9 @@ sources:
   - id: openwiki-source-e776cd98f7ae253841c76ad7
     resource: repo://vitest.config.mjs
 generated: { by: "openwiki/0.7.3", at: "2026-11-06T05:05:34.360Z" }
+verified:
+  - by: openwiki/0.7.3
+    at: 2026-11-12T22:32:30.290Z
 ---
 
 ## Overview

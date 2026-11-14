@@ -2,39 +2,60 @@
   "schemaVersion": 1,
   "pages": {
     "/openwiki/architecture/agent-system.md": {
-      "pageVersion": "sha256:638330bc699bd0aec17fb69865e49111ce7bd6394df7471c427d61143e18460e",
+      "gitHead": "605c89690e554734384d17d0528eb5cad2e9e83c",
+      "sourceFingerprint": "sha256:e986fd938be17b84608a842bafe063904f2ca31332a2617c7700e3669b00cc81",
+      "pageVersion": "sha256:d4894e75d5acf88ea75bb11b0e14a7f6aa2dec89abfb51636984126956f56dbd",
       "completedBy": "openwiki/0.7.3",
-      "completedRunId": "96f63d18-ef56-4c5d-8e0f-0a685f6475f8",
-      "gitHead": "b62ee32111a15f60339e868fdf115e2643628a17",
-      "sourceFingerprint": "sha256:2599d9b3bb2c9d49a22104a7c6e6fd192014267bdd1607ec61e9569986036ff2"
+      "completedRunId": "9dd6a23a-2f10-4973-b866-ac3f1cb97023"
+    },
+    "/openwiki/architecture/mesh-system.md": {
+      "pageVersion": "sha256:3f1deb598a3f19d8921652673b6915b598574d13b66b13d93e13f7d5297cc709",
+      "completedBy": "openwiki/0.7.3",
+      "completedRunId": "4d7ea18f-5636-4013-a36d-737ca305957e",
+      "gitHead": "605c89690e554734384d17d0528eb5cad2e9e83c",
+      "sourceFingerprint": "sha256:e986fd938be17b84608a842bafe063904f2ca31332a2617c7700e3669b00cc81"
     },
     "/openwiki/concepts/skills.md": {
-      "gitHead": "e70e7c58339cf4659e0c4877339e6155d99d81e7",
-      "sourceFingerprint": "sha256:01a6ffeb55e3e36d10d55d4ebdb7a6c2fd42f8c8d9cf72b667f86c73f9152a45",
-      "pageVersion": "sha256:077e1bbed3bc4180e5223b950f6a6f128df1cd7ed1c037a231c546b0dc308169",
+      "gitHead": "605c89690e554734384d17d0528eb5cad2e9e83c",
+      "sourceFingerprint": "sha256:e986fd938be17b84608a842bafe063904f2ca31332a2617c7700e3669b00cc81",
+      "pageVersion": "sha256:28c859c4d38ab532355e2bd6fea84f68fed3b32803a0db9168236250f3ecb5c9",
       "completedBy": "openwiki/0.7.3",
-      "completedRunId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378"
+      "completedRunId": "9dd6a23a-2f10-4973-b866-ac3f1cb97023"
+    },
+    "/openwiki/concepts/ssh-integration.md": {
+      "pageVersion": "sha256:9c336fe7f556e4c573166f171a4a8d87386e85e6652e0a50be9366e2a26084bc",
+      "completedBy": "openwiki/0.7.3",
+      "completedRunId": "4d7ea18f-5636-4013-a36d-737ca305957e",
+      "gitHead": "605c89690e554734384d17d0528eb5cad2e9e83c",
+      "sourceFingerprint": "sha256:e986fd938be17b84608a842bafe063904f2ca31332a2617c7700e3669b00cc81"
     },
     "/openwiki/quickstart.md": {
-      "gitHead": "e70e7c58339cf4659e0c4877339e6155d99d81e7",
-      "sourceFingerprint": "sha256:01a6ffeb55e3e36d10d55d4ebdb7a6c2fd42f8c8d9cf72b667f86c73f9152a45",
-      "pageVersion": "sha256:df67fd906123256ad73549d1641651e2524ed350ac484659cf0e598c376f2dae",
+      "pageVersion": "sha256:af00f383d3de2ce2326d810c4777c891555787cd6d82f83895c3650931856e51",
       "completedBy": "openwiki/0.7.3",
-      "completedRunId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378"
+      "completedRunId": "4d7ea18f-5636-4013-a36d-737ca305957e",
+      "gitHead": "605c89690e554734384d17d0528eb5cad2e9e83c",
+      "sourceFingerprint": "sha256:e986fd938be17b84608a842bafe063904f2ca31332a2617c7700e3669b00cc81"
     },
     "/openwiki/testing/agent-tests.md": {
-      "gitHead": "e70e7c58339cf4659e0c4877339e6155d99d81e7",
-      "sourceFingerprint": "sha256:01a6ffeb55e3e36d10d55d4ebdb7a6c2fd42f8c8d9cf72b667f86c73f9152a45",
-      "pageVersion": "sha256:e5d9e38a1abfd748386c1a63e957c0baea6f18a1dd5f5dd70ba5a8ff5fab4613",
+      "gitHead": "605c89690e554734384d17d0528eb5cad2e9e83c",
+      "sourceFingerprint": "sha256:f4eb0319dc424f43666c9915827b569dc7e36f8773b50edd7b241c66e7bb5540",
+      "pageVersion": "sha256:e53584e1c2cafba2fa944f54d2a94a712a94f60d912ccfa8984d98c69c201f7d",
       "completedBy": "openwiki/0.7.3",
-      "completedRunId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378"
+      "completedRunId": "468e077a-2478-47ad-aaa7-fdcca4c1732f"
     },
     "/openwiki/workflows/agent-execution.md": {
-      "gitHead": "e70e7c58339cf4659e0c4877339e6155d99d81e7",
-      "sourceFingerprint": "sha256:01a6ffeb55e3e36d10d55d4ebdb7a6c2fd42f8c8d9cf72b667f86c73f9152a45",
-      "pageVersion": "sha256:018b37610ed55ad67994069689e68077cecdefbacb0af42d00f20094ac1518be",
+      "gitHead": "605c89690e554734384d17d0528eb5cad2e9e83c",
+      "sourceFingerprint": "sha256:e986fd938be17b84608a842bafe063904f2ca31332a2617c7700e3669b00cc81",
+      "pageVersion": "sha256:3572e652a15b041ce864cf492307a0db254c54e9944c0e7f9df8a749b7b6fbab",
       "completedBy": "openwiki/0.7.3",
-      "completedRunId": "6bf7f69c-03b8-4c38-ac48-70301f7e1378"
+      "completedRunId": "9dd6a23a-2f10-4973-b866-ac3f1cb97023"
+    },
+    "/openwiki/workflows/ssh-commands.md": {
+      "pageVersion": "sha256:a7775bb97f8a05bd8757a8e80eca029e0fe4c36ebd64eab83cbb1b4082f39eb1",
+      "completedBy": "openwiki/0.7.3",
+      "completedRunId": "4d7ea18f-5636-4013-a36d-737ca305957e",
+      "gitHead": "605c89690e554734384d17d0528eb5cad2e9e83c",
+      "sourceFingerprint": "sha256:e986fd938be17b84608a842bafe063904f2ca31332a2617c7700e3669b00cc81"
     }
   }
 }

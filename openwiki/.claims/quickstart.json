@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:df67fd906123256ad73549d1641651e2524ed350ac484659cf0e598c376f2dae",
+  "pageVersion": "sha256:af00f383d3de2ce2326d810c4777c891555787cd6d82f83895c3650931856e51",
   "claims": [
     {
       "id": "claim_59085560e2414b13a61d3c7781c5d0eb",
@@ -11,10 +11,40 @@
           "version": "repo-lines-v1:sha256:d19dbca6bf33a1e9a806e24b8b910d8e7e92b6b93952e67b3f91b61920844d33:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMDZjNTYxZDVjMzI3MzQzNjg1MjY4YTQ2YjMzOTFmMzk5OGVlZTg5MGQyYmU1MWYwZDIxY2M0YTUzYWU2ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjU4MDliZTE2MjhmOTYxNTNiM2UyYzVlMjBkMzcwM2NjMjNjNjVjZWNkMTJiZjUwMGY0YjY2MjI5OTRiZGRiOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTI2Y2ZhYjhhYzk3NzU2MjIwYjEwZjc4N2I2N2VlZDFiNWYwMzRmNjY1M2MwMTNkYzdjNTE5OGJlYjhhOWYyZCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_7a3941fec023446cb222c94311305904",
+      "statement": "The Mesh plugin provides SSH-based node discovery, secure file transfer, and control server administration capabilities.",
+      "evidence": [
+        {
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:d2b84a347a86f9d4ed37e27b96c0ed28ea20497235e212754d6bc5e3f6237736"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe3ddac3e3244eb1937cc7bd7da691d5",
+      "statement": "The Mesh plugin supports Headscale control server provisioning, updating, and console management.",
+      "evidence": [
+        {
+          "resource": "repo://capability/index.mjs#L10-L46",
+          "version": "repo-lines-v1:sha256:d73c4254848a0c84305bc8a59b26ef9359874b4fddf814dfa7c18c3e9fdf8ad2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3ZmFmYmY2NzMyYzNmODkxZThmYjc5YjNlNTQ2MWMzYWRiNDA1ZGI1MmFlYzU4ZWYyMjY0YmQxOGI5MmEyODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwNWNiNTZmNjA2ZmQ1MjE1OTAyNDRiZmQyYjRkZjIzMGE0MjZmODc2ZTJhYTc1NTkxMzgzNWI4ZDFiOWRiMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cb2ec13171f9416b845e4cb9f3493cff",
+      "statement": "The Mesh CLI provides commands for cluster management, file operations, and node discovery.",
+      "evidence": [
+        {
+          "resource": "repo://cli.mjs#L1-L69",
+          "version": "repo-lines-v1:sha256:5f5a5d402ab6b0f18604ba2203f261569923f764a45c98c91c782993fcb0f011:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNzk0OTdkNDFiYjQ5YTFmZGY0MDg2YzI4ZDE3ZDQ3Mjg0ODJjNWUyYjc3NTU2YWI5YWZkYWU1Yzk4MDU1ODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlMWRiZTY2ZjM4NDE2MTcyNzNjZjFkZTQ5ZmExODdhN2QzNWU3NDZiOTVkZjZiMmU2OTYzZjViNDAxN2Q1MmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-06T05:05:34.360Z"
+    "at": "2026-11-13T00:01:55.242Z"
   }
 }

@@ -9,6 +9,9 @@ sources:
   - id: openwiki-source-bc029f0b7ecdebad13342c4e
     resource: repo://node_modules/openwiki/skills/write-connector/SKILL.md
 generated: { by: "openwiki/0.7.3", at: "2026-11-06T05:05:34.360Z" }
+verified:
+  - by: openwiki/0.7.3
+    at: 2026-11-12T23:30:56.328Z
 ---
 
 # Skills System

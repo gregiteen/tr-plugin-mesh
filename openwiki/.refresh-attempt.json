@@ -1,12 +1,12 @@
 {
-  "startedAt": "2026-11-12T21:44:08.117Z",
-  "completedAt": "2026-11-12T21:49:09.329Z",
-  "sourceCommit": "5f9e6b216bbdba3af8b84fa44646f6eacf2767d9",
-  "action": "partial",
+  "startedAt": "2026-11-13T00:01:54.161Z",
+  "completedAt": "2026-11-13T00:06:46.420Z",
+  "sourceCommit": "605c89690e554734384d17d0528eb5cad2e9e83c",
+  "action": "refreshed",
   "mode": "update",
-  "exitCode": 1,
-  "signal": "SIGTERM",
+  "exitCode": 0,
+  "signal": null,
   "error": "",
-  "stdout": "",
+  "stdout": "Ingesting from LangSmith…\nLangSmith is not configured for this repository.\nPlanning repository wiki\nDocumenting page 1 of 4 · /openwiki/architecture/mesh-system.md\nDocumenting page 2 of 4 · /openwiki/concepts/ssh-integration.md\nDocumenting page 3 of 4 · /openwiki/workflows/ssh-commands.md\nDocumenting page 4 of 4 · /openwiki/quickstart.md\nFinalizing repository wiki\n",
   "stderr": ""
 }

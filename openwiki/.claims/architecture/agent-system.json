@@ -1,40 +1,20 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:638330bc699bd0aec17fb69865e49111ce7bd6394df7471c427d61143e18460e",
+  "pageVersion": "sha256:d4894e75d5acf88ea75bb11b0e14a7f6aa2dec89abfb51636984126956f56dbd",
   "claims": [
     {
-      "id": "claim_0a338046c2cb4a7b9636b59af7a29891",
-      "statement": "The agent system manages the lifecycle of agents, including registration and termination.",
+      "id": "claim_aa8b0bf79ea04aff9cbcc34aaf4c577d",
+      "statement": "The mesh CLI provides administrative control over a headscale-based mesh network, including node management, SSH access coordination, and policy enforcement.",
       "evidence": [
         {
-          "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:d40b5840dfec204b2c6abf528b1d97b3c236d145f3e1a89d2c93f93336f0ba67"
-        }
-      ]
-    },
-    {
-      "id": "claim_ebeb1e553abf491fa907fadb7f06db2b",
-      "statement": "The system coordinates task execution among agents.",
-      "evidence": [
-        {
-          "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:d40b5840dfec204b2c6abf528b1d97b3c236d145f3e1a89d2c93f93336f0ba67"
-        }
-      ]
-    },
-    {
-      "id": "claim_3ba9babc81734b38ad2add3a155af207",
-      "statement": "The system is designed to be scalable and fault-tolerant.",
-      "evidence": [
-        {
-          "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:d40b5840dfec204b2c6abf528b1d97b3c236d145f3e1a89d2c93f93336f0ba67"
+          "resource": "repo://src/cli/mesh.mjs",
+          "version": "repo-file-v1:sha256:c535f5ae71fad7f0da39882eb8d9ebb48ea631a41982e8efb4227f95031270df"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-12T20:59:08.209Z"
+    "at": "2026-11-12T23:30:56.328Z"
   }
 }

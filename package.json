@@ -1,6 +1,6 @@
 {
   "name": "tr-plugin-mesh",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "Headscale and Tailscale SSH control-server mesh administration and node discovery",
   "scripts": {
@@ -22,12 +22,13 @@
     "capability/",
     "src/",
     "!src/**/*.spec.mjs",
-    "!src/**/*.test.mjs"
+    "!src/**/*.test.mjs",
+    "skills/"
   ],
   "devDependencies": {
     "jsdom": "^29.1.1",
     "supertest": "^7.3.1",
-    "total-recall-brain": "3.45.0",
+    "total-recall-brain": "3.47.0",
     "vitest": "^4.1.12"
   },
   "overrides": {
