@@ -34,6 +34,20 @@ test('mesh capabilities reference actual declared operations and runtime owners'
   assert.equal(new Set(manifest.mesh.integrations.map(row => row.id)).size, manifest.mesh.integrations.length);
 });
 
+// From a terminal, core attaches an interactive command to it with no runner timeout; a remote
+// shell or sign-in under the 30 s default was killed and its output held until the end.
+test('ssh is an interactive terminal session; scripted operations stay bounded', () => {
+  const operations = new Map(manifest.cli.subcommands.map(row => [row.name, row]));
+  assert.equal(operations.get('ssh').interactive, true);
+  assert.equal(operations.get('ssh').timeout_ms, undefined);
+  for (const [name, row] of operations) if (name !== 'ssh') assert.notEqual(row.interactive, true, name);
+});
+
+test('package and manifest versions match', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.equal(manifest.version, pkg.version);
+});
+
 test('leader status and pin have distinct effects, and enrollment output is terminal text', () => {
   const operations = new Map(manifest.cli.subcommands.map(row => [row.name, row]));
   assert.equal(operations.get('leader').effect, 'read');

@@ -247,6 +247,16 @@ describe('buildSshArgs', () => {
     expect(resolved.identity_file).toBeNull();
     expect(buildSshArgs(resolved, { command: 'hostname' })).toEqual(['me@100.64.0.2', 'hostname']);
   });
+
+  // A sign-in such as `claude setup-token` needs a remote terminal; ssh gives a
+  // command one only with -t. A login shell gets one without asking.
+  it('asks for a remote terminal only for a command run from a terminal', () => {
+    const resolved = resolveNodeAccess({ ip: '100.64.0.2', access: { ssh_user: 'me' } });
+    expect(buildSshArgs(resolved, { command: 'claude setup-token', terminal: true }))
+      .toEqual(['-t', 'me@100.64.0.2', 'claude setup-token']);
+    expect(buildSshArgs(resolved, { terminal: true })).toEqual(['me@100.64.0.2']);
+    expect(buildSshArgs(resolved, { command: 'uptime', terminal: false })).toEqual(['me@100.64.0.2', 'uptime']);
+  });
 });
 
 describe('proposeAccessFromSshConfig', () => {
