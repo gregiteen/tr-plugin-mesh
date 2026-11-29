@@ -76,3 +76,4 @@ Author distinct blocks for local enrollment, verified control, fleet observation
 - **CB-4** (CB-104): `dispatchMesh` resolves through `resolveMeshNode` and `isSelfNode`.
 - **CB-5**: specs for each; full `npm test` and `record.mjs` on the Mac mini.
 - **CB-6**: commit the earlier uncommitted work in its own commits; release 0.3.5 through `total-recall git`; publish; carry into the total-recall bundle; propagate and verify on every machine.
+- **CB-7** (CB-105, CB-106): `exec --detach`, `job` (manifest, CLI, core), backgrounding refusal in `execMeshCommand`, specs, skill; release 0.3.6.

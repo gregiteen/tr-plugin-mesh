@@ -137,7 +137,9 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 - [x] CB-3: `ping`, `file`, `dispatch` budgets
 - [x] CB-4: `dispatch` resolves through the shared resolver
 - [x] CB-5: specs, full suite and `record.mjs` on the Mac mini
-- [ ] CB-6: commit, release 0.3.5, total-recall bundle, every machine
+- [x] CB-6a: commit, tag and publish 0.3.5 (`95eeca7`, npm 0.3.5)
+- [x] CB-7: `exec --detach`, `job`, backgrounding refusal; release 0.3.6
+- [ ] CB-6b: total-recall bundle and every machine
 
 | Timestamp (UTC) | Agent | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
@@ -146,3 +148,7 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 | 2026-11-29T17:40Z | Claude Code | Wrote the CB workstream in all five documents | `check-audit.mjs` ok | this file |
 | 2026-11-29T17:42Z | Claude Code | CB-1 to CB-4: `plugin.json` budgets (exec 600 000, doctor 60 000, ping 120 000, file 60 000, dispatch 120 000); `exec --timeout` (1-590 s, leading only); concurrent `doctor`; `dispatchMesh` through `resolveMeshNode`/`isSelfNode`; skill documents the budget | Touched specs 51/51 | `src/cli/mesh.mjs`, `src/core/presence.mjs`, `skills/mesh/SKILL.md` |
 | 2026-11-29T17:45Z | Claude Code | CB-5: full `npm test` and `record.mjs` (with `TOTAL_RECALL_BIN`) on Gregorys-Mac-mini.local at 0.3.5 | rc=0; node:test 43/43; vitest 33 files 381/381; record 41 passed, 0 failed, 0 warnings | scratchpad `mesh-035.log` |
+| 2026-11-29T17:44Z | Claude Code | CB-6a: committed `a271112` (earlier agent work) and `95eeca7` (0.3.5), tag `v0.3.5`, `total-recall git push origin main v0.3.5`, `npm publish` | pushed; `+ tr-plugin-mesh@0.3.5` | git, npm |
+| 2026-11-29T17:46Z | Claude Code | Greg: "fix the workarounds so u cant use". Saved global rule `close-workarounds-at-the-source`; added CB-105, CB-106 | Docs before code | this file |
+| 2026-11-29T17:51Z | Claude Code | CB-7: `backgroundsItself`, `startMeshJob`, `readMeshJob`; `exec --detach`; `job`; refusal in `execMeshCommand` behind a module-private launch symbol; `remote-job` block; skill | Live from source: droplet job (`setsid`) and MacBook job (`nohup`) outlived the session and reported exit 4 with their hostnames, then `--remove` | `src/core/mesh.mjs`, `src/cli/mesh.mjs` |
+| 2026-11-29T17:53Z | Claude Code | Full `npm test` and `record.mjs` at 0.3.6 on Gregorys-Mac-mini.local | rc=0; node:test 43/43; vitest 417/417; record 42 passed, 0 failed, 0 warnings | scratchpad `mesh-036.log` |

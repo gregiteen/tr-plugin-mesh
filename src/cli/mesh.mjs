@@ -43,6 +43,8 @@ import {
 // The host runner stops `exec` at its declared 600 s (plugin.json); the command's
 // own budget stays below that, so its timer fails first and says why.
 const MAX_EXEC_TIMEOUT_SECONDS = 590;
+// `job --wait` polls inside the same 600 s runner budget.
+const MAX_JOB_WAIT_SECONDS = 570;
 
 function printHelp() {
   console.log(`
@@ -60,6 +62,10 @@ function printHelp() {
     exec <node> [--timeout <s>] <cmd…>
                            Execute a command on a node non-interactively (--json;
                            --timeout 1-${MAX_EXEC_TIMEOUT_SECONDS} s, default 60)
+    exec <node> --detach <cmd…>
+                           Start a job that outlives the session; prints its id
+    job <node> <id> [--wait <s>] [--tail <n>] [--remove] [--json]
+                           Read a job: state, exit code and log tail (--wait up to ${MAX_JOB_WAIT_SECONDS} s)
     leader [--json]        Show the elected leader and its server port
     leader-pin <ip> [--port <n>] [--json]
                            Pin the leader node and the port its server answers on
@@ -423,10 +429,16 @@ export default async function meshCli(argv = []) {
 
     if (command === 'exec') {
       const target = args.shift();
-      // Read only where it leads the command: the remote command may take a
-      // `--timeout` flag of its own, which must reach it untouched.
+      // Read only where they lead the command: the remote command may take flags
+      // of its own with the same names, which must reach it untouched.
       let timeoutMs;
-      if (args[0] === '--timeout') {
+      let detach = false;
+      while (args[0] === '--timeout' || args[0] === '--detach') {
+        if (args[0] === '--detach') {
+          detach = true;
+          args.shift();
+          continue;
+        }
         const seconds = Number(args[1]);
         if (!Number.isInteger(seconds) || seconds < 1 || seconds > MAX_EXEC_TIMEOUT_SECONDS) {
           fail(`\`--timeout\` takes whole seconds from 1 to ${MAX_EXEC_TIMEOUT_SECONDS}.`, 'Example: total-recall mesh exec build-box --timeout 300 make');
@@ -439,9 +451,30 @@ export default async function meshCli(argv = []) {
         fail('`exec` requires a node name and a command.', 'Example: total-recall mesh exec build-box uptime');
         return;
       }
+      if (detach && timeoutMs) {
+        fail('`--timeout` bounds a command that runs to completion; a `--detach` job runs until it ends.', `Follow it with: total-recall mesh job ${target} <id> --wait <seconds>`);
+        return;
+      }
       const jsonMode = args.includes('--json');
       const filteredArgs = args.filter((a) => a !== '--json');
       const cmd = filteredArgs.join(' ');
+
+      if (detach) {
+        try {
+          const { startMeshJob } = await import('../core/mesh.mjs');
+          const job = await startMeshJob(target, cmd, { vaultRoot, brainDir });
+          if (jsonMode) {
+            console.log(JSON.stringify(job, null, 2));
+          } else {
+            console.log(job.job);
+            console.error(`Started on ${job.hostname}; output goes to ${job.log}.`);
+            console.error(`Follow it with: total-recall mesh job ${target} ${job.job} --wait 300`);
+          }
+        } catch (err) {
+          fail(`Could not start the job: ${err.message}`);
+        }
+        return;
+      }
 
       try {
         const { execMeshCommand } = await import('../core/mesh.mjs');
@@ -459,6 +492,43 @@ export default async function meshCli(argv = []) {
       return;
     }
 
+
+    // A job started with `exec --detach`. Exits with the job's own code once it
+    // is done, and 75 (EX_TEMPFAIL) while it still runs.
+    if (command === 'job') {
+      const [target, id] = args;
+      if (!target || !id || target.startsWith('-') || id.startsWith('-')) {
+        fail('`job` requires a node and a job id.', 'Example: total-recall mesh job build-box 20261129174500-1a2b3c4d --wait 300');
+        return;
+      }
+      const readNumber = (flag, max) => {
+        const at = args.indexOf(flag);
+        if (at === -1) return undefined;
+        const value = Number(args[at + 1]);
+        if (!Number.isInteger(value) || value < 1 || value > max) {
+          fail(`\`${flag}\` takes a whole number from 1 to ${max}.`);
+          return null;
+        }
+        return value;
+      };
+      const waitSeconds = readNumber('--wait', MAX_JOB_WAIT_SECONDS);
+      const tail = readNumber('--tail', 2000);
+      if (waitSeconds === null || tail === null) return;
+      try {
+        const { readMeshJob } = await import('../core/mesh.mjs');
+        const job = await readMeshJob(target, id, { vaultRoot, brainDir, waitSeconds, tail, remove: args.includes('--remove') });
+        if (args.includes('--json')) {
+          console.log(JSON.stringify(job, null, 2));
+        } else {
+          console.log(job.state === 'done' ? `${job.job}: done, exit ${job.exit_code}` : `${job.job}: running`);
+          if (job.log_tail) console.log(job.log_tail);
+        }
+        process.exitCode = job.state === 'done' ? job.exit_code : 75;
+      } catch (err) {
+        fail(err.message);
+      }
+      return;
+    }
 
     if (command === 'access') {
       const target = args.shift();

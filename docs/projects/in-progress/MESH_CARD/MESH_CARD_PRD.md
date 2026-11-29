@@ -113,3 +113,5 @@ From audit findings CB-101 to CB-104.
 - **CB-FR-4**: `dispatch` resolves its target through `resolveMeshNode`, accepting every name `mesh nodes` prints, refusing shared names, and treating this machine as local.
 
 **Success criteria:** a remote command that takes longer than 30 s completes through `total-recall mesh exec`; the suite passes on the Mac mini; the release reaches npm, the total-recall bundle and every machine.
+- **CB-FR-5** (CB-105): `mesh exec <node> --detach <cmd…>` starts the command as a job on the node that survives the session, and prints its id. `mesh job <node> <id> [--wait <seconds>] [--json]` reports `running` or `done` with the exit code and the log tail; the command exits with the job's code when done and 75 while it runs.
+- **CB-FR-6** (CB-106): `exec`, `dispatch` and every other caller of `execMeshCommand` refuse a command that backgrounds itself (`nohup`, `setsid`, `disown`, a background `&`, `screen -d`, `tmux … -d`) and name `--detach`.

@@ -119,3 +119,5 @@ The core runner stops a plugin command at its declared `timeout_ms` (default 30 
 | `dispatch` | 10 s presence + 60 s exec | 120 000 |
 
 `dispatchMesh` calls `resolveMeshNode` for any target other than `local`, and runs locally when `isSelfNode` says the node is this machine.
+
+Jobs (CB-105): `--detach` writes the command to `~/.local/state/total-recall/mesh-jobs/<id>.sh` on the node and starts it under `setsid` (or `nohup` where `setsid` is absent) outside the ssh session, with output in `<id>.log` and the exit status in `<id>.exit`. The id is generated locally and validated (`[A-Za-z0-9-]`) before it reaches a remote shell. `mesh job` reads those files; `--wait` polls every 5 s up to 570 s, inside the runner's 600 s. `execMeshCommand` refuses self-backgrounding (CB-106); the job launcher is the one internal caller allowed to background, through an option the CLI never exposes.

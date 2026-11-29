@@ -2,7 +2,7 @@
   "$schema": "https://github.com/gregiteen/total-recall/blob/main/metadata.plugin.schema.json",
   "id": "mesh",
   "name": "Headscale",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Control-server mesh administration, Tailscale SSH, and peer node discovery.",
   "license": "MIT",
   "reuse": {
@@ -174,8 +174,15 @@
       },
       {
         "name": "exec",
-        "description": "Run a command on a mesh node and return its output (--timeout <seconds> before the command, default 60)",
+        "description": "Run a command on a mesh node and return its output (--timeout <seconds> before the command, default 60), or start it as a job with --detach",
         "effect": "write",
+        "timeout_ms": 600000
+      },
+      {
+        "name": "job",
+        "description": "Read a job started with exec --detach: state, exit code and log tail (--wait, --tail, --remove, --json)",
+        "effect": "write",
+        "output": "json",
         "timeout_ms": 600000
       },
       {
@@ -416,6 +423,12 @@
         "operation": "exec",
         "runtime": "mesh",
         "observation": "doctor"
+      },
+      {
+        "id": "remote-jobs",
+        "operation": "job",
+        "runtime": "mesh",
+        "observation": null
       },
       {
         "id": "path-probe",

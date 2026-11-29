@@ -320,6 +320,8 @@ An operator who runs a 45-second command on a peer gets `[runner] killed after 3
 | CB-102 | P2-medium | `doctor` probes peers in sequence at 15 s each | `src/cli/mesh.mjs:216-275` | Two slow peers exceed 30 s | Probe concurrently; declare a budget | fix in this project |
 | CB-103 | P2-medium | `ping`, `file` and `dispatch` have no declared budget above their own work | `plugin.json` | Same stop on slow or many peers | Declare budgets from CB-3 | fix in this project |
 | CB-104 | P1-high | `dispatch` validates its target by exact hostname/address, so names `mesh nodes` prints are refused and shared names are not detected | `src/core/presence.mjs:48-50` | Gap left by the NODE_RESOLUTION workstream | Resolve through `resolveMeshNode`; detect self with `isSelfNode` | fix in this project |
+| CB-105 | P1-high | No sanctioned way to run a remote job longer than one `exec` budget, so callers hand-roll `nohup ... &` through `exec` and poll a log | ssss `skills/push/scripts/propagate-release.mjs:324-337`; this session's 0.2.6 installs (`setsid sh -c ... &`) | Each caller reinvents detach, log, exit status and cleanup; Greg 2026-11-29: close the workarounds so agents cannot use them | `mesh exec --detach` starts a supervised job and returns its id; `mesh job <node> <id> [--wait <s>]` reports state, exit code and log tail | fix in this project |
+| CB-106 | P1-high | `exec` runs any backgrounding it is given (`nohup`, `setsid`, `disown`, a trailing `&`) | `src/core/mesh.mjs` `execMeshCommand` | The workaround stays usable after CB-105 | `execMeshCommand` refuses hand-made backgrounding and names `--detach` | fix in this project |
 
 ## CB-13. Impact on the requested change
 | Requested change | Affected by | Findings |

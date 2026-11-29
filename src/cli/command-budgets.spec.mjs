@@ -14,6 +14,7 @@ describe('runner budgets', () => {
   it.each([
     // [subcommand, its own bound in ms]
     ['exec', 590_000], // --timeout maximum
+    ['job', 570_000], // --wait maximum
     ['doctor', 15_000], // one concurrent probe round
     ['ping', 6_000 * 10], // 4 s fetch + 2 s ICMP per peer, ten peers
     ['file', 20_000 + 10_000], // transfer + registry lookup

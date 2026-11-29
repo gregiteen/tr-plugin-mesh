@@ -201,6 +201,71 @@ describe('cli: every listed node reference resolves', () => {
     });
   });
 
+  // The hand-made detach (nohup … &) is refused; a job is the one way to run
+  // work that outlives the session.
+  describe('jobs', () => {
+    const remoteCommand = () => spawn.mock.calls[0][1].at(-1);
+    const echoJobId = () => vi.mocked(spawn).mockImplementation((_cmd, args) => {
+      const id = /echo "([A-Za-z0-9-]+)"$/.exec(args.at(-1))?.[1];
+      return fakeSsh(id ? `${id}\n` : 'mail\n');
+    });
+
+    it('refuses a command that backgrounds itself and names --detach', async () => {
+      await meshCli(['exec', 'portfolio-site', 'nohup', 'make', 'release', '&']);
+      expect(spawn).not.toHaveBeenCalled();
+      expect(output(error)).toContain('backgrounds itself');
+      expect(output(error)).toContain('total-recall mesh exec portfolio-site --detach <command>');
+      expect(process.exitCode).toBe(1);
+    });
+
+    it('starts a job with --detach, carrying the command intact, and prints its id', async () => {
+      echoJobId();
+      await meshCli(['exec', 'portfolio-site', '--detach', 'make', 'release', '&&', 'echo', "it's done"]);
+      expect(error.mock.calls.map((c) => c.join(' ')).join('\n')).toContain('Follow it with: total-recall mesh job portfolio-site');
+      expect(spawn).toHaveBeenCalledTimes(1);
+      const launcher = remoteCommand();
+      const payload = /printf %s '([A-Za-z0-9+/=]+)'/.exec(launcher)[1];
+      expect(Buffer.from(payload, 'base64').toString('utf8')).toBe("make release && echo it's done");
+      expect(launcher).toContain('setsid');
+      const id = output(log).trim();
+      expect(id).toMatch(/^\d{14}-[0-9a-f]{8}$/);
+      expect(sshTarget(spawn.mock.calls[0][1])).toBe('root@100.64.0.1');
+    });
+
+    it('returns the job as JSON with --json', async () => {
+      echoJobId();
+      await meshCli(['exec', 'portfolio-site', '--detach', 'make', '--json']);
+      expect(JSON.parse(output(log))).toMatchObject({ node: 'portfolio-site', state: 'started', job: expect.stringMatching(/^\d{14}-/) });
+    });
+
+    it('refuses --timeout together with --detach', async () => {
+      await meshCli(['exec', 'portfolio-site', '--detach', '--timeout', '60', 'make']);
+      expect(spawn).not.toHaveBeenCalled();
+      expect(output(error)).toContain('a `--detach` job runs until it ends');
+    });
+
+    it("exits with the job's own code once it is done", async () => {
+      vi.mocked(spawn).mockImplementation(() => fakeSsh('state=done exit=3\n---\nlast line\n'));
+      await meshCli(['job', 'portfolio-site', '20261129174500-1a2b3c4d']);
+      expect(output(log)).toContain('20261129174500-1a2b3c4d: done, exit 3');
+      expect(output(log)).toContain('last line');
+      expect(process.exitCode).toBe(3);
+    });
+
+    it('exits 75 while the job still runs', async () => {
+      vi.mocked(spawn).mockImplementation(() => fakeSsh('state=running\n---\n'));
+      await meshCli(['job', 'portfolio-site', '20261129174500-1a2b3c4d', '--json']);
+      expect(JSON.parse(output(log))).toMatchObject({ state: 'running', exit_code: null });
+      expect(process.exitCode).toBe(75);
+    });
+
+    it.each([['--wait', '571'], ['--wait', '0'], ['--tail', '2001']])('refuses %s %s', async (flag, value) => {
+      await meshCli(['job', 'portfolio-site', '20261129174500-1a2b3c4d', flag, value]);
+      expect(spawn).not.toHaveBeenCalled();
+      expect(process.exitCode).toBe(1);
+    });
+  });
+
   describe('ssh', () => {
     const sshCalls = () => spawnSync.mock.calls.filter(([cmd]) => cmd === 'ssh');
 
