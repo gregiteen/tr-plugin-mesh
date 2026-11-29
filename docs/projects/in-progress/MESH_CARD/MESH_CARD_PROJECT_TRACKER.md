@@ -139,7 +139,7 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 - [x] CB-5: specs, full suite and `record.mjs` on the Mac mini
 - [x] CB-6a: commit, tag and publish 0.3.5 (`95eeca7`, npm 0.3.5)
 - [x] CB-7: `exec --detach`, `job`, backgrounding refusal; release 0.3.6
-- [ ] CB-6b: total-recall bundle and every machine
+- [x] CB-6b: total-recall bundle and every machine (bundle carried as Mesh 0.3.7 in total-recall 3.52.4)
 
 | Timestamp (UTC) | Agent | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
@@ -152,3 +152,4 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 | 2026-11-29T17:46Z | Claude Code | Greg: "fix the workarounds so u cant use". Saved global rule `close-workarounds-at-the-source`; added CB-105, CB-106 | Docs before code | this file |
 | 2026-11-29T17:51Z | Claude Code | CB-7: `backgroundsItself`, `startMeshJob`, `readMeshJob`; `exec --detach`; `job`; refusal in `execMeshCommand` behind a module-private launch symbol; `remote-job` block; skill | Live from source: droplet job (`setsid`) and MacBook job (`nohup`) outlived the session and reported exit 4 with their hostnames, then `--remove` | `src/core/mesh.mjs`, `src/cli/mesh.mjs` |
 | 2026-11-29T17:53Z | Claude Code | Full `npm test` and `record.mjs` at 0.3.6 on Gregorys-Mac-mini.local | rc=0; node:test 43/43; vitest 417/417; record 42 passed, 0 failed, 0 warnings | scratchpad `mesh-036.log` |
+| 2026-11-29T19:35Z | Claude Code | CB-6b: Mac mini runs 0.3.6 installed through `plugin install` (record true: local source, current hash); MacBook and droplet run 0.3.7 from git, installed as mesh jobs (exit 0). total-recall 3.52.4 bundles Mesh 0.3.7. On the mini's installed 0.3.6, `mesh exec portfolio-site 'nohup sleep 1 &'` is refused with the `--detach` hint and `mesh exec portfolio-site --timeout 45 'sleep 35; hostname'` returns `mail`. | Verified on all three machines | live CLI |
