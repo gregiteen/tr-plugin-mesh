@@ -39,6 +39,8 @@ total-recall mesh enroll  # Mesh enroll operation
 
 `exec` runs for its own budget: 60 s, or `--timeout <seconds>` (1–590) placed before the command, as in `total-recall mesh exec build-box --timeout 300 make release`. A `--timeout` after the command belongs to that command and is passed through. The runner allows `exec` 600 s, so the command's own timer always reports the timeout.
 
+One argument is a shell command line and runs as written: `total-recall mesh exec build-box 'make && make test'`. Several arguments are the exact words of one command, so `total-recall mesh exec build-box sh -lc 'a; b'` runs `a; b`; a shell operator given as its own word (`&&`, `|`, `;`, `>`, `2>&1`) stays an operator. A standalone `--json` anywhere is `exec`'s own flag, so a remote command that takes `--json` goes in one quoted argument.
+
 Work that may run longer is a job: `total-recall mesh exec build-box --detach make release` prints a job id, and `total-recall mesh job build-box <id> --wait 300` reports `running` or `done` with the job's own exit code and log tail (exit 75 while it runs; `--remove` deletes a finished job's files). `exec` refuses a command that backgrounds itself (`nohup`, `setsid`, `disown`, a background `&`, `screen -d`, `tmux … -d`): a job is the only way to detach, so every one has a log, an exit status and an id.
 
 ## Owned Raw Commands

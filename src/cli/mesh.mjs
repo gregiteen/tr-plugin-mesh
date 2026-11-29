@@ -46,6 +46,21 @@ const MAX_EXEC_TIMEOUT_SECONDS = 590;
 // `job --wait` polls inside the same 600 s runner budget.
 const MAX_JOB_WAIT_SECONDS = 570;
 
+/**
+ * The command line the node's shell runs for `exec`. One argument is already a shell
+ * command line (`exec box 'make && make test'`) and goes as written. Several arguments
+ * are words: a shell operator given as its own word (`&&`, `|`, `;`, `>`, `2>&1`) stays
+ * an operator, and every other word is quoted, so `exec box sh -lc 'a; b'` runs `a; b`.
+ * Joining them unquoted, as ssh does, let the node's shell split them again: that ran
+ * only `a`'s first word, and a word such as `it's` broke the line.
+ */
+const SHELL_OPERATOR = /^(?:&&|\|\||\||;|&|[0-9]*>>?|<|[0-9]*>&[0-9]+|&>>?)$/;
+export function remoteCommandLine(words) {
+  if (words.length === 1) return words[0];
+  return words.map((word) => (SHELL_OPERATOR.test(word) || /^~?[A-Za-z0-9_@%+=:,./-]*$/.test(word) && word !== ''
+    ? word : `'${word.replaceAll("'", "'\\''")}'`)).join(' ');
+}
+
 function printHelp() {
   console.log(`
   total-recall mesh — control-server (headscale) administration
@@ -62,6 +77,7 @@ function printHelp() {
     exec <node> [--timeout <s>] <cmd…>
                            Execute a command on a node non-interactively (--json;
                            --timeout 1-${MAX_EXEC_TIMEOUT_SECONDS} s, default 60)
+                           One argument runs as a shell line; several run as those exact words
     exec <node> --detach <cmd…>
                            Start a job that outlives the session; prints its id
     job <node> <id> [--wait <s>] [--tail <n>] [--remove] [--json]
@@ -457,7 +473,7 @@ export default async function meshCli(argv = []) {
       }
       const jsonMode = args.includes('--json');
       const filteredArgs = args.filter((a) => a !== '--json');
-      const cmd = filteredArgs.join(' ');
+      const cmd = remoteCommandLine(filteredArgs);
 
       if (detach) {
         try {

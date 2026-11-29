@@ -100,6 +100,21 @@ describe('cli: every listed node reference resolves', () => {
   });
 
   describe('exec', () => {
+    it('keeps each word of a multi-word command whole on the node', async () => {
+      await meshCli(['exec', 'portfolio-site', 'sh', '-lc', 'npm i -g x; echo "it\'s done" > /tmp/log']);
+      expect(spawn.mock.calls[0][1].at(-1)).toMatch(/ sh -lc 'npm i -g x; echo "it'\\''s done" > \/tmp\/log'$/);
+    });
+
+    it('keeps a shell operator given as its own word an operator', async () => {
+      await meshCli(['exec', 'portfolio-site', 'cd', '/srv/app', '&&', 'make', '2>&1', '|', 'tail', '-n', '5']);
+      expect(spawn.mock.calls[0][1].at(-1)).toMatch(/ cd \/srv\/app && make 2>&1 \| tail -n 5$/);
+    });
+
+    it('sends a single argument as the shell command line it is', async () => {
+      await meshCli(['exec', 'portfolio-site', 'make && make test', '--json']);
+      expect(spawn.mock.calls[0][1].at(-1)).toMatch(/ make && make test$/);
+    });
+
     it.each(LISTED)('runs on the node named by %s', async (_label, target, login, asksRegistry) => {
       await meshCli(['exec', target, 'hostname']);
       expect(error).not.toHaveBeenCalled();
@@ -225,7 +240,7 @@ describe('cli: every listed node reference resolves', () => {
       expect(spawn).toHaveBeenCalledTimes(1);
       const launcher = remoteCommand();
       const payload = /printf %s '([A-Za-z0-9+/=]+)'/.exec(launcher)[1];
-      expect(Buffer.from(payload, 'base64').toString('utf8')).toBe("make release && echo it's done");
+      expect(Buffer.from(payload, 'base64').toString('utf8')).toBe("make release && echo 'it'\\''s done'");
       expect(launcher).toContain('setsid');
       const id = output(log).trim();
       expect(id).toMatch(/^\d{14}-[0-9a-f]{8}$/);
