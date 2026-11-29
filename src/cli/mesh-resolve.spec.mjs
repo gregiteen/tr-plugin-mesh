@@ -140,6 +140,67 @@ describe('cli: every listed node reference resolves', () => {
     });
   });
 
+  // The host runner used to stop `exec` at 30 s, half the command's own budget,
+  // and no flag could ask for more. These run ssh that never exits.
+  describe('exec budget', () => {
+    const hangingSsh = () => {
+      const proc = new EventEmitter();
+      proc.stdout = new EventEmitter();
+      proc.stderr = new EventEmitter();
+      proc.stdin = { on: vi.fn(), end: vi.fn() };
+      proc.kill = vi.fn();
+      return proc;
+    };
+    const remoteCommand = () => spawn.mock.calls[0][1].at(-1);
+    const sshProc = () => spawn.mock.results[0].value;
+
+    it('gives the command the budget --timeout names', async () => {
+      vi.useFakeTimers();
+      try {
+        vi.mocked(spawn).mockImplementation(hangingSsh);
+        const run = meshCli(['exec', 'portfolio-site', '--timeout', '120', 'make', 'release']);
+        await vi.advanceTimersByTimeAsync(61_000);
+        expect(remoteCommand()).toMatch(/ make release$/);
+        expect(sshProc().kill).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(60_000);
+        await run;
+        expect(sshProc().kill).toHaveBeenCalledWith('SIGTERM');
+        expect(output(error)).toContain('timed out after 120000ms');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('keeps 60 s as the default budget', async () => {
+      vi.useFakeTimers();
+      try {
+        vi.mocked(spawn).mockImplementation(hangingSsh);
+        const run = meshCli(['exec', 'portfolio-site', 'make']);
+        await vi.advanceTimersByTimeAsync(59_000);
+        expect(sshProc().kill).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(2_000);
+        await run;
+        expect(sshProc().kill).toHaveBeenCalledWith('SIGTERM');
+        expect(output(error)).toContain('timed out after 60000ms');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("passes a --timeout inside the remote command through untouched", async () => {
+      await meshCli(['exec', 'portfolio-site', 'curl', '--timeout', '5', 'https://example.test']);
+      expect(error).not.toHaveBeenCalled();
+      expect(remoteCommand()).toMatch(/ curl --timeout 5 https:\/\/example\.test$/);
+    });
+
+    it.each([['0'], ['591'], ['1.5'], ['soon']])('refuses --timeout %s without running anything', async (value) => {
+      await meshCli(['exec', 'portfolio-site', '--timeout', value, 'make']);
+      expect(spawn).not.toHaveBeenCalled();
+      expect(output(error)).toContain('`--timeout` takes whole seconds from 1 to 590');
+      expect(process.exitCode).toBe(1);
+    });
+  });
+
   describe('ssh', () => {
     const sshCalls = () => spawnSync.mock.calls.filter(([cmd]) => cmd === 'ssh');
 

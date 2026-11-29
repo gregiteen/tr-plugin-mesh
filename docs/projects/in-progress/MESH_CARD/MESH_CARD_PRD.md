@@ -99,3 +99,17 @@ Derived from audit findings A-101 to A-107 (`MESH_CARD_AUDIT.md`, "Workstream au
 ## Focused operator blocks — 2026-11-08
 
 Cover routine operator workflows with owner-authored blocks, including local enrollment, verified control, fleet observations and SSH. Each block must identify actual operations or output fields and explain the operator's next step.
+
+## Local quick-start evidence — 2026-11-21
+
+The owner README gives operators an ordered first check and next workflow, the expected result, prerequisites, and separately marked live effects. Acceptance for this local update uses the scoped fixture or CLI output in [Local quick-start evidence](evidence/local-quick-start.md).
+
+## Workstream: command budgets and dispatch resolution (`COMMAND_BUDGETS`, 2026-11-29)
+From audit findings CB-101 to CB-104.
+
+- **CB-FR-1**: `mesh exec` runs for its own budget: 60 s by default, or `--timeout <seconds>` (1–590). The runner never stops it first.
+- **CB-FR-2**: `doctor` probes peers concurrently, so its run time is one probe budget, not the sum.
+- **CB-FR-3**: `ping`, `file`, `doctor` and `dispatch` declare runner budgets above their own bounded work.
+- **CB-FR-4**: `dispatch` resolves its target through `resolveMeshNode`, accepting every name `mesh nodes` prints, refusing shared names, and treating this machine as local.
+
+**Success criteria:** a remote command that takes longer than 30 s completes through `total-recall mesh exec`; the suite passes on the Mac mini; the release reaches npm, the total-recall bundle and every machine.

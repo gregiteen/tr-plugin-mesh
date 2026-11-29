@@ -40,6 +40,10 @@ import {
   resolveNodeAccess,
 } from '../core/mesh-access.mjs';
 
+// The host runner stops `exec` at its declared 600 s (plugin.json); the command's
+// own budget stays below that, so its timer fails first and says why.
+const MAX_EXEC_TIMEOUT_SECONDS = 590;
+
 function printHelp() {
   console.log(`
   total-recall mesh — control-server (headscale) administration
@@ -53,7 +57,9 @@ function printHelp() {
     token-status           Read whether Auth has a saved mesh credential (--json)
     token status           Show credential presence and its Auth binding
     ssh <node> [cmd…]      Open a session using the node's recorded access
-    exec <node> <cmd…>     Execute a command on a node non-interactively (--json)
+    exec <node> [--timeout <s>] <cmd…>
+                           Execute a command on a node non-interactively (--json;
+                           --timeout 1-${MAX_EXEC_TIMEOUT_SECONDS} s, default 60)
     leader [--json]        Show the elected leader and its server port
     leader-pin <ip> [--port <n>] [--json]
                            Pin the leader node and the port its server answers on
@@ -211,9 +217,8 @@ export default async function meshCli(argv = []) {
       const stripAnsi = (s) => String(s || '').replace(/\x1b\[[0-9;]*m/g, '');
       const pad = (s, l) => String(s || '') + ' '.repeat(Math.max(0, l - stripAnsi(s).length));
       const probeNodes = enriched.filter(n => n.ip);
-      const results = [];
 
-      for (const node of probeNodes) {
+      const probe = async (node) => {
         const resolved = resolveNodeAccess(node);
         const nodeInfo = {
           hostname: node.hostname,
@@ -271,8 +276,11 @@ export default async function meshCli(argv = []) {
           nodeInfo.error = 'No recorded SSH login';
         }
 
-        results.push(nodeInfo);
-      }
+        return nodeInfo;
+      };
+      // Probed one after another, each peer's 15 s budget added to the next, so
+      // two slow peers outlasted the runner's limit for the whole command.
+      const results = await Promise.all(probeNodes.map(probe));
 
       if (isJson) {
         console.log(JSON.stringify(results, null, 2));
@@ -415,6 +423,18 @@ export default async function meshCli(argv = []) {
 
     if (command === 'exec') {
       const target = args.shift();
+      // Read only where it leads the command: the remote command may take a
+      // `--timeout` flag of its own, which must reach it untouched.
+      let timeoutMs;
+      if (args[0] === '--timeout') {
+        const seconds = Number(args[1]);
+        if (!Number.isInteger(seconds) || seconds < 1 || seconds > MAX_EXEC_TIMEOUT_SECONDS) {
+          fail(`\`--timeout\` takes whole seconds from 1 to ${MAX_EXEC_TIMEOUT_SECONDS}.`, 'Example: total-recall mesh exec build-box --timeout 300 make');
+          return;
+        }
+        timeoutMs = seconds * 1000;
+        args.splice(0, 2);
+      }
       if (!target || !args.length) {
         fail('`exec` requires a node name and a command.', 'Example: total-recall mesh exec build-box uptime');
         return;
@@ -425,7 +445,7 @@ export default async function meshCli(argv = []) {
 
       try {
         const { execMeshCommand } = await import('../core/mesh.mjs');
-        const res = await execMeshCommand(target, cmd, { vaultRoot, brainDir });
+        const res = await execMeshCommand(target, cmd, { vaultRoot, brainDir, ...(timeoutMs ? { timeoutMs } : {}) });
         if (jsonMode) {
           console.log(JSON.stringify(res, null, 2));
         } else {

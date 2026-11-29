@@ -101,3 +101,21 @@ Use the existing per-view reads, reachability ladder, placement matrix, and expl
 ## Focused operator blocks — 2026-11-08
 
 Store focused SSSS blocks in `ui/chunks` and reuse the owner commands, selected-brain access policy and existing design. Bind only verified output pointers. Keep privileged and sensitive controls behind existing safeguards.
+
+## Local quick-start evidence — 2026-11-21
+
+The README describes the existing owner CLI at [the command entry](../../../../src/cli/mesh.mjs#L42). Evidence is kept separately so the same verified capture and its boundary can be shared by all five project documents. See [Local quick-start evidence](evidence/local-quick-start.md).
+
+## Command budgets and dispatch resolution — 2026-11-29 (`COMMAND_BUDGETS`)
+
+The core runner stops a plugin command at its declared `timeout_ms` (default 30 s, maximum 600 s). A command's declaration must exceed the work it bounds itself, so the command's own timer fails first, with its own message.
+
+| Subcommand | Own bound | Declared `timeout_ms` |
+|---|---|---|
+| `exec` | 60 s default, `--timeout` up to 590 s | 600 000 |
+| `doctor` | one concurrent 15 s probe round | 60 000 |
+| `ping` | 6 s per peer in sequence | 120 000 |
+| `file` | 20 s transfer + resolution | 60 000 |
+| `dispatch` | 10 s presence + 60 s exec | 120 000 |
+
+`dispatchMesh` calls `resolveMeshNode` for any target other than `local`, and runs locally when `isSelfNode` says the node is this machine.

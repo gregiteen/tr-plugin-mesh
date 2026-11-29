@@ -62,3 +62,17 @@ This plan defines the milestones for establishing project management documentati
 ## Focused operator blocks — 2026-11-08
 
 Author distinct blocks for local enrollment, verified control, fleet observations and SSH. Validate them through the installed owner and run the package's existing tests. Exercise safe installed workflows and record separate evidence for any unavailable provider path.
+
+## Local quick-start evidence — 2026-11-21
+
+1. Compare installed discovery with the owner command source.
+2. Document a safe first check and an actionable second workflow.
+3. Record the observed output and scope in [Local quick-start evidence](evidence/local-quick-start.md) and verify the relative links.
+
+## Command budgets and dispatch resolution — 2026-11-29 (`COMMAND_BUDGETS`)
+- **CB-1** (CB-101): `exec --timeout <seconds>`; `plugin.json` `exec.timeout_ms` 600 000.
+- **CB-2** (CB-102): `doctor` probes concurrently; `doctor.timeout_ms` 60 000.
+- **CB-3** (CB-103): `ping` 120 000, `file` 60 000, `dispatch` 120 000.
+- **CB-4** (CB-104): `dispatchMesh` resolves through `resolveMeshNode` and `isSelfNode`.
+- **CB-5**: specs for each; full `npm test` and `record.mjs` on the Mac mini.
+- **CB-6**: commit the earlier uncommitted work in its own commits; release 0.3.5 through `total-recall git`; publish; carry into the total-recall bundle; propagate and verify on every machine.

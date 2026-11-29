@@ -34,6 +34,8 @@ vi.mock('../../core/mesh.mjs', () => ({
   getMeshPeers: vi.fn().mockReturnValue([
     { hostname: 'remote-mini', ip: '100.64.0.2', online: true }
   ]),
+  resolveMeshNode: vi.fn().mockResolvedValue({ hostname: 'remote-mini', ip: '100.64.0.2', online: true }),
+  isSelfNode: vi.fn().mockReturnValue(false),
   execMeshCommand: vi.fn().mockResolvedValue({
     node: 'remote-mini',
     success: true,

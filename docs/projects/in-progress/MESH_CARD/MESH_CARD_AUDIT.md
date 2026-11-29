@@ -244,3 +244,98 @@ Reviewed [Tailscale CLI status and ping](https://tailscale.com/docs/reference/ta
 ## Focused operator blocks — 2026-11-08
 
 The installed catalog has 20 validated page blocks and covers every declared operation. The authenticated Global Brain dashboard runner completed the `view --json` local read with exit 0. More focused entries are needed for local enrollment, verified control, fleet observations and SSH. Live provider, privileged and remote operations remain separate acceptance checks.
+
+## Local quick-start evidence — 2026-11-21
+
+Current working tree based on `f8e47d5`. The owner source was inspected in place, including pre-existing local changes. Exit 0, 2 passed. The tests confirmed host-free imports and check-only lifecycle evaluation through the injected runner.
+
+Installed `total-recall mesh --help` exits 1 at Auth bootstrap. Owner `node cli.mjs --help` exits 1 without an explicit Total Recall host runtime. The Home fixture suite exits 1 for missing `jsdom`. No unlock, install, peer connection, or network request was performed by the captured fixture.
+
+[Local quick-start evidence](evidence/local-quick-start.md) contains the command, screenshot, and scope.
+
+---
+
+# Workstream audit — command budgets and dispatch resolution (2026-11-29)
+
+> **Workstream**: `COMMAND_BUDGETS` (inside this active plan, per `docs/projects/README.md`)
+> **Author**: Claude Code
+> **Date**: 2026-11-29
+> **Audit Status**: Complete
+> **Audited commit**: b81a44d5c0ee0e961cd9e9b28c5cad48f82c456e (working tree carries the uncommitted quick-start evidence, wiki refresh, SSSS 0.14.6 skill, total-recall-brain 3.52.0 pin and compiled surfaces; none touch the files below)
+
+## CB-1. Scope and method
+- **Request:** Greg, 2026-11-29: fix the follow-ups from the 0.2.6 release. Here, the one that lives in this plugin: `total-recall mesh exec` is stopped at 30 s although `execMeshCommand` allows 60 s.
+- **Method:** read `src/core/plugin-runner.mjs` in total-recall 3.52.1 (`DEFAULT_TIMEOUT_MS = 30_000`; a subcommand's declared `timeout_ms`/`timeoutMs` overrides it, max 600 000), this repo's `plugin.json` `cli.subcommands`, `src/cli/mesh.mjs` (`doctor`, `exec`, `ping`) and `src/core/presence.mjs` (`dispatchMesh`).
+- **Out of scope:** the runner itself (core), interactive `ssh` (the runner attaches it with no timer).
+
+## CB-2. Inventory
+| Area | Path | Notes |
+|---|---|---|
+| Manifest | `plugin.json` | `view` 60 s and `access` 180 s declared; every other subcommand runs on the 30 s default |
+| CLI | `src/cli/mesh.mjs` | `exec` has no budget flag; `doctor` probes peers one at a time |
+| Dispatch | `src/core/presence.mjs:42-54` | target checked by exact hostname or address before `execMeshCommand` |
+
+## CB-3. Runtime surface
+| Command | Own work bound | Runner budget today |
+|---|---|---|
+| `exec` | `execMeshCommand` 60 s, plus a registry lookup on a miss (10 s) | 30 s |
+| `doctor` | 15 s per reachable peer, in sequence | 30 s |
+| `ping` (all nodes) | 4 s fetch + 2 s ICMP per peer, in sequence (`spawnSync`) | 30 s |
+| `file put` | 20 s transfer + resolution and registry lookup | 30 s |
+| `dispatch` | 10 s presence fetch + 60 s `execMeshCommand` | 30 s |
+
+## CB-4. Data and state
+No data or state changes; budgets and resolution only.
+
+## CB-5. Integrations
+None new. `dispatch` keeps using the auth-backed presence read and mesh execution.
+
+## CB-6. Security and privacy
+- `dispatch` must refuse an ambiguous name, exactly as `exec` does, so a shared machine hostname never runs a command on the wrong host.
+- A larger runner budget never removes a command's own timer: `execMeshCommand` still kills ssh at its budget.
+
+## CB-7. Standing-rule conflicts
+| Rule | Conflict | Evidence | Finding |
+|---|---|---|---|
+| Fix at the source (`report-breakage-then-fix-at-the-source`) | Release scripts work around the 30 s stop by detaching remote jobs | ssss tracker 2026-11-28 ("detached, because the mesh runner ends a command after 30 seconds") | CB-101 |
+
+## CB-8. Quality baseline
+- **Host and command:** Gregorys-Mac-mini.local, `npm test` in `~/github/tr-plugin-mesh`, 2026-11-29T17:38Z.
+- **Snapshot:** `b81a44d` plus the uncommitted working tree listed in the header.
+- **Result:** node:test 43/43; vitest 32 files, 364/364; exit 0. Log: scratchpad `mesh-baseline-1129.log`.
+
+## CB-9. Debt and dead code
+`ping` all-nodes uses `spawnSync` for ICMP, so its probes cannot overlap; left as is and given a budget.
+
+## CB-10. Deploy and operations
+Ships as `tr-plugin-mesh` on npm and as the bundled copy inside total-recall-brain (`scaffold/.agent/skills/total-recall/plugins/mesh`, pinned by `scripts/scaffold-plugins.json`). Both need the release.
+
+## CB-11. Content and product fit
+An operator who runs a 45-second command on a peer gets `[runner] killed after 30000 ms` with no output; agents detach jobs to avoid it.
+
+## CB-12. Findings register
+| ID | Severity | Finding | Evidence | Impact | Recommendation | Disposition |
+|---|---|---|---|---|---|---|
+| CB-101 | P1-high | `exec` is stopped by the runner at 30 s while its own budget is 60 s, and no flag can extend it | `plugin.json` `exec` has no `timeout_ms`; `plugin-runner.mjs:18,88-89` | Long remote work fails silently; callers detach jobs | Declare the runner maximum for `exec` and add `--timeout <seconds>` bounded below it, so `execMeshCommand`'s own timer always governs | fix in this project |
+| CB-102 | P2-medium | `doctor` probes peers in sequence at 15 s each | `src/cli/mesh.mjs:216-275` | Two slow peers exceed 30 s | Probe concurrently; declare a budget | fix in this project |
+| CB-103 | P2-medium | `ping`, `file` and `dispatch` have no declared budget above their own work | `plugin.json` | Same stop on slow or many peers | Declare budgets from CB-3 | fix in this project |
+| CB-104 | P1-high | `dispatch` validates its target by exact hostname/address, so names `mesh nodes` prints are refused and shared names are not detected | `src/core/presence.mjs:48-50` | Gap left by the NODE_RESOLUTION workstream | Resolve through `resolveMeshNode`; detect self with `isSelfNode` | fix in this project |
+
+## CB-13. Impact on the requested change
+| Requested change | Affected by | Findings |
+|---|---|---|
+| `mesh exec` runs past 30 s | runner default | CB-101 |
+| Every mesh command finishes within its own bound | sequential probes, missing declarations | CB-102, CB-103 |
+| Every listed name resolves everywhere | `dispatch` pre-check | CB-104 |
+
+## CB-14. Decisions
+| Question | Recommended default | Answer |
+|---|---|---|
+| `exec` default budget | Keep 60 s; `--timeout` up to 590 s | Adopted |
+| Runner budget for `exec` | 600 000 ms (runner maximum), so the command's own timer always fires first | Adopted |
+
+## CB completion checklist
+- [x] Sections CB-1 to CB-14 filled
+- [x] Baseline recorded before any change
+- [x] Every finding has a severity and a disposition
+- [x] Audit Status Complete and audited commit recorded

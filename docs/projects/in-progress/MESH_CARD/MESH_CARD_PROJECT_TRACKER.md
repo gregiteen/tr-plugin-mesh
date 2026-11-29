@@ -118,3 +118,31 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 | --- | --- | --- | --- |
 | 2026-11-08T23:05Z | Codex | Audited authenticated dashboard read and installed chunk catalog | 20 blocks, no missing operations or catalog diagnostics. The local read returned exit 0. |
 | 2026-11-08T23:16Z | Codex | Validated 22 blocks, verified package contents and exercised the installed dashboard runner | Installed control status was verified, locally enrolled and connected. Status and the independent roster returned five nodes. Four were online and one was offline. Every declared operation remains covered with zero catalog diagnostics. |
+
+## ✅ Phase 6: Local quick-start verification
+
+- [x] Link the [owner quick start](../../../../README.md#quick-start) and record the captured local scenario in [Local quick-start evidence](evidence/local-quick-start.md).
+
+## Action Log
+
+| Timestamp (UTC) | Agent | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-11-21T07:54:46Z | Codex | Verified and linked the local quick start | Exit 0, 2 passed. The tests confirmed host-free imports and check-only lifecycle evaluation through the injected runner. Installed `total-recall mesh --help` exits 1 at Auth bootstrap. Owner `node cli.mjs --help` exits 1 without an explicit Total Recall host runtime. The Home fixture suite exits 1 for missing `jsdom`. No unlock, install, peer connection, or network request was performed by the captured fixture. | [Local quick-start evidence](evidence/local-quick-start.md) |
+
+## 🏗️ Workstream: Command budgets and dispatch resolution (`COMMAND_BUDGETS`, 2026-11-29)
+- [x] Audit and baseline (`MESH_CARD_AUDIT.md`, CB-1 to CB-14)
+- [x] PRD, ARCHITECTURE and DEVELOPMENT_PLAN sections
+- [x] CB-1: `exec --timeout` and its runner budget
+- [x] CB-2: concurrent `doctor` probes
+- [x] CB-3: `ping`, `file`, `dispatch` budgets
+- [x] CB-4: `dispatch` resolves through the shared resolver
+- [x] CB-5: specs, full suite and `record.mjs` on the Mac mini
+- [ ] CB-6: commit, release 0.3.5, total-recall bundle, every machine
+
+| Timestamp (UTC) | Agent | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-11-29T17:33Z | Claude Code | Preflight and context in total-recall and tr-plugin-mesh; re-checked the 0.2.6 follow-ups against current code | Runner honors declared `timeout_ms` (default 30 s); `exec` declares none; `dispatch` pre-check bypasses the resolver | `plugin-runner.mjs:18,88-89`; `presence.mjs:48-50` |
+| 2026-11-29T17:38Z | Claude Code | Baseline `npm test` on Gregorys-Mac-mini.local at b81a44d + uncommitted tree | rc=0; node:test 43/43; vitest 364/364 | scratchpad `mesh-baseline-1129.log` |
+| 2026-11-29T17:40Z | Claude Code | Wrote the CB workstream in all five documents | `check-audit.mjs` ok | this file |
+| 2026-11-29T17:42Z | Claude Code | CB-1 to CB-4: `plugin.json` budgets (exec 600 000, doctor 60 000, ping 120 000, file 60 000, dispatch 120 000); `exec --timeout` (1-590 s, leading only); concurrent `doctor`; `dispatchMesh` through `resolveMeshNode`/`isSelfNode`; skill documents the budget | Touched specs 51/51 | `src/cli/mesh.mjs`, `src/core/presence.mjs`, `skills/mesh/SKILL.md` |
+| 2026-11-29T17:45Z | Claude Code | CB-5: full `npm test` and `record.mjs` (with `TOTAL_RECALL_BIN`) on Gregorys-Mac-mini.local at 0.3.5 | rc=0; node:test 43/43; vitest 33 files 381/381; record 41 passed, 0 failed, 0 warnings | scratchpad `mesh-035.log` |
