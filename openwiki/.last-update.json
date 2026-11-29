@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-11-13T00:06:45.530Z",
+  "updatedAt": "2026-11-18T10:26:01.718Z",
   "command": "update",
   "gitHead": "605c89690e554734384d17d0528eb5cad2e9e83c",
-  "model": "deepseek/deepseek-chat",
-  "status": "complete",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "status": "interrupted",
   "language": "en"
 }

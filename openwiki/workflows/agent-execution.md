@@ -9,9 +9,6 @@ sources:
   - id: openwiki-source-901b6b176890311c38001be3
     resource: repo://node_modules/openwiki/dist/agent/repository-runner.d.ts
 generated: { by: "openwiki/0.7.3", at: "2026-11-06T05:05:34.360Z" }
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-12T23:30:56.328Z
 ---
 
 ## Agent Execution Workflow

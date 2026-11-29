@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d4894e75d5acf88ea75bb11b0e14a7f6aa2dec89abfb51636984126956f56dbd",
+  "pageVersion": "sha256:c07965c690f7f83ab32cff2aad064a3b4e3cc894bd0f3909e4295ee5e4dddaf3",
   "claims": [
     {
       "id": "claim_aa8b0bf79ea04aff9cbcc34aaf4c577d",
@@ -8,13 +8,13 @@
       "evidence": [
         {
           "resource": "repo://src/cli/mesh.mjs",
-          "version": "repo-file-v1:sha256:c535f5ae71fad7f0da39882eb8d9ebb48ea631a41982e8efb4227f95031270df"
+          "version": "repo-file-v1:sha256:92fe5468dad93ee790d03c8bc797ef3feb80991c533b41af7f6917c4e2fda38a"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.3",
-    "at": "2026-11-12T23:30:56.328Z"
+    "at": "2026-11-16T10:24:37.046Z"
   }
 }

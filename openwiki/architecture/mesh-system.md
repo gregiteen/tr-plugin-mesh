@@ -3,9 +3,6 @@ type: architecture
 title: Mesh System Architecture
 description: Overview of the Mesh plugin's architecture, including core modules, runtime domains, and integration points.
 tags: [mesh, architecture, plugin]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-13T00:01:55.242Z
 sources:
   - id: openwiki-source-082f920c502f6365eb5fbe9c
     resource: repo://capability/index.mjs
@@ -14,6 +11,9 @@ sources:
   - id: openwiki-source-649d3a2ab3f5d5a2809d03a5
     resource: repo://src/host-runtime.mjs
 generated: { by: "openwiki/0.7.3", at: "2026-11-13T00:01:55.242Z" }
+verified:
+  - by: openwiki/0.7.3
+    at: 2026-11-16T10:24:37.046Z
 ---
 
 # Mesh System Architecture

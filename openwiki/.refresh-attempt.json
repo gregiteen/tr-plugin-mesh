@@ -1,12 +1,12 @@
 {
-  "startedAt": "2026-11-13T00:01:54.161Z",
-  "completedAt": "2026-11-13T00:06:46.420Z",
-  "sourceCommit": "605c89690e554734384d17d0528eb5cad2e9e83c",
-  "action": "refreshed",
+  "startedAt": "2026-11-18T10:23:51.603Z",
+  "completedAt": "2026-11-18T10:26:19.550Z",
+  "sourceCommit": "f8e47d57d951970a63705e9009dd009b228fba37",
+  "action": "partial",
   "mode": "update",
   "exitCode": 0,
   "signal": null,
   "error": "",
-  "stdout": "Ingesting from LangSmith…\nLangSmith is not configured for this repository.\nPlanning repository wiki\nDocumenting page 1 of 4 · /openwiki/architecture/mesh-system.md\nDocumenting page 2 of 4 · /openwiki/concepts/ssh-integration.md\nDocumenting page 3 of 4 · /openwiki/workflows/ssh-commands.md\nDocumenting page 4 of 4 · /openwiki/quickstart.md\nFinalizing repository wiki\n",
+  "stdout": "Ingesting from LangSmith…\nLangSmith is not configured for this repository.\nResuming repository wiki planning\nDocumenting page 1 of 4 · /openwiki/architecture/agent-system.md\nDocumenting page 2 of 4 · /openwiki/architecture/mesh-system.md\nDocumenting page 3 of 4 · /openwiki/concepts/skills.md\n/openwiki/concepts/skills.md was restored after its worker exited without submitting. It was skipped for this update and will be reconsidered on the next update.\nDocumenting page 4 of 4 · /openwiki/workflows/agent-execution.md\n/openwiki/workflows/agent-execution.md was restored after its worker exited without submitting. It was skipped for this update and will be reconsidered on the next update.\nFinalizing repository wiki\n",
   "stderr": ""
 }
