@@ -77,3 +77,13 @@ Author distinct blocks for local enrollment, verified control, fleet observation
 - **CB-5**: specs for each; full `npm test` and `record.mjs` on the Mac mini.
 - **CB-6**: commit the earlier uncommitted work in its own commits; release 0.3.5 through `total-recall git`; publish; carry into the total-recall bundle; propagate and verify on every machine.
 - **CB-7** (CB-105, CB-106): `exec --detach`, `job` (manifest, CLI, core), backgrounding refusal in `execMeshCommand`, specs, skill; release 0.3.6.
+
+## Home Wi-Fi Mesh verification plan
+
+1. Use the original Metaharness task and stage receipts. Preserve the source, observation time, probe, result and coverage limits in the [audit](MESH_CARD_AUDIT.md#home-wi-fi-mesh-audit).
+2. Confirm the working path with the bounded MacBook peer ping and one MagicDNS health request through Mesh. Use the saved cloud-to-Mini receipt for off-LAN coverage. Keep induced relay failover open until a designated test pair is available.
+3. Deliver a documentation commit restricted to the five `MESH_CARD` files from the isolated Mac mini checkout. Verify added internal file links and anchors, run `total-recall git diff --check`, and validate the existing project structure with `check-audit.mjs`.
+4. Identify the exact harness-created documentation commit. Check changed paths and whitespace across `PARENT_SHA..TESTED_SHA`. Run `total-recall code-quality run --tier full` on that clean SHA on the Mac mini. Retain the gate report, actual command exit and suite totals.
+5. Give a Metaharness Verifier from a different model family the exact range, original task and probe receipts. Ask it to check the five-file scope, primary evidence, endpoint redaction, acceptance and open items. Use the [tracker](MESH_CARD_PROJECT_TRACKER.md#home-wi-fi-mesh-closeout) and retain the post-commit verdict and gate evidence separately so the tested commit stays fixed.
+
+If a later request authorizes a specific route, record the destination, peers, port and demonstrated need. Verify independent management access and save existing advertisements, approvals and policy before any change. Stage the smallest route under narrow access, verify the authorized path and denial from a test peer outside the scope, and verify existing management and service paths. To roll back, withdraw only the new advertisement, restore prior approval and policy, and verify the route is gone and the prior paths work. No route or service-origin change is scheduled for this closeout.

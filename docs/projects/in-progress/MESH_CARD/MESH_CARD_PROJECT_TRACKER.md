@@ -155,3 +155,28 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 | 2026-11-29T19:35Z | Claude Code | CB-6b: Mac mini runs 0.3.6 installed through `plugin install` (record true: local source, current hash); MacBook and droplet run 0.3.7 from git, installed as mesh jobs (exit 0). total-recall 3.52.4 bundles Mesh 0.3.7. On the mini's installed 0.3.6, `mesh exec portfolio-site 'nohup sleep 1 &'` is refused with the `--detach` hint and `mesh exec portfolio-site --timeout 45 'sleep 35; hostname'` returns `mail`. | Verified on all three machines | live CLI |
 
 - 2026-12-01T21:04:21Z — Codex verified SSSS 0.14.8 and the repaired scaffold on the Mac mini. The first gate run found the development dependency tree missing. Restored it from the lockfile, registered the checkout with System Monitor and passed the configured gates.
+
+## Home Wi-Fi Mesh closeout
+
+- [x] Read the original Metaharness task and completed Explorer and Architect receipts. Preserve the earlier failed stage and skipped verification.
+- [x] Confirm direct MacBook-to-Mini transport and existing MagicDNS health. Preserve the cloud receipt for off-LAN service access. [Audit](MESH_CARD_AUDIT.md#path-observations)
+- [x] Record the decision to keep the router outside the mesh and require a demonstrated, authorized LAN-only destination before considering a route. [Architecture](MESH_CARD_ARCHITECTURE.md#home-wi-fi-mesh-architecture)
+- [x] Check the five edited paths, added internal links and anchors, whitespace and audit structure in the Mac mini checkout.
+- [ ] Pin the five-file documentation commit and retain the full Mac mini gate report and exit status for that SHA. [Plan](MESH_CARD_DEVELOPMENT_PLAN.md#home-wi-fi-mesh-verification-plan)
+- [ ] Retain a different-family Metaharness Verifier verdict for the same SHA and parent range.
+- [ ] Live DERP or peer-relay failover on a designated test pair. The configured public DERP map and direct peer observations establish separate facts.
+- [ ] Resolve gateway make, model and firmware, guest/VLAN isolation, offline peer paths, and other application or public-service paths when those paths are in scope.
+- [ ] Decide whether to add the named-peer path observation proposed in the original pipeline. [PRD](MESH_CARD_PRD.md#home-wi-fi-mesh-acceptance)
+
+## Action Log
+
+| Timestamp (UTC) | Agent | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-12-02T02:01:54Z | Metaharness | Ended the original home Wi-Fi pipeline | Explorer and Architect completed. Antigravity Implementer could not read preflight stdin (`EAGAIN`). Verifier skipped. No documentation commit or gate. | Job `mx5gwovq-c9a3a0ed` |
+| 2026-12-02T02:08:15Z–02:10:03Z | Codex | Read the original task and receipts, selected the existing Mesh owner project, and compared current official Tailscale and Headscale references | Confirmed the 8 ms on-link Wi-Fi observation, 7 ms Architect repeat, off-LAN health, listener binding and empty Headscale route list. The first fresh probe attempt stopped while locating the target in the receipt and issued no requests. | [Audit](MESH_CARD_AUDIT.md#source-receipts) |
+| 2026-12-02T02:10:03Z | Codex | Ran the bounded MacBook peer ping and the proxy-free MagicDNS health request through Mesh | Direct IPv4 at 4 ms. HTTP 200, mesh connected address matched, zero redirects, both exits 0. No network settings changed. | [Path observations](MESH_CARD_AUDIT.md#path-observations) |
+| 2026-12-02T02:10:22Z | Codex | Imported the isolated checkout's tracked quality configuration into its SSSS record, then ran the full baseline on the Mac mini | `c619eae43fd4ffb411d620c33d8ba3f2de656d33`. Test exit 0. Node 43/43 and Vitest 420/420. | `total-recall code-quality report --json` and `.agent/skills/code-quality/reports/latest.txt` in the isolated checkout |
+| 2026-12-02T02:13Z | Codex | Added the home Wi-Fi workstream to the existing five Mesh documents | Preserved verified behavior, decision, rollback conditions and open acceptance. | [Plan](MESH_CARD_DEVELOPMENT_PLAN.md#home-wi-fi-mesh-verification-plan) |
+| 2026-12-02T02:14Z | Codex | Checked the documentation diff in the isolated Mac mini checkout | Five expected paths. All 19 added internal links resolved. `total-recall git diff --check` and the project audit checker exited 0. | Metaharness implementer receipt in job `mx5hfste-2a064f6f` |
+
+The post-commit evidence for this entry belongs to Metaharness job `mx5hfste-2a064f6f`. Use its commit, gate report and Verifier verdict together. A result for a different SHA leaves the corresponding acceptance item open.

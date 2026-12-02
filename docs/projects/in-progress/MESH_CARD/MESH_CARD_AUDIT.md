@@ -341,3 +341,50 @@ An operator who runs a 45-second command on a peer gets `[runner] killed after 3
 - [x] Baseline recorded before any change
 - [x] Every finding has a severity and a disposition
 - [x] Audit Status Complete and audited commit recorded
+
+## Home Wi-Fi Mesh audit
+
+**Audited commit** `c619eae43fd4ffb411d620c33d8ba3f2de656d33`. Probe times are UTC. Endpoint addresses, private DNS names and gateway identifiers are redacted.
+
+### Original task and closeout scope
+
+The original Metaharness task asked whether the home router or LAN should participate in the mesh so owned devices and local services could avoid unnecessary cloud hops. It called for an audit of direct, control-plane and relay paths, route and policy state, LAN isolation, supported hardware and service origins. It required focused probes on authorized owned devices, the lowest-impact justified change, independent management access and rollback for any change, and preservation of public services and fallback access. It prohibited assuming hardware, enumerating unrelated hosts, disclosing secrets or altering access, firewall rules, default routes or the gateway without specific authorization and proven recovery. It excluded the live Jobs release and `portfolio-site` and preferred included Codex usage.
+
+The follow-up authorizes a documentation closeout and minimum read-only confirmation. No enrollment, network expansion, reboot, default-route change, public exposure or production cutover is in scope. The earlier peer-path feature proposal remains a product decision.
+
+### Source receipts
+
+Metaharness `watch mx5gwovq-c9a3a0ed` reports the original pipeline as failed. On the Mac mini, its owner log is `~/.agent/skills/total-recall/config/meta-harness/jobs/mx5gwovq-c9a3a0ed.log` (original task and stage outputs). The corresponding `.events.jsonl` file contains observed probe times and commands.
+
+| Stage | Result | Session |
+| --- | --- | --- |
+| Explorer, Codex | Completed. Direct 8 ms on-link Wi-Fi path, LAN and health checks, cloud path, control-plane and policy observations. | `01a23471-436d-7a20-bd40-f3c1bc92b291` |
+| Architect, Codex | Completed. Direct 7 ms repeat, MagicDNS HTTP 200 with zero redirects, no router change recommended. | `01a23476-9784-7ca1-8afa-8272f991b45a` |
+| Implementer, Antigravity | Failed before tool execution. The preflight hook could not read stdin and returned `EAGAIN`. The pipeline reports no commit or gate. | `8e204210-3b64-4b63-bf10-e48f000579db` |
+| Verifier | Skipped. | None |
+
+The follow-up Architect receipt is in job `mx5hfste-2a064f6f`, session `01a2347e-e95a-7d02-8acd-caa35f212b2c`. The same job holds the documentation commit, gate and Verifier receipts as each stage finishes.
+
+### Path observations
+
+Remote commands in the table ran through `total-recall mesh exec` on the named owned peer. `<mini-magicdns>` and other angle-bracket values represent redacted endpoints. Latencies are point-in-time round trips.
+
+| Observed UTC | Source and probe | Result |
+| --- | --- | --- |
+| 2026-12-02 01:51–01:54 | Explorer, MacBook. Tailscale `ping --c=5 --timeout=2s <mini-peer>`, `ifconfig en0`, `route -n get default` and `route -n get -inet6 <mini-wifi-ipv6>`. | Direct in **8 ms**. The endpoint matched the Mini's Wi-Fi IPv6 address and the MacBook route was on-link. Both Macs shared a private IPv4 /24 and default gateway. |
+| 2026-12-02 01:51–01:52 | Explorer, MacBook. Bounded proxy-free `curl` to `http://<mini-magicdns>:3000/health` and the LAN-address health URL. LAN `ping -c 2 -W 1000 <mini-lan-ipv4>`. | MagicDNS health returned HTTP 200 at the Mini's mesh address. LAN pings returned 4.5 and 9.2 ms. LAN-address health failed to connect. The Mini's service listened on loopback and its mesh address on port 3000. |
+| 2026-12-02 01:51 | Explorer, cloud. Tailscale `ping --c=5 --timeout=2s <mini-peer>` and bounded `curl` to MagicDNS health. | Direct Tailscale path over IPv4 in 61 ms and HTTP 200 over the mesh. This is the enrolled off-LAN service check. |
+| 2026-12-02 01:51–01:54 | Explorer. MacBook `curl` to the public Headscale health endpoint. Mesh authenticated API read from the Mini. Cloud `docker exec headscale headscale version`, `docker exec headscale headscale nodes list-routes --output json`, policy and mounted config reads. | Public Headscale health returned HTTP 200. The running v0.29.2 container returned an empty route list. The traffic ACL was wildcard, with one SSH rule and no auto-approvers or peer-relay grant. MagicDNS was enabled, the public Tailscale DERP map was configured, and embedded DERP was disabled. |
+| 2026-12-02 01:57–01:58 | Original Architect. MacBook Tailscale `ping --c=4 --timeout=2s <mini-peer>` and proxy-free MagicDNS health on the MacBook and cloud. | Direct home Wi-Fi path in 7 ms. MacBook health returned HTTP 200 at the Mini mesh address with zero redirects. Cloud health also returned HTTP 200. |
+| 2026-12-02 02:05:59 | Follow-up Architect, MacBook. Tailscale `ping --c=4 --timeout=2s <mini-peer>` and MagicDNS health. | Direct Wi-Fi path in 5 ms. MagicDNS health returned HTTP 200 with zero redirects. |
+| 2026-12-02 02:10:03 | Implementer, MacBook. Tailscale `ping --c=4 --timeout=2s <mini-peer>`, followed by `curl --noproxy "*" --silent --show-error --connect-timeout 4 --max-time 5 --location --max-redirs 0 -o /dev/null --write-out "%{http_code} %{remote_ip} %{num_redirects}\\n" http://<mini-magicdns>:3000/health`. | Direct IPv4 peer endpoint in **4 ms**. HTTP 200, connected address matched the Mini's mesh address reported by the ping, and zero redirects. Both commands exited 0. This sample confirms a direct path and service reachability. The on-link Wi-Fi match comes from the Explorer's IPv6 check. |
+
+### Findings, limits and disposition
+
+- **WIFI-101.** Two enrolled Macs have a direct local path and the Mini's existing mesh-origin health check passes. The available evidence supports keeping the router outside the mesh and using the existing MagicDNS origin for the tested service.
+- **WIFI-102.** The public Headscale health response establishes control-plane reachability. The pinned Total Recall background leader is a separate cloud role. The configured DERP map establishes fallback configuration. Live failover to DERP or a peer relay is still open. [Control and data planes](https://tailscale.com/docs/concepts/control-data-planes) · [Headscale DERP](https://headscale.net/stable/ref/derp/)
+- **WIFI-103.** Headscale reported zero routes with a wildcard traffic ACL. Route approval and policy are separate controls. Any future route requires explicit destination authorization and access scoping before approval. [Headscale v0.29.2 routes](https://headscale.net/0.29.2/ref/routes/)
+- **WIFI-104.** Gateway make, model and firmware, guest/VLAN isolation, iPhone and Chromebook paths, and other application origins remain unverified. The cloud receipt proves one enrolled off-LAN health path. Full dashboard UI, authenticated service paths and other public-service checks are outside that result. Explorer also recorded `mesh server status` returning `provisioned:false` while the authenticated API and container answered. Treat it as a limit of that status view.
+- **WIFI-105.** The existing `mesh ping` reports reachability and latency. The proposed named-peer path classifier is a separate product decision. See the [PRD](MESH_CARD_PRD.md#home-wi-fi-mesh-acceptance) and [tracker](MESH_CARD_PROJECT_TRACKER.md#home-wi-fi-mesh-closeout).
+
+Before documentation edits, the isolated Mac mini checkout ran `total-recall code-quality run --tier full` against the audited commit. Its configured `npm run test` gate exited 0 with 43 Node tests and 420 Vitest tests passing across 34 Vitest files. The checkout had the tracked gate config but lacked its SSSS record. The owning `total-recall code-quality config import` restored the record from that config.

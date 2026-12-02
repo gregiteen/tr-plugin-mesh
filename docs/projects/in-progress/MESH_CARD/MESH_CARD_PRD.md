@@ -115,3 +115,19 @@ From audit findings CB-101 to CB-104.
 **Success criteria:** a remote command that takes longer than 30 s completes through `total-recall mesh exec`; the suite passes on the Mac mini; the release reaches npm, the total-recall bundle and every machine.
 - **CB-FR-5** (CB-105): `mesh exec <node> --detach <cmd…>` starts the command as a job on the node that survives the session, and prints its id. `mesh job <node> <id> [--wait <seconds>] [--json]` reports `running` or `done` with the exit code and the log tail; the command exits with the job's code when done and 75 while it runs.
 - **CB-FR-6** (CB-106): `exec`, `dispatch` and every other caller of `execMeshCommand` refuse a command that backgrounds itself (`nohup`, `setsid`, `disown`, a background `&`, `screen -d`, `tmux … -d`) and name `--detach`.
+
+## Home Wi-Fi Mesh acceptance
+
+The goal is direct local transport for the tested enrolled devices and continued off-LAN access to the Mini's existing service. The [audit](MESH_CARD_AUDIT.md#home-wi-fi-mesh-audit) defines the evidence.
+
+| Requirement | Acceptance |
+| --- | --- |
+| WIFI-R1 · Direct home path | A bounded Tailscale ping establishes a direct MacBook-to-Mini path. The Explorer matches the endpoint to the Mini's on-link Wi-Fi address. Record the time and round trip. |
+| WIFI-R2 · Existing service origin | MacBook requests the Mini's Total Recall `/health` using MagicDNS with proxying disabled. Require HTTP 200, the Mini's mesh connected address and zero redirects. |
+| WIFI-R3 · Off-LAN access | The saved cloud receipt shows a direct tailnet path and HTTP 200 from the Mini's health endpoint. Preserve that evidence and its observation time. |
+| WIFI-R4 · Scope | Keep the router outside the mesh. Deliver only the five project documents. Network expansion, reboots, firewall or default-route changes, public exposure, production cutover and `portfolio-site` edits are excluded. |
+| WIFI-R5 · Release evidence | Record added-link and whitespace checks, the full Mac mini quality gate, and an independent Metaharness Verifier from a different model family. Pin the gate and Verifier to the same documentation commit. |
+
+Live relay failover requires a designated test pair and remains open. Guest/VLAN isolation, gateway identification and firmware, offline peers, other application paths and other production service smoke checks remain open at their actual coverage. See the [tracker](MESH_CARD_PROJECT_TRACKER.md#home-wi-fi-mesh-closeout).
+
+The original Architect proposed an optional named-peer observation. Its product decision is open. If authorized, require a timestamp and one of direct, DERP, peer relay or unknown, without raw endpoints. Keep the current `mesh ping` reachability and latency behavior. Require focused core, CLI and UI tests for the additional operation.
