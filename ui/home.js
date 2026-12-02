@@ -290,6 +290,7 @@ export class MeshHome extends HTMLElement {
       const remote = typeof node.id === 'string' && node.id.trim() ? this.el('a', {
         class: 'remote-link', text: 'Remote', 'aria-label': `Remote for ${hostname}`,
         href: `/remote/?${new URLSearchParams({ node: node.id })}`, target: '_top',
+        onclick: event => this.openRemote(event, hostname),
       }) : null;
       return this.el('div', { class: 'roster-row' }, select, remote);
     }));
@@ -297,6 +298,19 @@ export class MeshHome extends HTMLElement {
     if (recorded.length) roster.append(this.el('details', { class: 'recorded' }, this.el('summary', { text: `${recorded.length} recorded-only record${recorded.length === 1 ? '' : 's'}` }), recorded.map(node => this.text(`${words(node.hostname)} · recorded ${words(node.last_heartbeat)}`, 'muted'))));
     const inventoryRead = Boolean(this.nodes || this.status);
     return this.el('div', { class: 'panes' }, this.section(`${inventoryRead ? live.length : DASH} members`, roster), selected ? this.machineDetail(selected) : this.section('Machines', this.text(inventoryRead ? 'No member machines returned.' : 'Machine inventory is unreadable.')));
+  }
+  // A sandboxed panel cannot navigate the dashboard. The host's handoff opens
+  // the page when present; without one the refusal is stated, never silent.
+  openRemote(event, hostname) {
+    const href = event.currentTarget.getAttribute('href');
+    const report = reason => { this.actionMessage = `Remote for ${hostname} did not open: ${reason} Address: ${href}`; this.paint(); };
+    if (typeof this.host?.navigate === 'function') {
+      event.preventDefault();
+      Promise.resolve().then(() => this.host.navigate(href)).catch(error => report(`${error?.message || 'the dashboard refused the request'}.`));
+    } else if (globalThis.origin === 'null') {
+      event.preventDefault();
+      report('this dashboard version offers panels no navigation.');
+    }
   }
   machineDetail(node) {
     const ping = this.pings[node.ip];

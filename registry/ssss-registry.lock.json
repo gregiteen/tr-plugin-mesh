@@ -2,47 +2,19 @@
   "version": 1,
   "core_spec_version": "0.9",
   "extensions": {
-    "mesh": "1.0.0"
+    "mesh": "1.1.0"
   },
   "primitives": [
-    {
-      "family": "actor",
-      "append_only": false,
-      "portability": "tenant_private",
-      "required_fields": [
-        "id",
-        "name",
-        "kind",
-        "platform",
-        "key_id",
-        "paired_at",
-        "status"
-      ],
-      "optional_fields": [
-        "last_seen"
-      ],
-      "immutable_fields": [
-        "id"
-      ],
-      "enums": {
-        "kind": [
-          "phone",
-          "tablet",
-          "desktop",
-          "display",
-          "watch"
-        ]
-      },
-      "notes": "Auth stores the credential. The document contains its key_id and may have no last_seen observation.",
-      "type": "device",
-      "qualified_type": "mesh:device",
-      "registry": "mesh"
-    },
     {
       "family": "mesh",
       "append_only": false,
       "portability": "tenant_private",
+      "filename_convention": "system/mesh-nodes/<slug>.md, where <slug> is the kebab-case form of the node's hostname.",
       "required_fields": [
+        "type",
+        "title",
+        "description",
+        "timestamp",
         "hostname"
       ],
       "optional_fields": [
@@ -64,6 +36,7 @@
       "patterns": {
         "hostname": "\\S"
       },
+      "notes": "Qualified type mesh:mesh_node. Stored documents carry the name mesh_node, which resolves to it. Every value is an observation or an operator entry; no machine name is a constant.",
       "type": "mesh_node",
       "qualified_type": "mesh:mesh_node",
       "registry": "mesh"
@@ -679,5 +652,5 @@
       "registry": "core"
     }
   ],
-  "integrity": "sha256:1a6b1363aa2b05d43d7c614277b7098b692325e6a9a2c5a4c37e1e25bfd835fd"
+  "integrity": "sha256:16eac8e0d04e1cb3edbbd479d0e90cffa20cc690ea0ef3e382c1695ec47ff1c8"
 }

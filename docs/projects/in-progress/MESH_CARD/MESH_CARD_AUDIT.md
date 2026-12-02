@@ -20,6 +20,18 @@ Audited `c619eae` against VIBEBRAIN_REMOTE Architecture §1, C1 and C8, and Audi
 
 SSSS 0.14.8 refuses duplicate primitive names. The pinned host bridge adds its placeholder even when passed an explicit registry directory. The dashboard mounts native panels in an `allow-scripts` sandbox, which blocks top-level navigation. W6 can ship the native link and verify it in a browser preview. Dashboard navigation requires host integration.
 
+### Second pass (2026-12-02, Claude Code, at `e350f5e`)
+
+| Finding | Evidence | Mesh work |
+| --- | --- | --- |
+| W6-B01 (P1) | `total-recall` `frontend/src/components/plugins/PluginPanel.tsx:195` mounts panels with `sandbox="allow-scripts"`. `plugin-frame.ts:46-53` exposes `run` and Auth bridges only. `DrawerMarkup.tsx:4-5` strips `href` from block HTML. No message type navigates. | Mesh cannot open `/remote/` from the current dashboard. Call `host.navigate` when the host provides it. State the refusal otherwise. The host change belongs to the `total-recall` workstream. |
+| W6-B02 (P2) | The first pass replaced the host `processViaPackageKernel` with a bare engine call. The host version (`total-recall` `src/core/ssss-kernel-bridge.mjs`) also applies the protocol-path rule, fills universal frontmatter and appends `audit.jsonl`. | Restore the protocol-path rule and envelope preparation from the host exports. The audit line needs the host. |
+| W6-B03 (P3) | `total-recall mesh access discover` at 2026-12-02T01:06Z: both nodes exit 1, `not answering on ssh (asleep, offline, or no ssh server)`. `mesh nodes --json` reports both `offline`. One reports `os: iOS`; the Home treats that OS as having no remote shell. | No login recorded. Rerun when each node is online. |
+
+| W6-B04 (P2) | Coordinator correction, 2026-12-02: extension types are namespaced, every document carries `type`, `title`, `description`, `timestamp`, and Auth ships `device:record`. The first pass defined a bare `device` here and omitted the universal fields from `required_fields`. | Remove `device`. Require the universal fields. Validate examples with `total-recall ssss validate --file <doc> --extension registry/extensions/mesh.json`. |
+
+Type name. The other contracts use `<registry>:<noun>` (`device:record`). Every stored node document and the host catalog use `mesh_node`. Renaming the primitive to `node` makes each stored document an unknown type until a migration and a host change land together. This pass keeps the primitive `mesh_node` (qualified `mesh:mesh_node`) and leaves a rename to the coordinator.
+
 References [SSSS registry spec](https://github.com/gregiteen/ssss), [client status ID](https://github.com/tailscale/tailscale/blob/main/ipn/ipnstate/ipnstate.go), [control-plane stable ID](https://github.com/juanfont/headscale/blob/main/hscontrol/types/node.go), [iframe navigation rules](https://html.spec.whatwg.org/dev/iframe-embed-object.html).
 
 ## Process note

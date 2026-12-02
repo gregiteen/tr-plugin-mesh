@@ -16,7 +16,7 @@ Distributed mesh systems are complex and require clear visibility across peer no
 
 ### VibeBrain Remote W6
 
-Mesh must publish the `mesh_node` and `device` definitions for C8 and validate current node records. The roster must offer Remote for enrolled nodes using the stable ID from inventory. Run Mesh access discovery for the two enrolled records with missing logins and report the observed result. Auth owns C1 device credential operations.
+Mesh must publish the `mesh_node` definition for C8 (Auth ships `device:record`) and validate current node records. The roster must offer Remote for enrolled nodes using the stable ID from inventory. Run Mesh access discovery for the two enrolled records with missing logins and report the observed result. Auth owns C1 device credential operations.
 
 ## 3. Goals and Non-Goals
 ### Goals

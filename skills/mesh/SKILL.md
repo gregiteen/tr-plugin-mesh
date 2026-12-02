@@ -38,11 +38,11 @@ total-recall mesh enroll  # Mesh enroll operation
 
 ## Mesh records and the remote roster
 
-`mesh nodes --json` reports `id` from the live mesh client. Remote in the Machines roster opens `/remote/` for that stable ID. Recorded-only entries and nodes missing an ID offer no Remote link. The dashboard host controls navigation from its sandbox.
+`mesh nodes --json` reports `id` from the live mesh client. Remote in the Machines roster opens `/remote/` for that stable ID. Recorded-only entries and nodes missing an ID offer no Remote link. The link calls the dashboard's `host.navigate` handoff when the host provides one. In a sandboxed panel with no handoff, the click reports that Remote did not open and shows the address.
 
 `mesh access discover <node>` records a login after SSH verifies it. A failed probe returns a nonzero exit status. An unanswered SSH connection leaves the login unverified.
 
-The package ships `registry/extensions/mesh.json` and `registry/ssss-registry.lock.json`. Compose the registry to validate existing `mesh_node` records or the Auth-owned `device` documents. A device record stores `key_id`. Auth stores the credential itself.
+The package ships `registry/extensions/mesh.json` and `registry/ssss-registry.lock.json`. The registry defines one type, `mesh:mesh_node`; stored documents carry `type: mesh_node`, which resolves to it. Every node document needs `type`, `title`, `description`, `timestamp` and `hostname`. Check a document with `total-recall ssss validate --file <doc> --extension registry/extensions/mesh.json`; `registry/examples/` holds valid and refused examples. Auth ships the `device:record` type; Mesh refuses it as unknown.
 
 ## Long remote commands
 

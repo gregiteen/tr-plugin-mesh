@@ -19,40 +19,40 @@ const node = {
   type: 'mesh_node', title: 'Test peer', description: 'Legacy mesh peer', timestamp,
   hostname: 'test-peer.example', ip: null, access: { ssh_user: 'operator' },
 };
-const device = {
-  type: 'device', title: 'Paired device', description: 'Device credential reference', timestamp,
-  id: 'device-1', name: 'Test device', kind: 'tablet', platform: 'test', key_id: 'key-1',
-  paired_at: timestamp, last_seen: null, status: 'active',
-};
+const example = name => parseDocument(fs.readFileSync(new URL(`examples/${name}.md`, registryDir), 'utf8')).data;
 
 describe('Mesh registry', () => {
-  it('resolves existing names and qualified names with tenant-private portability', () => {
+  it('resolves the stored and qualified node type with tenant-private portability', () => {
     expect(verifyRegistryLock(registry, lock).valid).toBe(true);
-    for (const record of [node, device]) {
-      const result = validator.validateData(record);
-      expect(result).toMatchObject({ valid: true, type: `mesh:${record.type}` });
-      expect(validator.resolve(result.type)).toMatchObject({ portability: 'tenant_private' });
+    for (const record of [node, example('node-valid-stored'), example('node-valid-qualified')]) {
+      expect(validator.validateData(record)).toMatchObject({ valid: true, type: 'mesh:mesh_node' });
     }
-    expect(validator.resolve('device').required_fields).not.toContain('key');
-    expect(validator.resolve('device').optional_fields).not.toContain('key');
+    expect(validator.resolve('mesh_node')).toMatchObject({ portability: 'tenant_private' });
+    expect(validator.resolve('mesh_node').required_fields)
+      .toEqual(expect.arrayContaining(['type', 'title', 'description', 'timestamp', 'hostname']));
+    expect(Object.keys(extension.document_primitives)).toEqual(['mesh_node']);
   });
 
-  it('refuses missing or invalid required values', () => {
+  it('refuses missing identity, missing universal fields and types another owner ships', () => {
     expect(validator.validateData({ ...node, hostname: ' ' }).field_errors).toEqual([
       expect.objectContaining({ field: 'hostname' }),
     ]);
-    expect(validator.validateData({ ...device, kind: 'server', key_id: null }).field_errors)
-      .toEqual(expect.arrayContaining([
-        expect.objectContaining({ field: 'kind' }),
-        expect.objectContaining({ field: 'key_id' }),
-      ]));
+    expect(validator.validateData(example('node-invalid-no-hostname')))
+      .toMatchObject({ valid: false, field_errors: [expect.objectContaining({ field: 'hostname' })] });
+    expect(validator.validateData(example('node-invalid-no-description')))
+      .toMatchObject({ valid: false, field_errors: [expect.objectContaining({ field: 'description' })] });
+    for (const type of ['device', 'device:record']) {
+      const result = validator.validateData({ ...example('device-invalid-not-mesh'), type });
+      expect(result.valid).toBe(false);
+      expect(result.errors.join(' ')).toMatch(/Unknown SSSS primitive/);
+    }
   });
 
   it('refuses registry collisions and detects lock drift after a schema change', () => {
     expect(() => composeRegistryLayers({ core: registry.core, installed: [extension],
       repository: [{ ...extension, registry: 'duplicate' }],
     })).toThrow(/mesh_node.*collides/);
-    const changed = composeRegistryLayers({ core: registry.core, installed: [{ ...extension, version: '1.0.1' }] });
+    const changed = composeRegistryLayers({ core: registry.core, installed: [{ ...extension, version: '9.9.9' }] });
     expect(verifyRegistryLock(changed, lock).valid).toBe(false);
   });
 });
@@ -90,5 +90,25 @@ describe('Mesh SSSS write path', () => {
     const saved = parseDocument(fs.readFileSync(path.join(vault, vfsPath), 'utf8'));
     expect(saved.data).toMatchObject({ type: 'mesh_node', hostname: node.hostname, access: node.access });
     expect(saved.body.trim()).toBe('Owner notes');
+  });
+  it('keeps the host protocol-path rule and envelope preparation', async () => {
+    vault = fs.mkdtempSync(path.join(os.tmpdir(), 'mesh-registry-spec-'));
+    const base = { workspace_id: 'mesh-spec', type: 'operation' };
+    const protocol = await processViaPackageKernel({ ...base, path: 'references/ssss-spec.md', actor: { role: 'optimizer' },
+      idempotency_key: 'refuse-protocol', content: serializeDocument(node, ''),
+    }, vault);
+    expect(protocol).toMatchObject({ success: false, validation: { valid: false } });
+    expect(protocol.validation.errors[0]).toMatch(/requires admin role/);
+    expect(fs.existsSync(path.join(vault, 'references/ssss-spec.md'))).toBe(false);
+
+    const { description, timestamp: omitted, ...bare } = node;
+    const vfsPath = 'system/mesh-nodes/bare-peer.md';
+    const create = await processViaPackageKernel({ ...base, path: vfsPath, actor: { role: 'system' },
+      idempotency_key: 'create-bare-node', content: serializeDocument(bare, ''),
+    }, vault);
+    expect(create).toMatchObject({ success: true, validation: { type: 'mesh:mesh_node' } });
+    const saved = parseDocument(fs.readFileSync(path.join(vault, vfsPath), 'utf8'));
+    expect(saved.data.description).toBe(node.title);
+    expect(saved.data.timestamp).toEqual(expect.any(String));
   });
 });
