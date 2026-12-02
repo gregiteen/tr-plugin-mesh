@@ -14,6 +14,10 @@ The Mesh plugin controls WireGuard peer coordination, Headscale network administ
 ## 2. Problem Statement
 Distributed mesh systems are complex and require clear visibility across peer nodes, connection quality, access grants, and administrative roles. The `<tr-mesh-card>` component must present live mesh topology and control operations through a tokenized, accessible surface.
 
+### VibeBrain Remote W6
+
+Mesh must publish the `mesh_node` and `device` definitions for C8 and validate current node records. The roster must offer Remote for enrolled nodes using the stable ID from inventory. Run Mesh access discovery for the two enrolled records with missing logins and report the observed result. Auth owns C1 device credential operations.
+
 ## 3. Goals and Non-Goals
 ### Goals
 - Present five operational screens: Fleet, Nodes, Latency & Probes, Access Grants, and Leader Status.

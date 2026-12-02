@@ -85,6 +85,7 @@ export function meshNodeKey(hostname) {
 
 function normalizeNode(node, self = false) {
   return {
+    id: typeof node?.ID === 'string' && node.ID.trim() ? node.ID : null,
     hostname: normalizeHostname(node?.DNSName) || node?.HostName || null,
     // The name the machine reports for itself, which is what the control
     // server lists it under. It differs from the DNS name whenever the node was
@@ -231,6 +232,7 @@ function enrichPeerWithEntity(peer, ent, extra = {}) {
         ? ['mesh']
         : [];
   return {
+    id: peer.id ?? null,
     hostname: peer.hostname,
     os_hostname: peer.os_hostname || null,
     ip: peer.ip || ent?.ip || null,

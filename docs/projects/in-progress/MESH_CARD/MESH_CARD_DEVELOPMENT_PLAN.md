@@ -10,6 +10,12 @@
 
 ---
 
+## VibeBrain Remote W6
+
+1. Package the Mesh registry and its lock. Validate node writes through the registry and make the device definition available to Auth.
+2. Preserve the live stable node ID through inventory. Bind the roster block to the existing native design and add the Remote link with a fixed path and encoded query value.
+3. Cover legacy and valid records, invalid input, registry drift and roster navigation. Recheck the two discovery results, run the repository's suite on the Mac mini and record the observed outcomes.
+
 ## 1. Overview
 This plan defines the milestones for establishing project management documentation for `<tr-mesh-card>`, verifying test execution, and preserving clean validator marks.
 

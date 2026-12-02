@@ -9,6 +9,19 @@
 
 ---
 
+## VibeBrain Remote W6 audit (2026-12-02)
+
+Audited `c619eae` against VIBEBRAIN_REMOTE Architecture §1, C1 and C8, and Audit A-010 and A-019. The Mac mini baseline passed `npm test` with 43 Node tests and 420 Vitest tests.
+
+| Finding | Evidence | Mesh work |
+| --- | --- | --- |
+| A-010 | The host SSSS bridge supplies a generic `mesh_node` placeholder. Mesh owns no field definition and ships no `device` definition. `ui/chunks/node-roster.md` presents static text. Live client status supplies a stable ID that `src/core/mesh.mjs` drops. | Ship a Mesh SSSS registry and use it for node writes. Carry stable IDs to the roster and author a Remote link for each enrolled node with an ID. Auth owns device pairing and revocation. |
+| A-019 | `mesh nodes --json` identified two enrolled records with no login. Explicit `mesh access discover` returned exit 1 and `not answering on ssh` for each. | Record the probes and keep login status pending until SSH answers. |
+
+SSSS 0.14.8 refuses duplicate primitive names. The pinned host bridge adds its placeholder even when passed an explicit registry directory. The dashboard mounts native panels in an `allow-scripts` sandbox, which blocks top-level navigation. W6 can ship the native link and verify it in a browser preview. Dashboard navigation requires host integration.
+
+References [SSSS registry spec](https://github.com/gregiteen/ssss), [client status ID](https://github.com/tailscale/tailscale/blob/main/ipn/ipnstate/ipnstate.go), [control-plane stable ID](https://github.com/juanfont/headscale/blob/main/hscontrol/types/node.go), [iframe navigation rules](https://html.spec.whatwg.org/dev/iframe-embed-object.html).
+
 ## Process note
 None. Audit is authored first before any subsequent documents or code changes.
 

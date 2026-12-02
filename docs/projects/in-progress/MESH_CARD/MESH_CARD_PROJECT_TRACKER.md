@@ -155,3 +155,27 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 | 2026-11-29T19:35Z | Claude Code | CB-6b: Mac mini runs 0.3.6 installed through `plugin install` (record true: local source, current hash); MacBook and droplet run 0.3.7 from git, installed as mesh jobs (exit 0). total-recall 3.52.4 bundles Mesh 0.3.7. On the mini's installed 0.3.6, `mesh exec portfolio-site 'nohup sleep 1 &'` is refused with the `--detach` hint and `mesh exec portfolio-site --timeout 45 'sleep 35; hostname'` returns `mail`. | Verified on all three machines | live CLI |
 
 - 2026-12-01T21:04:21Z — Codex verified SSSS 0.14.8 and the repaired scaffold on the Mac mini. The first gate run found the development dependency tree missing. Restored it from the lockfile, registered the checkout with System Monitor and passed the configured gates.
+
+## ⏳ Workstream VibeBrain Remote W6
+
+- [x] Audit C8, C1, A-010 and A-019 against the pinned engines, mesh inventory and dashboard panel.
+- [x] Ship the Mesh registry and add the Remote link to the native roster.
+- [x] Run `total-recall mesh access discover` for both missing logins.
+- [ ] Record verified logins for the two nodes. Both SSH probes failed.
+- [x] Verify schemas, refusal cases, preview navigation and the complete test suite on the Mac mini.
+- [ ] Integrate and verify navigation in the Total Recall dashboard. Its sandbox currently blocks the Remote link from navigating the top-level page.
+
+## Action Log
+
+| Timestamp (UTC) | Agent | Action | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-12-02T00:54:45Z | Codex | Read the VibeBrain Remote project contracts, audited Mesh sources and checked `mesh nodes --json` | Two enrolled nodes reported offline with `access_state: not-configured` | C1, C8, A-010, A-019 and live inventory |
+| 2026-12-02T00:55:05Z | Codex | Joined background baseline `npm test` on the Mac mini | Exit 0. Node 43/43 and Vitest 420/420 across 34 files | Test runner summaries at `c619eae` |
+| 2026-12-02T00:55:32Z | Codex | `total-recall mesh access discover` for the Chromebook and iPhone | Both exited 1 with `not answering on ssh`. Neither verified a login. | Direct CLI output for both enrolled node references |
+| 2026-12-02T00:57:09Z | Codex | Recorded findings, requirements, architecture and implementation steps before source changes | SSSS host placeholder collision and dashboard navigation dependency recorded | MESH_CARD audit, PRD, architecture and development plan |
+| 2026-12-02T01:00:35Z | Codex | Validated Mesh 0.3.9, the new registry lock and native block, and the package archive file list | Plugin record reported 42 passed, 0 failed and 0 warnings. SSSS lock verified. The package includes both registry files. | `record.mjs`, `ssss registry verify`, `npm pack --dry-run` |
+| 2026-12-02T01:01:33Z | Codex | Activated the Remote link in a 390 px Chrome preview and reproduced the host policy using an opaque frame | The preview opened the selected node. The `allow-scripts` frame blocked top-level navigation. The first preview's frame could not load its external module. The inline-module retry isolated and verified the policy. | Chrome navigation, requests and console |
+| 2026-12-02T01:02:07Z | Codex | Ran the checkout's Mesh `nodes --json` entry point against the enrolled mesh and cross-checked the control-server listing | All five enrolled nodes have stable IDs. Chromebook (8) and iPhone (7) still report offline and missing login. The recorded-only row has no ID. | Checkout CLI JSON and `total-recall mesh nodes` |
+| 2026-12-02T01:02:35Z | Codex | Corrected the LAN integration test and recorded the workstream fact through Total Recall | The first integration-test run read the result as an array and failed. The corrected test reads its `results` field and checks create and patch. The fact was committed and indexed in the checkout brain. | `src/core/mesh-registry.spec.mjs`, `fact-00a51315-45fb-41a1-b322-18f10e4fc179` |
+| 2026-12-02T01:03:09Z | Codex | Joined the final background suite and quality gate, and ran the audit and plugin checks | `npm test` exited 0 with 45 Node tests and 425 Vitest tests across 35 files. Full gate exited 0 with no findings. Audit and plugin checks passed. | `npm test`, `code-quality run --tier full`, `check-audit.mjs docs/projects`, `code-quality plugin-check` |
+| 2026-12-02T01:03:09Z | Codex | Prepared the worktree for the Metaharness commit | Dashboard handoff and live login verification remain open. Harness owns the commit. | `meta-harness/route-mx5evppe-1-codex`, base `c619eae` |

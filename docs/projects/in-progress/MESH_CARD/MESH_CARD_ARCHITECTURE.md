@@ -9,6 +9,10 @@
 
 ---
 
+## VibeBrain Remote W6
+
+Mesh owns a locked SSSS registry for `mesh_node` and `device`. The existing node write paths use the SSSS package engine with that registry because the pinned host bridge has a colliding `mesh_node` placeholder. Existing frontmatter names and the canonical vault paths apply. The node roster reads the stable ID from live mesh status and uses it as the `node` query parameter. The dashboard must provide a navigation handoff for sandboxed panels.
+
 ## 1. System Overview
 `<tr-mesh-card>` encapsulates mesh network administration and node presence monitoring inside Shadow DOM. The component executes CLI actions strictly through the Total Recall host bridge (`this.host.run(action, args)`).
 
