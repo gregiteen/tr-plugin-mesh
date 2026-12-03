@@ -57,6 +57,68 @@ test('five domain screens and persistent control details replace command-oriente
   assert.match(card.shadowRoot.textContent, /Login/);
   card.remove();
 });
+test('roster opens Remote using an encoded stable ID and preserves link focus', async () => {
+  const id = 'A&node=other#fragment';
+  const nodes = [{ ...status.nodes[0], id }, { ...status.nodes[1], id: '27', online: false }];
+  const card = await cardWith((operation, args) => operation === 'nodes' ? { nodes } : normal(operation, args));
+  try {
+    const links = [...card.shadowRoot.querySelectorAll('.roster a')];
+    assert.equal(links.length, 2);
+    assert.equal(links[0].getAttribute('href'), '/remote/?node=A%26node%3Dother%23fragment');
+    assert.equal(links[0].target, '_top');
+    assert.equal(links[1].getAttribute('href'), '/remote/?node=27');
+    assert.equal(links[1].getAttribute('aria-label'), 'Remote for phone');
+    links[0].focus();
+    card.paint();
+    assert.equal(card.shadowRoot.activeElement?.getAttribute('href'), links[0].getAttribute('href'));
+  } finally { card.remove(); }
+});
+test('Remote uses the dashboard handoff when present and states a refusal', async () => {
+  const nodes = [{ ...status.nodes[0], id: '8' }];
+  const run = (operation, args) => operation === 'nodes' ? { nodes } : normal(operation, args);
+  const opened = [];
+  const card = await cardWith(run);
+  const click = () => {
+    const event = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
+    card.shadowRoot.querySelector('.roster a').dispatchEvent(event);
+    return event;
+  };
+  try {
+    card.host = { run, navigate: async href => { opened.push(href); } };
+    assert.equal(click().defaultPrevented, true);
+    await new Promise(resolve => setTimeout(resolve));
+    assert.deepEqual(opened, ['/remote/?node=8']);
+    assert.doesNotMatch(card.shadowRoot.querySelector('#errors').textContent, /did not open/);
+    card.host = { run, navigate: async () => { throw new Error('Navigation is not available'); } };
+    assert.equal(click().defaultPrevented, true);
+    await new Promise(resolve => setTimeout(resolve));
+    assert.match(card.shadowRoot.querySelector('#errors').textContent, /Remote for desktop did not open: Navigation is not available\. Address: \/remote\/\?node=8/);
+  } finally { card.remove(); }
+});
+test('Remote in an opaque panel with no handoff reports the refusal and keeps the address', async () => {
+  const nodes = [{ ...status.nodes[0], id: '8' }];
+  const card = await cardWith((operation, args) => operation === 'nodes' ? { nodes } : normal(operation, args));
+  const click = () => {
+    const event = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
+    card.shadowRoot.querySelector('.roster a').dispatchEvent(event);
+    return event;
+  };
+  try {
+    assert.equal(click().defaultPrevented, false);
+    assert.doesNotMatch(card.shadowRoot.querySelector('#errors').textContent, /did not open/);
+    globalThis.origin = 'null';
+    assert.equal(click().defaultPrevented, true);
+    assert.match(card.shadowRoot.querySelector('#errors').textContent, /Remote for desktop did not open: this dashboard version offers panels no navigation\. Address: \/remote\/\?node=8/);
+  } finally { delete globalThis.origin; card.remove(); }
+});
+test('roster offers no Remote link for missing IDs or recorded-only nodes', async () => {
+  const nodes = [status.nodes[0], { ...status.nodes[1], id: ' ' }, { hostname: 'retired.example.test', id: '28', vault_only: true }];
+  const card = await cardWith((operation, args) => operation === 'nodes' ? { nodes } : normal(operation, args));
+  try {
+    assert.equal(card.shadowRoot.querySelector('.roster a'), null);
+    assert.match(card.shadowRoot.querySelector('.roster').textContent, /recorded-only/);
+  } finally { card.remove(); }
+});
 test('phones are not missing logins and offline nodes are not faults', () => {
   const phone = joinNodes(status, doctor)[1];
   assert.equal(phone.loginApplicable, false);

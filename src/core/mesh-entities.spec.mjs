@@ -15,7 +15,7 @@ describe('meshNodeDocSlug', () => {
 describe('mergeLivePeersWithEntities', () => {
   it('prefers live online/ip and attaches vault entity variables', () => {
     const live = [
-      { hostname: 'node-a.mesh', ip: '100.64.0.1', online: true, self: true, os: 'linux' },
+      { id: '8', hostname: 'node-a.mesh', ip: '100.64.0.1', online: true, self: true, os: 'linux' },
       { hostname: 'node-b.mesh', ip: '100.64.0.2', online: true, self: false, os: 'linux' },
     ];
     const entities = [
@@ -34,6 +34,7 @@ describe('mergeLivePeersWithEntities', () => {
     ];
     const merged = mergeLivePeersWithEntities(live, entities);
     const a = merged.find((n) => n.hostname === 'node-a.mesh');
+    expect(a.id).toBe('8');
     expect(a.ip).toBe('100.64.0.1'); // live IP wins
     expect(a.online).toBe(true);
     expect(a.role).toBe('build-host');
@@ -65,6 +66,7 @@ describe('mergeLivePeersWithEntities', () => {
     expect(merged).toHaveLength(2);
     const offline = merged.find((n) => n.hostname === 'node-offline.mesh');
     expect(offline.online).toBe(false);
+    expect(offline.id).toBeNull();
     expect(offline.vault_only).toBe(true);
     expect(offline.role).toBe('archive');
   });

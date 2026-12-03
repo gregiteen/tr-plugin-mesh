@@ -9,6 +9,14 @@
 
 ---
 
+## VibeBrain Remote W6
+
+Mesh owns a locked SSSS registry for the node type only: registry `mesh`, primitive `mesh_node`, qualified type `mesh:mesh_node`, with the universal fields `type`, `title`, `description` and `timestamp` and `hostname` required. Stored documents keep `type: mesh_node`, which resolves to the qualified type. Auth ships `device:record` (coordinator correction, 2026-12-02). The existing node write paths use the SSSS package engine with that registry because the pinned host bridge has a colliding `mesh_node` placeholder. Existing frontmatter names and the canonical vault paths apply. The node roster reads the stable ID from live mesh status and uses it as the `node` query parameter. The dashboard must provide a navigation handoff for sandboxed panels.
+
+Remote handoff. The roster link keeps its `href` and `target="_top"`, so it works wherever the Home is not sandboxed. When the host bridge exposes `host.navigate(path)`, the link calls it with `/remote/?node=<id>` and reports a rejected promise in the status region. The host validates the path; Mesh sends no other address. In an opaque-origin panel with no `host.navigate`, the click is cancelled and the status region states the refusal and the address. Mesh never widens its own sandbox.
+
+Write path. `processViaPackageKernel` in Mesh applies the host's protocol-path rule, `prepareEnvelopeForKernel` and `mapTrPrincipal`, then commits through the Mesh registry engine. The host's `audit.jsonl` line is written only by the host bridge; it returns when the host accepts a plugin registry in place of its `mesh_node` placeholder.
+
 ## 1. System Overview
 `<tr-mesh-card>` encapsulates mesh network administration and node presence monitoring inside Shadow DOM. The component executes CLI actions strictly through the Total Recall host bridge (`this.host.run(action, args)`).
 
