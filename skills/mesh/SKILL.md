@@ -1,7 +1,7 @@
 ---
 name: mesh
 description: "Control-server mesh administration, Tailscale SSH, and peer node discovery."
-version: 0.3.6
+version: 0.3.8
 repo_scoped: false
 ---
 
@@ -35,7 +35,7 @@ total-recall mesh enroll  # Mesh enroll operation
 
 By default, an agent on any enrolled machine reaches every other enrolled machine through Total Recall auth and mesh. Access narrows only where the operator has set an explicit limit, and a limit must hold the same way through the CLI, the API and dispatch: never enforce it on one path and leave another open. `total-recall mesh access verify --all-pairs` proves execution from each configured machine to every other.
 
-Mesh-wide information belongs in the main brain, so the fleet can be managed as one machine.
+Mesh node records live in the machine's global brain by default, not in the brain of the repository a command runs in, so every repository on the machine reads the same record of how to reach a node. `--global` or `--project` selects a brain explicitly.
 
 ## Terminal sessions
 
