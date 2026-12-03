@@ -32,7 +32,7 @@ const PIN_BRAIN_DIR = path.join(os.tmpdir(), 'tr-leader-pin-fixture');
 vi.mock('./config.mjs', async () => {
   const pathp = await import('node:path');
   const osp = await import('node:os');
-  return { brainDir: pathp.join(osp.tmpdir(), 'tr-leader-pin-fixture') };
+  return { default: { brainDir: pathp.join(osp.tmpdir(), 'tr-leader-pin-fixture') } };
 });
 
 /** Neutral fixture names — not tied to any user's real hostnames. */

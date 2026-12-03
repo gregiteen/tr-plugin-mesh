@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { PluginStateStore } from '../ssss-store.mjs';
 
-vi.mock('../core/config.mjs', () => ({ brainDir: '/nonexistent-set-in-test' }));
+vi.mock('../core/config.mjs', () => ({ default: { brainDir: '/nonexistent-set-in-test' } }));
 vi.mock('../core/credentials.mjs', () => ({ saveCredential: vi.fn() }));
 const { default: server, targetFromArgs, saveTarget, loadTarget, enrollThisMachine, copyToClipboard } = await import('./server.mjs');
 

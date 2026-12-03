@@ -11,7 +11,7 @@ import {
 import { logger } from './logger.mjs';
 import { STATUS_TIMEOUT_MS, resolveTailscaleBinary } from './tailscale-cli.mjs';
 import { buildSshArgs, resolveNodeAccess } from './mesh-access.mjs';
-import { port as configuredBrainPort, detectProjectBrain, globalBrainDir } from './config.mjs';
+import runtimeConfig from './config.mjs';
 
 const CACHE_MS = 2_000;
 
@@ -144,7 +144,7 @@ export function meshVaultRoot() {
   if (process.env.AGENT_DIR) {
     return path.join(process.env.AGENT_DIR, 'skills', 'total-recall', 'memory-vault');
   }
-  return path.join(globalBrainDir, 'memory-vault');
+  return path.join(runtimeConfig.globalBrainDir, 'memory-vault');
 }
 
 function readMeshNodeDocs(vaultRoot) {
@@ -742,7 +742,7 @@ export async function patchOwnMeshNode(options = {}) {
     os: self.os,
     interfaces: interfacesSummary,
     lan_ip: lanIp,
-    brain_port: options.brainPort || configuredBrainPort,
+    brain_port: options.brainPort || runtimeConfig.port,
     transports: [...new Set(['mesh', ...(lanIp ? ['lan'] : [])])],
     io: ioProfile,
     capabilities,

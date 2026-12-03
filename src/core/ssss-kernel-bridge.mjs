@@ -13,7 +13,7 @@ if (!verification.valid) throw new Error(`Mesh SSSS registry lock mismatch: expe
 // The host bridge registers a generic mesh_node and refuses a second
 // definition. Compose the Mesh definition directly, and keep the host's
 // principal mapping, protocol-path rule and envelope preparation.
-const { mapTrPrincipal, prepareEnvelopeForKernel, isProtocolPath } = await importHostModule('src/core/ssss-kernel-bridge.mjs');
+const hostBridge = await importHostModule('src/core/ssss-kernel-bridge.mjs');
 const engine = createEngine({ registrySet });
 
 function refused(envelope, errors, warnings = []) {
@@ -26,14 +26,14 @@ function refused(envelope, errors, warnings = []) {
 export async function processViaPackageKernel(envelope, vaultRoot, options = {}) {
   const role = options.agentRole || envelope.actor?.role;
   const actor = envelope.actor || (role ? { role } : undefined);
-  if (isProtocolPath(envelope.path) && role !== 'admin' && role !== 'system') {
+  if (hostBridge.isProtocolPath(envelope.path) && role !== 'admin' && role !== 'system') {
     return refused(envelope, [`Protocol path '${envelope.path}' requires admin role.`]);
   }
-  const prepared = prepareEnvelopeForKernel({ ...envelope, actor }, { ...options, agentRole: role });
+  const prepared = hostBridge.prepareEnvelopeForKernel({ ...envelope, actor }, { ...options, agentRole: role });
   if (prepared.errors.length) return refused(envelope, prepared.errors, prepared.warnings);
   const response = await engine.processOperation(prepared.envelope, vaultRoot, {
     ...options,
-    principal: mapTrPrincipal(prepared.envelope, options, vaultRoot),
+    principal: hostBridge.mapTrPrincipal(prepared.envelope, options, vaultRoot),
   });
   if (prepared.warnings.length && response?.validation) {
     response.validation.warnings = [...(response.validation.warnings || []), ...prepared.warnings];

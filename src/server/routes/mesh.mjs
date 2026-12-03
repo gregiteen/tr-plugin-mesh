@@ -39,7 +39,7 @@ import {
   getEnrollmentStatus,
   resetAutoEnrollThrottle,
 } from '../../core/mesh-enroll.mjs';
-import { BRAIN_DIR } from './_shared.mjs';
+import { getBrainDir } from './_shared.mjs';
 
 const router = Router();
 
@@ -250,7 +250,7 @@ router.post('/api/mesh/access/import', requireAuth, requireScope('config:write')
  */
 router.get('/api/mesh/enrollment', requireAuth, requireScope('config:read'), async (_req, res) => {
   try {
-    res.json(await getEnrollmentStatus({ brainDir: BRAIN_DIR }));
+    res.json(await getEnrollmentStatus({ brainDir: getBrainDir() }));
   } catch (err) {
     res.status(500).json({ success: false, message: err.message || 'enrollment status failed' });
   }
@@ -266,7 +266,7 @@ router.post('/api/mesh/enroll', requireAuth, requireScope('config:write'), async
     // A user-triggered enroll always runs, regardless of the daemon backoff.
     resetAutoEnrollThrottle();
     const result = await enrollThisNode({
-      brainDir: BRAIN_DIR,
+      brainDir: getBrainDir(),
       loginServer: req.body?.login_server,
       user: req.body?.user,
       force: req.body?.force === true,
@@ -299,7 +299,7 @@ router.post('/api/mesh/preauthkey', requireAuth, requireScope('config:write'), a
 
     const { key, expiration } = await createHeadscalePreAuthKey(
       { reusable, ephemeral, ttlMinutes },
-      BRAIN_DIR,
+      getBrainDir(),
     );
     res.json({
       success: true,
@@ -310,7 +310,7 @@ router.post('/api/mesh/preauthkey', requireAuth, requireScope('config:write'), a
       ttl_minutes: ttlMinutes,
       // Surfaced so the UI can show the exact control-server URL to type into a
       // phone; never include the token, only the URL.
-      login_server: await resolveHeadscaleConfig(BRAIN_DIR).then((c) => c.url).catch(() => null),
+      login_server: await resolveHeadscaleConfig(getBrainDir()).then((c) => c.url).catch(() => null),
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message || 'could not mint enrollment key' });
@@ -345,9 +345,9 @@ router.post('/api/mesh/register-node', requireAuth, requireScope('config:write')
       });
     }
 
-    const user = await resolveHeadscaleUser(BRAIN_DIR, req.body?.user);
+    const user = await resolveHeadscaleUser(getBrainDir(), req.body?.user);
     const query = `?user=${encodeURIComponent(user)}&key=${encodeURIComponent(authId)}`;
-    const result = await headscaleFetch(`/api/v1/node/register${query}`, { method: 'POST' }, BRAIN_DIR);
+    const result = await headscaleFetch(`/api/v1/node/register${query}`, { method: 'POST' }, getBrainDir());
     const node = (typeof result === 'string' ? JSON.parse(result) : result)?.node ?? null;
 
     res.json({
@@ -395,12 +395,12 @@ router.post('/api/mesh/watch', requireAuth, requireScope('config:write'), async 
     const { startWatch } = await import('../../core/registration-watch.mjs');
     const ttlMinutes = Number(req.body?.ttlMinutes);
     const result = await startWatch({
-      brainDir: BRAIN_DIR,
+      brainDir: getBrainDir(),
       ttlMs: Number.isFinite(ttlMinutes) ? ttlMinutes * 60_000 : undefined,
       register: async (authId) => {
-        const user = await resolveHeadscaleUser(BRAIN_DIR);
+        const user = await resolveHeadscaleUser(getBrainDir());
         const q = `?user=${encodeURIComponent(user)}&key=${encodeURIComponent(authId)}`;
-        const out = await headscaleFetch(`/api/v1/node/register${q}`, { method: 'POST' }, BRAIN_DIR);
+        const out = await headscaleFetch(`/api/v1/node/register${q}`, { method: 'POST' }, getBrainDir());
         const parsed = typeof out === 'string' ? JSON.parse(out) : out;
         const node = parsed?.node || null;
         return { id: node?.id ?? null, name: node?.givenName || node?.name || null, ip_addresses: node?.ipAddresses || [] };

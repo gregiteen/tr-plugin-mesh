@@ -366,3 +366,31 @@ An operator who runs a 45-second command on a peer gets `[runner] killed after 3
 - [x] Baseline recorded before any change
 - [x] Every finding has a severity and a disposition
 - [x] Audit Status Complete and audited commit recorded
+
+---
+
+# Workstream audit — host config startup bindings (`HOST_CONFIG_STARTUP`, 2026-12-03)
+
+> **Workstream**: `HOST_CONFIG_STARTUP` (inside this active project)
+> **Audit Status**: Complete
+> **Audited runtime**: Node.js v26.14.0 in the task checkout
+
+## HCS-1. Scope and method
+- **Request:** Remove all API-key/token exports from `src/core/config.mjs`, prevent Node 26 ESM temporal-dead-zone failures while Total Recall imports Mesh routes during startup, and add a regression test.
+- **Method:** Read Mesh config and host-runtime shims, trace their imports, inspect Auth-owned credential access, and run the current `npm test` baseline.
+- **Baseline:** `npm test` exited 0: Node tests 47/47; Vitest 426/426 across 35 files.
+
+## HCS-2. Findings
+| ID | Severity | Finding | Evidence | Disposition |
+|---|---|---|---|---|
+| HCS-101 | P1 | `src/core/config.mjs` eagerly destructures eleven provider API key/token namespace bindings, including `googleApiKey`; startup may read an uninitialized ESM binding and crash on Node 26. | `src/core/config.mjs`; Node.js v26.14.0 runtime report | Remove every credential export and expose only the used nonsecret path/port settings through lazy access. |
+| HCS-102 | P1 | Sibling host-runtime adapters use eager namespace destructuring (and `frontmatter.mjs` eagerly reads the default binding), so the same initialization-order failure can occur in circular startup imports. | `src/server/auth.mjs`, `src/core/plugin-distribution.mjs`, `src/cli/agent-dir.mjs`, `src/server/routes/_shared.mjs`, `src/core/{throttled-fetch,logger,vfs-documents,ssss-operation-service,meta-harness,frontmatter}.mjs`, `src/core/ssss-kernel-bridge.mjs` | Replace eager reads with deferred access while retaining the existing host-owned operations. |
+| HCS-103 | P1 | Auth plugin loader exports are also destructured eagerly by Mesh credential readers before their first credential operation. | `src/core/credentials.mjs`, `src/core/mesh-auth.mjs`, `src/core/headscale-client.mjs` load Auth modules through host plugin runtime at module initialization. | Defer host loader and Auth operation reads until credential operations run; preserve Auth as the only credential owner. |
+
+## HCS-3. Boundary and decision
+`src/core/config.mjs` will expose only the three runtime values used by Mesh: `brainDir`, `globalBrainDir`, and `port`. Reads from the host module will be deferred until those values are used. Each sibling host-runtime shim will likewise defer host namespace reads. Auth remains the sole credential owner.
+
+## HCS-4. Acceptance
+- A regression test proves importing config and sibling shims does not read a deliberately TDZ-like host namespace during module initialization.
+- Mesh config exposes none of `googleApiKey`, `openAiApiKey`, `openRouterApiKey`, `braveApiKey`, `braveSearchApiKey`, `exaApiKey`, `githubToken`, `serperApiKey`, `tavilyApiKey`, `totalRecallToken`, or `trPat`.
+- The complete `npm test` passes after implementation.

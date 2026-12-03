@@ -84,3 +84,11 @@ Author distinct blocks for local enrollment, verified control, fleet observation
 - **CB-5**: specs for each; full `npm test` and `record.mjs` on the Mac mini.
 - **CB-6**: commit the earlier uncommitted work in its own commits; release 0.3.5 through `total-recall git`; publish; carry into the total-recall bundle; propagate and verify on every machine.
 - **CB-7** (CB-105, CB-106): `exec --detach`, `job` (manifest, CLI, core), backgrounding refusal in `execMeshCommand`, specs, skill; release 0.3.6.
+
+## Host config startup bindings — 2026-12-03 (`HOST_CONFIG_STARTUP`)
+
+1. Keep the completed HCS audit finding and HCS requirements as the implementation authority.
+2. Change config to expose an allowlisted lazy view of only the three runtime values Mesh uses; update Mesh consumers to read those values at use time. Remove every API key/token export.
+3. Change all host-runtime re-export shims and Auth-backed credential readers to defer namespace property reads. Defer the `_shared` brain directory read and `ssss-kernel-bridge` host operations as well.
+4. Add a Vitest regression using a proxy host namespace that throws on eager property access, and assert credential names are not exposed.
+5. Run the regression and the complete `npm test` on Node.js v26.14.0. Review test side effects and update the tracker with actual exit codes and counts.

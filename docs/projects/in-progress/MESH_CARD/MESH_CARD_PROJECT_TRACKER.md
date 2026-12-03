@@ -167,6 +167,15 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 - [x] Keep the host protocol-path rule and envelope preparation in the Mesh write path (W6-B02).
 - [ ] Host `audit.jsonl` line for `mesh_node` writes. Needs the host to accept the Mesh registry in place of its placeholder.
 
+## Workstream: host config startup bindings (`HOST_CONFIG_STARTUP`, 2026-12-03)
+
+- [x] Audit HCS-101–103 and record the baseline before implementation.
+- [x] Record HCS requirements, architecture, and execution plan in the five-file project.
+- [x] Remove Mesh config credential exports and expose only the used lazy nonsecret runtime settings.
+- [x] Convert sibling host-runtime shims and Auth-backed credential readers to deferred host namespace access.
+- [x] Add regression coverage for TDZ-like namespace bindings and credential export absence.
+- [x] Run final `npm test` on Node.js v26.14.0; record actual result and counts.
+
 ## Action Log
 
 | Timestamp (UTC) | Agent | Action | Result | Evidence |
@@ -187,3 +196,5 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 | 2026-12-02T01:09:36Z | Claude Code | Applied the coordinator's contract correction: removed `device` from `registry/extensions/mesh.json`, required `type`, `title`, `description`, `timestamp`, `hostname`, registry version 1.1.0, regenerated the lock, added `registry/examples/` | `total-recall ssss validate --file <doc> --extension registry/extensions/mesh.json`: two valid node examples exit 0 as `mesh:mesh_node`; missing `hostname`, missing `description` and `device:record` exit 1 for the intended reason. `total-recall ssss registry --lock … --extension …` valid. Primitive name kept as `mesh_node`; rename left to the coordinator. | CLI output; W6-B04 |
 | 2026-12-02T01:11:30Z | Claude Code | Joined the final background `npm test` on the Mac mini, then ran the plugin record, audit check and full quality gate | `npm test` exit 0: Node 47/47, Vitest 426/426 across 35 files. `record.mjs`: 41 passed, 0 failed, 1 warning (contract validator not found; structural checks only). `check-audit.mjs docs/projects` ok. `code-quality run --tier full` exit 0, 0 findings. | `/tmp/mesh-w6-test2.log`, `/tmp/mesh-w6-gate.log` |
 | 2026-12-02T01:11:30Z | Claude Code | Left the worktree for the Metaharness commit. Not merged, pushed, published or deployed. | Open: dashboard `host.navigate` handoff and its verification in the real dashboard (host workstream); logins for the two offline nodes; host audit line for node writes; type-name decision. | Workstream checklist above |
+| 2026-12-03T23:37:12Z | Codex | Audited Mesh host config and sibling runtime adapters on Node.js v26.14.0; recorded HCS-101–103 and the HCS workstream in the project documents | Baseline `npm test` exited 0: Node 47/47; Vitest 426/426 across 35 files. Source changes not started yet. | `src/core/config.mjs`; host-runtime shim inventory; `npm test` |
+| 2026-12-03T23:48:33Z | Codex | Removed credential exports, changed host-runtime and Auth adapters to deferred reads, added startup regression coverage, and ran final suite | `npm test` exited 0 on Node.js v26.14.0: Node 47/47; Vitest 427/427 across 36 files. `total-recall git diff --check` passed; temporary leader-pin fixture absent. No commit created; harness owns commits. | `src/core/config.mjs`; `src/core/host-runtime-shims.spec.mjs`; `npm test` |

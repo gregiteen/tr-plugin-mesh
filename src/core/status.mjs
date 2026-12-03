@@ -2,10 +2,10 @@ import { describeHeadscaleAvailability, headscaleFetch } from './headscale-clien
 import { getEnrollmentStatus } from './mesh-enroll.mjs';
 import { listEnrichedMeshNodes, isMeshAvailable, meshVaultRoot, clearMeshStatusCache } from './mesh.mjs';
 import { resolveNodeAccess } from './mesh-access.mjs';
-import { brainDir } from './config.mjs';
+import runtimeConfig from './config.mjs';
 
 /** Observations only. Enrollment, network and control API readiness are separate. */
-export async function meshStatus({ brain = brainDir } = {}) {
+export async function meshStatus({ brain = runtimeConfig.brainDir } = {}) {
   clearMeshStatusCache();
   const observedAt = new Date().toISOString();
   const control = await describeHeadscaleAvailability(brain);

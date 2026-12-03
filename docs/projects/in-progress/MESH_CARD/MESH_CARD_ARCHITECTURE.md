@@ -129,3 +129,11 @@ The core runner stops a plugin command at its declared `timeout_ms` (default 30 
 `dispatchMesh` calls `resolveMeshNode` for any target other than `local`, and runs locally when `isSelfNode` says the node is this machine.
 
 Jobs (CB-105): `--detach` writes the command to `~/.local/state/total-recall/mesh-jobs/<id>.sh` on the node and starts it under `setsid` (or `nohup` where `setsid` is absent) outside the ssh session, with output in `<id>.log` and the exit status in `<id>.exit`. The id is generated locally and validated (`[A-Za-z0-9-]`) before it reaches a remote shell. `mesh job` reads those files; `--wait` polls every 5 s up to 570 s, inside the runner's 600 s. `execMeshCommand` refuses self-backgrounding (CB-106); the job launcher is the one internal caller allowed to background, through an option the CLI never exposes.
+
+## Host config startup bindings — 2026-12-03 (`HOST_CONFIG_STARTUP`)
+
+Mesh config will hold the imported host namespace without reading its properties during module evaluation. It exposes a default, allowlisted proxy for `brainDir`, `globalBrainDir`, and `port`; call sites access the proxy only when the runtime value is needed. Secret names and all unrelated host configuration are excluded. The proxy is not a general namespace escape hatch.
+
+Sibling host-runtime shims retain their public function surfaces through forwarding wrappers that read the host namespace only when called. Object-valued logger access is forwarded lazily. The `_shared` brain directory is exposed by a getter function so route handlers resolve it on request. The default frontmatter export is a forwarding function. `ssss-kernel-bridge` also resolves its host operations at operation time rather than destructuring on import.
+
+Mesh credentials stay in `src/core/credentials.mjs`, `src/core/mesh-auth.mjs`, and `src/core/headscale-client.mjs`, which obtain credential operations from the installed Auth plugin only when a credential operation runs. No config or shim is permitted to expose provider key/token values.

@@ -119,3 +119,14 @@ From audit findings CB-101 to CB-104.
 **Success criteria:** a remote command that takes longer than 30 s completes through `total-recall mesh exec`; the suite passes on the Mac mini; the release reaches npm, the total-recall bundle and every machine.
 - **CB-FR-5** (CB-105): `mesh exec <node> --detach <cmd…>` starts the command as a job on the node that survives the session, and prints its id. `mesh job <node> <id> [--wait <seconds>] [--json]` reports `running` or `done` with the exit code and the log tail; the command exits with the job's code when done and 75 while it runs.
 - **CB-FR-6** (CB-106): `exec`, `dispatch` and every other caller of `execMeshCommand` refuse a command that backgrounds itself (`nohup`, `setsid`, `disown`, a background `&`, `screen -d`, `tmux … -d`) and name `--detach`.
+
+## Workstream: host config startup bindings (`HOST_CONFIG_STARTUP`, 2026-12-03)
+
+From audit findings HCS-101 to HCS-103.
+
+- **HCS-FR-1**: Mesh config exposes only the nonsecret `brainDir`, `globalBrainDir`, and `port` runtime values used by Mesh.
+- **HCS-FR-2**: Mesh config and every sibling host-runtime shim avoid reading host ESM namespace exports during module initialization.
+- **HCS-FR-3**: Mesh does not export or re-export provider API keys or tokens; credential reads and writes continue exclusively through `tr-plugin-auth`.
+- **HCS-FR-4**: A regression test simulates uninitialized host namespace bindings and proves startup imports complete without touching them.
+
+**Success criteria:** all named credentials are absent from Mesh config exports, the regression test passes, and `npm test` exits 0 on Node.js v26.14.0.
