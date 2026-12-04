@@ -31,7 +31,7 @@ export function refreshMeshStatus() {
         // Keep the last complete observation; never block the caller while the
         // Tailscale client is slow or unavailable.
         logger.info('mesh', `Could not read mesh status: ${error?.message || (stderr || '').trim().slice(0, 200) || 'no output'}`);
-        resolve(cachedStatus);
+        resolve(null);
         return;
       }
       try {
@@ -40,7 +40,7 @@ export function refreshMeshStatus() {
         resolve(cachedStatus);
       } catch {
         logger.info('mesh', 'Could not read mesh status: invalid JSON response');
-        resolve(cachedStatus);
+        resolve(null);
       }
     });
   }).finally(() => { pendingStatusRead = null; });
@@ -112,8 +112,7 @@ export function clearMeshStatusCache() {
   pendingStatusRead = null;
 }
 
-export function isMeshAvailable() {
-  const status = readMeshStatus();
+export function isMeshAvailable(status = readMeshStatus()) {
   return status?.BackendState === 'Running' && !!status.Self;
 }
 
@@ -130,8 +129,7 @@ export function getMeshHostname() {
   return getMeshSelf()?.hostname || null;
 }
 
-export function getMeshPeers({ includeSelf = false } = {}) {
-  const status = readMeshStatus();
+export function getMeshPeers({ includeSelf = false, status = readMeshStatus() } = {}) {
   if (!status) return [];
   const peers = Object.values(status.Peer || {}).map((peer) => normalizeNode(peer));
   if (includeSelf && status.Self) peers.push(normalizeNode(status.Self, true));
@@ -273,8 +271,8 @@ function enrichPeerWithEntity(peer, ent, extra = {}) {
 }
 
 /** Live peers + vault entity variables for API/UI. */
-export function listEnrichedMeshNodes(vaultRoot = meshVaultRoot()) {
-  const live = getMeshPeers({ includeSelf: true }).map((p) => ({
+export function listEnrichedMeshNodes(vaultRoot = meshVaultRoot(), status) {
+  const live = getMeshPeers({ includeSelf: true, status }).map((p) => ({
     ...p,
     transports: p.ip ? ['mesh'] : [],
   }));

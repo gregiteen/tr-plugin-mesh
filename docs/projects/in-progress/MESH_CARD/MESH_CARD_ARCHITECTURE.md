@@ -145,3 +145,7 @@ Based on audit finding CLI-101 and PRD requirements CLI-FR-1 through CLI-FR-4.
 `cli.mjs` imports the default `runtimeConfig` Proxy from `src/core/config.mjs`. The three existing consumers access `runtimeConfig.brainDir` at their use sites: the `grants` handler, token status handler, and token set handler. The module must not capture the property at top level, because that would move the host namespace read back into startup evaluation.
 
 The regression uses the real owner entry module, calls its existing `run` export with the same argument shape used by the plugin runner for help, and asserts that help completes successfully. The focused owner smoke also runs the linked `total-recall mesh --help` command, which exercises plugin loading and argument dispatch as installed. Help has no peer or state side effects.
+
+## Fleet watcher status reads
+
+Both JSON CLI commands use `meshStatus()`. Await the existing bounded Tailscale refresh and derive availability and the roster from that same observation. When the refresh fails, return an unavailable observation even if the background cache has an older snapshot. Synchronous readers keep their background cache behavior. Enrollment and control-server checks retain their existing meanings and budgets.

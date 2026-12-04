@@ -101,3 +101,10 @@ Based on audit finding CLI-101, PRD requirements CLI-FR-1 through CLI-FR-4, and 
 2. Add a focused automated test that loads the real owner `cli.mjs` module and invokes its help path.
 3. Run the focused owner regression, then the linked `total-recall mesh --help` smoke, then `total-recall code-quality plugin-check`, serially and without installing dependencies.
 4. Record exact command results in the tracker, commit the verified changes locally through `total-recall git`, and do not push.
+
+## Fleet watcher status reads
+
+1. Verify the original scheduler failure and the live cold-cache behavior against the linked Mesh owner.
+2. Use an isolated Mesh branch on the Mac mini. Capture the existing asynchronous source as the candidate baseline, demonstrate the failure with a focused regression, then await the refresh in `meshStatus()`.
+3. Verify the cold success and genuine failure paths and run the candidate owner CLI against live local status. Verify the exact clean integration revision with the configured full gate once the operator approves it.
+4. Release only with explicit authority. Confirm recovery from a subsequent scheduled Code Quality run after activation.
