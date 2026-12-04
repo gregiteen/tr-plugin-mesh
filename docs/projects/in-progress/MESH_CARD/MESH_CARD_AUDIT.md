@@ -394,3 +394,50 @@ An operator who runs a 45-second command on a peer gets `[runner] killed after 3
 - A regression test proves importing config and sibling shims does not read a deliberately TDZ-like host namespace during module initialization.
 - Mesh config exposes none of `googleApiKey`, `openAiApiKey`, `openRouterApiKey`, `braveApiKey`, `braveSearchApiKey`, `exaApiKey`, `githubToken`, `serperApiKey`, `tavilyApiKey`, `totalRecallToken`, or `trPat`.
 - The complete `npm test` passes after implementation.
+
+---
+
+# Workstream audit — owner CLI startup regression (`CLI_STARTUP`, 2026-12-04)
+
+> **Workstream**: `CLI_STARTUP` (inside this active project)
+> **Audit Status**: Complete
+> **Audited commit**: `1330e41543ec4a03a5ccea8dfca5925d68c58a7f`
+
+## 1. Scope and method
+- **Request:** Repair the linked Mesh owner's CLI startup regression caused by the lazy default runtime config migration; preserve deferred property reads and cover the real owner CLI entry.
+- **Method:** Inspect `cli.mjs`, `src/core/config.mjs`, and all direct config consumers; invoke the linked owner entry before changes; run the plugin validator before changes.
+- **Checkout:** Clean `main` at the requested commit before creating `fix/mesh-cli-lazy-config-consumers`; the base has one unpushed commit and no other changes.
+- **Out of scope:** Mesh transport behavior, remote execution, broad feature work, installs, and pushes. Local branch commit is required by the operator's follow-up direction.
+
+## 2. Inventory and runtime surface
+- `src/core/config.mjs` now exports only a default lazy Proxy for `brainDir`, `globalBrainDir`, and `port`.
+- `cli.mjs` is the owner entry loaded by `total-recall mesh`; it still imports named `brainDir` and uses it at exactly three call sites: `grants`, token status, and token set.
+- `src/cli/server.mjs`, `src/core/leader-election.mjs`, and `src/core/status.mjs` already consume the lazy default config.
+- `total-recall mesh --help` should load the owner module and return help without contacting a peer or reading a runtime setting.
+
+## 3. State, integrations, security, and operations
+- The repair reads the host's nonsecret runtime config only when one of the three existing branches needs `brainDir`; it adds no persistent state and does not read or print credentials.
+- The owner help smoke is read-only. No peer connection, remote command, enrollment, install, push, or release is part of this workstream.
+- The shared Mesh plugin is linked to this checkout (`total-recall plugin info mesh`); this checkout is the source of the installed owner entry.
+
+## 4. Quality baseline
+- **Owner check:** `total-recall mesh --help` exited 1 before argument handling with `SyntaxError: ... config.mjs does not provide an export named 'brainDir'` at `cli.mjs:8`.
+- **Plugin check:** `total-recall code-quality plugin-check` passed before source changes.
+- **Prior suite baseline:** the immediately preceding startup-binding work recorded 47 Node tests and 427 Vitest tests passing (474 total) at the base commit. This focused repair will run the owner-entry regression and requested plugin check only.
+
+## 5. Findings register
+| ID | Severity | Finding | Evidence | Impact | Recommendation | Disposition |
+|---|---|---|---|---|---|---|
+| CLI-101 | P1-high | The owner entry statically imports removed named export `brainDir` from the lazy-config module. | `cli.mjs:8`; `src/core/config.mjs` has a default export only; linked `total-recall mesh --help` fails during ESM instantiation. | All Mesh owner CLI commands, including `--help` and `exec`, fail before dispatch. | Import the default runtime config and read `runtimeConfig.brainDir` only at the three existing call sites; add a real owner-entry help smoke. | fix in this project |
+
+## 6. Impact and decisions
+- This P1 finding blocks the serial Git worktree rollout. The operator specified the exact source change: default config import, deferred reads at the three current call sites, and a real entrypoint smoke after project records.
+- No owner-only decision remains. Keep the change scoped to this finding and preserve lazy reads.
+
+### Operator delivery update — 2026-12-04
+
+The operator directed this worker to commit the verified branch locally, without pushing, after the focused regression and plugin check pass. This supersedes the initial task note assigning commit creation to the harness.
+
+## Completion checklist
+- [x] Scope, sources, failure baseline, impact, design constraint, and test baseline recorded before code changes.
+- [x] Audit finding has severity, evidence, impact, recommendation, and disposition.

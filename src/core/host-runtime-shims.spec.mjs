@@ -35,9 +35,10 @@ describe('host-runtime adapters', () => {
       import('./credentials.mjs'),
       import('./mesh-auth.mjs'),
       import('./headscale-client.mjs'),
+      import('../../cli.mjs'),
     ]);
 
-    expect(shims).toHaveLength(14);
+    expect(shims).toHaveLength(15);
     const credentials = [
       'googleApiKey', 'openAiApiKey', 'openRouterApiKey', 'braveApiKey', 'braveSearchApiKey',
       'exaApiKey', 'githubToken', 'serperApiKey', 'tavilyApiKey', 'totalRecallToken', 'trPat',
@@ -54,5 +55,14 @@ describe('host-runtime adapters', () => {
       globalBrainDir: '/fixture/global',
       port: 3210,
     });
+
+    const ownerCli = shims.at(-1);
+    const output = vi.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      await ownerCli.run(['node', 'total-recall', 'mesh', '--help']);
+      expect(output).toHaveBeenCalledWith(expect.stringContaining('Usage: total-recall mesh'));
+    } finally {
+      output.mockRestore();
+    }
   });
 });

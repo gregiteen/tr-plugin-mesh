@@ -92,3 +92,12 @@ Author distinct blocks for local enrollment, verified control, fleet observation
 3. Change all host-runtime re-export shims and Auth-backed credential readers to defer namespace property reads. Defer the `_shared` brain directory read and `ssss-kernel-bridge` host operations as well.
 4. Add a Vitest regression using a proxy host namespace that throws on eager property access, and assert credential names are not exposed.
 5. Run the regression and the complete `npm test` on Node.js v26.14.0. Review test side effects and update the tracker with actual exit codes and counts.
+
+## Owner CLI startup regression — 2026-12-04 (`CLI_STARTUP`)
+
+Based on audit finding CLI-101, PRD requirements CLI-FR-1 through CLI-FR-4, and the architecture above.
+
+1. Replace the named `brainDir` import in `cli.mjs` with the default runtime config import; defer property access to the existing grants, token status, and token set branches.
+2. Add a focused automated test that loads the real owner `cli.mjs` module and invokes its help path.
+3. Run the focused owner regression, then the linked `total-recall mesh --help` smoke, then `total-recall code-quality plugin-check`, serially and without installing dependencies.
+4. Record exact command results in the tracker, commit the verified changes locally through `total-recall git`, and do not push.

@@ -130,3 +130,14 @@ From audit findings HCS-101 to HCS-103.
 - **HCS-FR-4**: A regression test simulates uninitialized host namespace bindings and proves startup imports complete without touching them.
 
 **Success criteria:** all named credentials are absent from Mesh config exports, the regression test passes, and `npm test` exits 0 on Node.js v26.14.0.
+
+## Workstream: owner CLI startup regression (`CLI_STARTUP`, 2026-12-04)
+
+Based on audit finding CLI-101.
+
+- **CLI-FR-1:** The linked `total-recall mesh --help` owner entry loads and prints help successfully after the lazy runtime config migration.
+- **CLI-FR-2:** The `grants`, token status, and token set branches obtain `brainDir` from the default runtime config only when each branch uses it.
+- **CLI-FR-3:** A focused automated regression loads the real owner CLI module and exercises its help path, so a missing named export fails the regression.
+- **CLI-FR-4:** The change preserves existing command behavior and does not perform a peer connection or remote operation during the help smoke.
+
+**Success criteria:** the real owner help smoke passes, the focused owner check passes, and `total-recall code-quality plugin-check` passes. Commit the verified branch locally and report its SHA; do not push.

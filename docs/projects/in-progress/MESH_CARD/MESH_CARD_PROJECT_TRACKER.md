@@ -198,3 +198,49 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 | 2026-12-02T01:11:30Z | Claude Code | Left the worktree for the Metaharness commit. Not merged, pushed, published or deployed. | Open: dashboard `host.navigate` handoff and its verification in the real dashboard (host workstream); logins for the two offline nodes; host audit line for node writes; type-name decision. | Workstream checklist above |
 | 2026-12-03T23:37:12Z | Codex | Audited Mesh host config and sibling runtime adapters on Node.js v26.14.0; recorded HCS-101–103 and the HCS workstream in the project documents | Baseline `npm test` exited 0: Node 47/47; Vitest 426/426 across 35 files. Source changes not started yet. | `src/core/config.mjs`; host-runtime shim inventory; `npm test` |
 | 2026-12-03T23:48:33Z | Codex | Removed credential exports, changed host-runtime and Auth adapters to deferred reads, added startup regression coverage, and ran final suite | `npm test` exited 0 on Node.js v26.14.0: Node 47/47; Vitest 427/427 across 36 files. `total-recall git diff --check` passed; temporary leader-pin fixture absent. No commit created; harness owns commits. | `src/core/config.mjs`; `src/core/host-runtime-shims.spec.mjs`; `npm test` |
+
+## Workstream: owner CLI startup regression (`CLI_STARTUP`, 2026-12-04)
+
+Goal: Restore the Mesh owner CLI entry after the lazy config migration and keep `brainDir` reads deferred.
+
+## ⏳ Phase 0: Audit
+
+- [x] Record finding CLI-101, exact owner entry failure, and baseline checks in `MESH_CARD_AUDIT.md`.
+- [x] Record deferred-read requirements, architecture, test design, and plan in the five MESH_CARD documents.
+
+## ⏳ Phase 1: P1 repair
+
+- [x] Import default `runtimeConfig` in `cli.mjs` and read `runtimeConfig.brainDir` at the grants, token status, and token set call sites.
+- [x] Add focused regression loading the real owner CLI module and invoking its help path.
+
+## ⏳ Phase 2: Verification
+
+- [x] Run focused owner regression.
+- [x] Run linked `total-recall mesh --help` smoke.
+- [x] Run `total-recall code-quality plugin-check`.
+- [x] Record the local commit result and verify a clean branch; do not push.
+
+## Verification Log
+
+- 2026-12-04: Baseline `total-recall mesh --help` — exit 1, missing named export `brainDir` at owner entry import.
+- 2026-12-04: Baseline `total-recall code-quality plugin-check` — passed.
+- 2026-12-04: `./node_modules/.bin/vitest run src/core/host-runtime-shims.spec.mjs --maxWorkers=1` — exit 1 on first invocation because the test argv omitted the plugin command slot and entered live default status; corrected the argv to the owner runner's `node total-recall mesh --help` shape.
+- 2026-12-04: `./node_modules/.bin/vitest run src/core/host-runtime-shims.spec.mjs --maxWorkers=1` — exit 0, 1 test passed.
+- 2026-12-04: `total-recall mesh --help` — exit 0, linked owner CLI printed usage.
+- 2026-12-04: `total-recall code-quality plugin-check` — passed.
+- 2026-12-04: `node scripts/check-audit.mjs docs/projects` — unavailable; this checkout has no `scripts/check-audit.mjs`.
+
+## Action Log
+
+| Timestamp (UTC) | Agent | Action / files or commands | Result | Evidence |
+|---|---|---|---|---|
+| 2026-12-04T00:00Z | Codex | Created `fix/mesh-cli-lazy-config-consumers` from the clean requested base using `total-recall git` | Branch created; base commit `1330e41543ec4a03a5ccea8dfca5925d68c58a7f` retained | `total-recall git audit --json`; `total-recall git switch -c` |
+| 2026-12-04T00:00Z | Codex | Ran OpenWiki context, inspected `cli.mjs` and `src/core/config.mjs`, and invoked linked owner help | Owner command exited 1 during ESM instantiation because `cli.mjs` imports missing named `brainDir`; the direct config consumer is the only remaining named import | `total-recall mesh --help`; source inspection |
+| 2026-12-04T00:01Z | Codex | Ran pre-change plugin validation and recorded CLI-101 and the requested focused design in the MESH_CARD audit, PRD, architecture, development plan, and tracker | Plugin check passed. Five project records now precede source edits. | `total-recall code-quality plugin-check`; MESH_CARD five files |
+| 2026-12-04T00:03:12Z | Codex | Attempted the project-management audit validator | Command could not run because `scripts/check-audit.mjs` is absent from this checkout | `node scripts/check-audit.mjs docs/projects` output |
+| 2026-12-04T00:04:10Z | Codex | Changed `cli.mjs` to use default `runtimeConfig` at its three existing reads and extended `host-runtime-shims.spec.mjs` to load and exercise the actual owner entry | Source change stays at the three specified call sites. Initial focused run exposed incorrect synthetic argv and fell through to live status; corrected argv, with no remote operation completed. | `cli.mjs`; `src/core/host-runtime-shims.spec.mjs` |
+| 2026-12-04T00:06:23Z | Codex | Ran the focused owner regression with one worker | Exit 0; 1 test passed | `./node_modules/.bin/vitest run src/core/host-runtime-shims.spec.mjs --maxWorkers=1` |
+| 2026-12-04T00:06:27Z | Codex | Ran the linked owner help smoke and plugin validator serially | Both passed; help printed usage and plugin check passed | `total-recall mesh --help`; `total-recall code-quality plugin-check` |
+| 2026-12-04T00:06:34Z | Codex | Recorded operator's updated delivery instruction | Local commit is now required after verification; no push | Latest operator instruction; updated audit, PRD, and development plan |
+| 2026-12-04T00:07:52Z | Codex | Reconciled action-log time precision | Earlier 00:03:12 and 00:04:10 entries were estimated from coarse session timing; command outcomes are retained in the Verification Log, with exact test start output at 00:06:02 and 00:06:23 and owner CLI timestamp at 00:06:27.861. | `total-recall git audit --json` timestamp; command outputs |
+| 2026-12-04T00:09:46Z | Codex | Created the verified local branch commit through Total Recall Git; recorded the delivery outcome and checked repository state | Commit command exited 0; `total-recall git audit --json` reported the branch clean, with no push performed. This tracker closeout will be folded into the same local commit. | `total-recall git commit`; `total-recall git audit --json` |

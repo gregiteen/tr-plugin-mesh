@@ -137,3 +137,11 @@ Mesh config will hold the imported host namespace without reading its properties
 Sibling host-runtime shims retain their public function surfaces through forwarding wrappers that read the host namespace only when called. Object-valued logger access is forwarded lazily. The `_shared` brain directory is exposed by a getter function so route handlers resolve it on request. The default frontmatter export is a forwarding function. `ssss-kernel-bridge` also resolves its host operations at operation time rather than destructuring on import.
 
 Mesh credentials stay in `src/core/credentials.mjs`, `src/core/mesh-auth.mjs`, and `src/core/headscale-client.mjs`, which obtain credential operations from the installed Auth plugin only when a credential operation runs. No config or shim is permitted to expose provider key/token values.
+
+## Owner CLI startup regression — 2026-12-04 (`CLI_STARTUP`)
+
+Based on audit finding CLI-101 and PRD requirements CLI-FR-1 through CLI-FR-4.
+
+`cli.mjs` imports the default `runtimeConfig` Proxy from `src/core/config.mjs`. The three existing consumers access `runtimeConfig.brainDir` at their use sites: the `grants` handler, token status handler, and token set handler. The module must not capture the property at top level, because that would move the host namespace read back into startup evaluation.
+
+The regression uses the real owner entry module, calls its existing `run` export with the same argument shape used by the plugin runner for help, and asserts that help completes successfully. The focused owner smoke also runs the linked `total-recall mesh --help` command, which exercises plugin loading and argument dispatch as installed. Help has no peer or state side effects.
