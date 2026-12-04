@@ -3,6 +3,7 @@ import { requireAuth, requireScope } from '../auth.mjs';
 import { getLeaderInfo, isLeader } from '../../core/leader-election.mjs';
 import {
   clearMeshStatusCache,
+  ensureMeshStatus,
   getMeshPeers,
   getMeshHostname,
   listEnrichedMeshNodes,
@@ -42,6 +43,14 @@ import {
 import { getBrainDir } from './_shared.mjs';
 
 const router = Router();
+
+// The first request after the server starts would otherwise read an empty mesh:
+// status reads are asynchronous, and the synchronous getters the handlers use
+// only see what has already been read. A warm cache returns at once.
+router.use('/api/mesh', async (_req, _res, next) => {
+  try { await ensureMeshStatus(); } catch { /* handlers report what they observe */ }
+  next();
+});
 
 /** Last observed leader key for de-duped SSSS election events (process-local). */
 let lastRecordedLeaderKey = null;

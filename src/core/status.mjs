@@ -1,6 +1,6 @@
 import { describeHeadscaleAvailability, headscaleFetch } from './headscale-client.mjs';
 import { getEnrollmentStatus } from './mesh-enroll.mjs';
-import { listEnrichedMeshNodes, isMeshAvailable, meshVaultRoot, clearMeshStatusCache } from './mesh.mjs';
+import { listEnrichedMeshNodes, isMeshAvailable, meshVaultRoot, clearMeshStatusCache, ensureMeshStatus } from './mesh.mjs';
 import { resolveNodeAccess } from './mesh-access.mjs';
 import runtimeConfig from './config.mjs';
 
@@ -17,6 +17,8 @@ export async function meshStatus({ brain = runtimeConfig.brainDir } = {}) {
   let enrollment;
   try { enrollment = await getEnrollmentStatus({ brainDir: brain }); }
   catch (error) { enrollment = { state: 'unknown', error: error.message }; }
+  // The cache was cleared above so this is a fresh observation; wait for it.
+  await ensureMeshStatus();
   const networkAvailable = isMeshAvailable();
   const nodes = listEnrichedMeshNodes(meshVaultRoot()).map(node => ({
     ...node,

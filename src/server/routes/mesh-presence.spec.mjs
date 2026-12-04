@@ -29,6 +29,7 @@ vi.mock('../../core/mesh-activity.mjs', () => ({
 }));
 
 vi.mock('../../core/mesh.mjs', () => ({
+  ensureMeshStatus: vi.fn().mockResolvedValue(null),
   meshVaultRoot: () => '/fixture/vault',
   listEnrichedMeshNodes: vi.fn().mockReturnValue([{ hostname: 'remote-mini', ip: '100.64.0.2', online: true, brain_port: 3900 }]),
   getMeshPeers: vi.fn().mockReturnValue([

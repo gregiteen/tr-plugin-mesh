@@ -101,3 +101,13 @@ Based on audit finding CLI-101, PRD requirements CLI-FR-1 through CLI-FR-4, and 
 2. Add a focused automated test that loads the real owner `cli.mjs` module and invokes its help path.
 3. Run the focused owner regression, then the linked `total-recall mesh --help` smoke, then `total-recall code-quality plugin-check`, serially and without installing dependencies.
 4. Record exact command results in the tracker, commit the verified changes locally through `total-recall git`, and do not push.
+
+## Local node reported offline — 2026-12-04 (`MESH_SELF`)
+
+Based on audit findings SELF-101 and SELF-102, PRD requirements SELF-FR-1 through SELF-FR-5, and the architecture above.
+
+1. **SELF-1** (SELF-101): add `ensureMeshStatus()` to `src/core/mesh.mjs` and await it at every async entry point, CLI command and `/api/mesh` route listed in the architecture.
+2. **SELF-2**: update spec mocks for the asynchronous read (`execFile` in `src/cli/mesh-resolve.spec.mjs`; `ensureMeshStatus` on the `mesh.mjs` mocks in `presence.spec.mjs` and `mesh-presence.spec.mjs`).
+3. **SELF-3** (SELF-102): add `src/core/mesh-fresh-process.spec.mjs`, starting from an empty cache: self by short name, DNS name and IP resolves online; an offline peer stays offline; `meshStatus` reports the network available; the leader is elected. Prove it fails with the fix disabled.
+4. **SELF-4**: full `npm test` on the Mac mini; live `total-recall mesh ping macmini --json`, `mesh ping 100.64.0.2 --json`, `mesh status` and `mesh ping chromebook --json`.
+5. **SELF-5**: commit all working-tree changes (including the earlier asynchronous status refactor) through `total-recall git` and land per the push protocol.

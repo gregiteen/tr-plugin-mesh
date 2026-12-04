@@ -9,16 +9,17 @@
  * looking unreachable with nothing in the history to explain why.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
-import { clearMeshStatusCache, meshVaultRoot, patchOwnMeshNode } from './mesh.mjs';
+import { clearMeshStatusCache, meshVaultRoot, patchOwnMeshNode, refreshMeshStatus } from './mesh.mjs';
 import { listVfsDocumentsUnder } from './vfs-documents.mjs';
 import { processViaPackageKernel } from './ssss-kernel-bridge.mjs';
 
 vi.mock('node:child_process', () => {
-  const mockedSpawnSync = vi.fn();
-  return { spawnSync: mockedSpawnSync, default: { spawnSync: mockedSpawnSync } };
+  const mockedExecFile = vi.fn();
+  const mockedSpawn = vi.fn();
+  return { execFile: mockedExecFile, spawn: mockedSpawn, default: { execFile: mockedExecFile, spawn: mockedSpawn } };
 });
 
 vi.mock('./ssss-kernel-bridge.mjs', () => ({
@@ -78,11 +79,12 @@ function pinPlatform(platform) {
 }
 
 describe('patchOwnMeshNode access', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
     clearMeshStatusCache();
     vi.mocked(processViaPackageKernel).mockResolvedValue({ success: true });
-    vi.mocked(spawnSync).mockReturnValue({ status: 0, stdout: JSON.stringify(STATUS) });
+    vi.mocked(execFile).mockImplementation((_bin, _args, _opts, callback) => callback(null, JSON.stringify(STATUS), ''));
+    await refreshMeshStatus();
     vi.mocked(listVfsDocumentsUnder).mockReturnValue([]);
     pinPlatform('linux');
   });

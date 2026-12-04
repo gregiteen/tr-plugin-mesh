@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { getMeshPeers, getMeshSelf } from './mesh.mjs';
+import { ensureMeshStatus, getMeshPeers, getMeshSelf } from './mesh.mjs';
 import runtimeConfig from './config.mjs';
 
 /**
@@ -122,6 +122,9 @@ function compareNodes(a, b) {
  * each node wrote a private, node-local lease document and could elect itself.
  */
 export async function getLeaderInfo() {
+  // A fresh daemon has read no status yet; without this every node briefly
+  // saw an empty mesh and declared itself a follower.
+  await ensureMeshStatus();
   const nodes = getMeshPeers({ includeSelf: true }).filter((node) => node.online);
   if (nodes.length === 0) return null;
 
@@ -145,8 +148,8 @@ export async function getLeaderInfo() {
  * mesh.normalizeNode already strips MagicDNS trailing dots on DNSName.
  */
 export async function isLeader() {
-  const self = getMeshSelf();
   const leader = await getLeaderInfo();
+  const self = getMeshSelf();
   if (!self?.ip || !leader?.ip) return false;
   return self.ip === leader.ip;
 }

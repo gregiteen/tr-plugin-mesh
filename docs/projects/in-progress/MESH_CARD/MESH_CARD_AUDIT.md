@@ -441,3 +441,24 @@ The operator directed this worker to commit the verified branch locally, without
 ## Completion checklist
 - [x] Scope, sources, failure baseline, impact, design constraint, and test baseline recorded before code changes.
 - [x] Audit finding has severity, evidence, impact, recommendation, and disposition.
+
+## Workstream: local node reported offline (`MESH_SELF`, 2026-12-04)
+
+### Scope and baseline
+Requested by the operator (Greg) in Chat on 2026-12-04 after Metaharness job `mx8f3nh9-88d3d4b9` abandoned its task because `total-recall mesh ping macmini --json` reported the Mac mini it was running on as `reachable: false, status: "offline"`. The operator authorized Chat to make this fix directly because two orchestration attempts (`mx8gn8aq-c0a842e4`, `mx8grv0w-b0087fb4`) could not admit a worker while the host was overloaded.
+
+Baseline, observed on the Mac mini (Tailscale IP 100.64.0.2) at 2026-12-04T04:04Z:
+- `total-recall mesh ping macmini --json` → `{"reachable": false, "status": "offline"}` and `total-recall mesh ping 100.64.0.2` behaves the same.
+- `total-recall mesh status` → `network_available: false`, `state: "unavailable"`; every node is `vault_only: true`, `online: false`, `self: false`, although `enrollment.ips` lists 100.64.0.2 and `tailscale status` shows the cloud node and the MacBook active.
+- `tailscale status --json` itself succeeds on this host.
+
+### Cause
+The working tree held an uncommitted change (last edited 2026-12-03 19:44–19:48 MST, no commit, no session editing it since) that replaced the blocking `spawnSync('tailscale status --json')` in `src/core/mesh.mjs` with an asynchronous `refreshMeshStatus()` and made `readMeshStatus()` return only the cached value while it starts a background refresh. The plugin is linked to this checkout, so the change is live. In any fresh process (every CLI invocation and plugin operation) the first synchronous read therefore returns `null`: `isMeshAvailable()` is false, `getMeshPeers()`/`getMeshSelf()` are empty, and `listEnrichedMeshNodes()` falls back to vault-only entities with `online: false, self: false`. `mesh ping` already returns `self: true` for the local node through `isSelfNode`, so the ping path is correct once it receives live status.
+
+An earlier Chat diagnosis that `tailscale ping`'s "is local Tailscale IP" answer caused the offline result was wrong: `mesh ping` does not call `tailscale ping`.
+
+### Findings register
+| ID | Severity | Finding | Evidence | Impact | Recommendation | Disposition |
+|---|---|---|---|---|---|---|
+| SELF-101 | P1-high | Fresh-process status reads return `null` after the uncommitted async status refactor. | `src/core/mesh.mjs` `readMeshStatus()` returns the cache before the first `refreshMeshStatus()` resolves; `src/core/status.mjs` calls `clearMeshStatusCache()` then `isMeshAvailable()` synchronously. | Every mesh CLI command and status operation sees an empty mesh: the local node and live peers read as offline, and agents abandon work believing the machine is unreachable. | Keep the non-blocking refresh for long-running callers, and make one-shot entry points await a fresh read before any synchronous getter. | fix in this project |
+| SELF-102 | P2 | No regression covers a fresh-process read. | Specs prime the cache by awaiting `refreshMeshStatus()` in `beforeEach`. | The regression shipped without a failing test. | Add tests that start from an empty cache and go through the real entry points. | fix in this project |

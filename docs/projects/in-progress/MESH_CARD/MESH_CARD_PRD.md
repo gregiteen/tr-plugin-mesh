@@ -141,3 +141,15 @@ Based on audit finding CLI-101.
 - **CLI-FR-4:** The change preserves existing command behavior and does not perform a peer connection or remote operation during the help smoke.
 
 **Success criteria:** the real owner help smoke passes, the focused owner check passes, and `total-recall code-quality plugin-check` passes. Commit the verified branch locally and report its SHA; do not push.
+
+## Workstream: local node reported offline (`MESH_SELF`, 2026-12-04)
+
+Based on audit findings SELF-101 and SELF-102.
+
+- **SELF-FR-1:** In a fresh process, `total-recall mesh status` reports `network_available: true` and live peers when `tailscale status --json` succeeds, and marks the node whose address is this machine's own as `self: true, online: true`.
+- **SELF-FR-2:** `total-recall mesh ping <local node>` by short name, mesh DNS name or mesh IP returns `reachable: true, self: true`; a peer the client reports offline still returns `reachable: false, status: "offline"`.
+- **SELF-FR-3:** Every other mesh CLI command (`nodes`, `doctor`, `ssh`, `exec`, `job`, `access`, `leader`) reads live status before using the synchronous getters.
+- **SELF-FR-4:** Long-running callers keep the non-blocking refresh; no change reintroduces a blocking `spawnSync` status read.
+- **SELF-FR-5:** Regression tests start from an empty status cache and fail if an entry point reads before the refresh completes.
+
+**Success criteria:** the full `npm test` suite passes on the Mac mini; live `mesh ping macmini`, `mesh ping 100.64.0.2` and `mesh status` show the mini as self and online; `mesh ping chromebook` still reports offline.

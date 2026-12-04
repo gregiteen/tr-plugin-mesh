@@ -244,3 +244,32 @@ Goal: Restore the Mesh owner CLI entry after the lazy config migration and keep 
 | 2026-12-04T00:06:34Z | Codex | Recorded operator's updated delivery instruction | Local commit is now required after verification; no push | Latest operator instruction; updated audit, PRD, and development plan |
 | 2026-12-04T00:07:52Z | Codex | Reconciled action-log time precision | Earlier 00:03:12 and 00:04:10 entries were estimated from coarse session timing; command outcomes are retained in the Verification Log, with exact test start output at 00:06:02 and 00:06:23 and owner CLI timestamp at 00:06:27.861. | `total-recall git audit --json` timestamp; command outputs |
 | 2026-12-04T00:09:46Z | Codex | Created the verified local branch commit through Total Recall Git; recorded the delivery outcome and checked repository state | Commit command exited 0; `total-recall git audit --json` reported the branch clean, with no push performed. This tracker closeout will be folded into the same local commit. | `total-recall git commit`; `total-recall git audit --json` |
+
+## Local node reported offline — 2026-12-04 (`MESH_SELF`)
+
+Audit SELF-101, SELF-102; PRD SELF-FR-1 through SELF-FR-5. Greg authorized Chat to implement directly after three orchestrator jobs failed (mx8f3nh9 worker believed the mini was offline; mx8gn8aq and mx8grv0w had no admitted harness under overload).
+
+- [x] SELF-1: `ensureMeshStatus()` awaited at every async entry point, live CLI command and `/api/mesh` route.
+- [x] SELF-2: spec mocks updated for the asynchronous read.
+- [x] SELF-3: `src/core/mesh-fresh-process.spec.mjs` added; 7 tests pass, and 6 fail with the fix disabled.
+- [x] SELF-4: full `npm test` and live checks on the Mac mini.
+- [ ] SELF-5: commit and land.
+
+### Verification Log
+
+- 2026-12-04: `vitest run` of the three affected spec files — exit 0, 47 tests passed (previously 38 failed).
+- 2026-12-04: `vitest run src/core/mesh-fresh-process.spec.mjs` — exit 0, 7 passed; with `ensureMeshStatus` reduced to the cached read, 6 failed (restored and compared byte-for-byte).
+- 2026-12-04: `npm test` on the Mac mini — exit 0; `node --test` 47 passed; Vitest 37 files, 435 tests passed. No leftover files in the working tree.
+- 2026-12-04: live `total-recall mesh ping macmini --json` and `mesh ping 100.64.0.2 --json` — `self: true, reachable: true`; `mesh ping chromebook --json` — `reachable: false, status: offline`; `mesh status` — `state: connected, network_available: true`, this machine `network_state: online`.
+- 2026-12-04: `mesh status` control API reported `unavailable` with "Plugin state mutation is busy; timed out waiting for the guard", before and after the suite. Not caused by this change (credential guard contention); tracked separately.
+
+### Action Log
+
+| Timestamp (UTC) | Agent | Action / files or commands | Result | Evidence |
+|---|---|---|---|---|
+| 2026-12-04T03:55Z | Claude Code (Chat) | Recorded SELF-101/102 audit and SELF-FR-1..5 requirements | Audit and PRD updated before source changes | MESH_CARD_AUDIT.md, MESH_CARD_PRD.md |
+| 2026-12-04T04:10Z | Claude Code (Chat) | Added `ensureMeshStatus()` and awaited it in mesh, status, presence, access verify/sync, leader election, plugin peers, CLI and `/api/mesh` router | Focused run: 38 failures in 3 spec files from stale mocks | vitest JSON report |
+| 2026-12-04T04:27Z | Claude Code (Chat) | Updated mocks in `mesh-resolve.spec`, `presence.spec`, `mesh-presence.spec` | 3 files, 47 tests passed | vitest output |
+| 2026-12-04T04:28Z | Claude Code (Chat) | Added fresh-process regression spec; proved it fails without the fix | 7 passed with fix; 6 failed without | vitest output |
+| 2026-12-04T04:29Z | Claude Code (Chat) | Architecture and development plan sections added; full `npm test` in background | Exit 0; 47 node + 435 Vitest passed | scratchpad full.log |
+| 2026-12-04T04:30Z | Claude Code (Chat) | Live mesh ping/status against the linked plugin | Self reachable; network available; chromebook offline | CLI output |

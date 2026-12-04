@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { spawn, spawnSync } from 'node:child_process';
+import { execFile, spawn, spawnSync } from 'node:child_process';
 import meshCli from './mesh.mjs';
 import { headscaleFetch } from '../core/headscale-client.mjs';
 import { throttledFetch } from '../core/throttled-fetch.mjs';
@@ -11,7 +11,7 @@ import { clearMeshStatusCache } from '../core/mesh.mjs';
 // the Tailscale daemon, the vault, the control server and ssh itself.
 
 vi.mock('node:child_process', () => {
-  const mocked = { spawn: vi.fn(), spawnSync: vi.fn() };
+  const mocked = { execFile: vi.fn(), spawn: vi.fn(), spawnSync: vi.fn() };
   return { ...mocked, default: mocked };
 });
 vi.mock('../core/vfs-documents.mjs', () => ({
@@ -94,6 +94,9 @@ describe('cli: every listed node reference resolves', () => {
     vi.mocked(spawnSync).mockImplementation((cmd, args) => {
       if (args?.[0] === 'status') return { status: 0, stdout: JSON.stringify(STATUS), stderr: '' };
       return { status: 0, stdout: '', stderr: '' };
+    });
+    vi.mocked(execFile).mockImplementation((_bin, args, _opts, cb) => {
+      cb(null, args?.[0] === 'status' ? JSON.stringify(STATUS) : '', '');
     });
     vi.mocked(spawn).mockImplementation(() => fakeSsh('mail\n'));
     vi.mocked(throttledFetch).mockResolvedValue({ ok: true, status: 200 });

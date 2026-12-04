@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 vi.mock('./mesh-activity.mjs', () => ({ getLocalPresence: () => ({ node_id: 'local', mesh_ip: '100.64.0.2' }), resolveActiveDevice: () => null }));
 vi.mock('./mesh-auth.mjs', () => ({ getMeshSyncAuthorization: async () => 'Bearer disposable-fixture' }));
-vi.mock('./mesh.mjs', () => ({ getMeshPeers: () => [], meshVaultRoot: () => '/fixture/vault', listEnrichedMeshNodes: () => [
+vi.mock('./mesh.mjs', () => ({ ensureMeshStatus: vi.fn(async () => null), getMeshPeers: () => [], meshVaultRoot: () => '/fixture/vault', listEnrichedMeshNodes: () => [
   { hostname: 'server', ip: '100.64.0.3', online: true, brain_port: 3900 },
   { hostname: 'phone', ip: '100.64.0.4', online: true, brain_port: null },
 ], execMeshCommand: vi.fn() }));

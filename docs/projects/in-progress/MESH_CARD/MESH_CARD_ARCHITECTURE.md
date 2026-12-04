@@ -145,3 +145,11 @@ Based on audit finding CLI-101 and PRD requirements CLI-FR-1 through CLI-FR-4.
 `cli.mjs` imports the default `runtimeConfig` Proxy from `src/core/config.mjs`. The three existing consumers access `runtimeConfig.brainDir` at their use sites: the `grants` handler, token status handler, and token set handler. The module must not capture the property at top level, because that would move the host namespace read back into startup evaluation.
 
 The regression uses the real owner entry module, calls its existing `run` export with the same argument shape used by the plugin runner for help, and asserts that help completes successfully. The focused owner smoke also runs the linked `total-recall mesh --help` command, which exercises plugin loading and argument dispatch as installed. Help has no peer or state side effects.
+
+## Local node reported offline — 2026-12-04 (`MESH_SELF`)
+
+Based on audit findings SELF-101 and SELF-102 and PRD requirements SELF-FR-1 through SELF-FR-5.
+
+`src/core/mesh.mjs` reads Tailscale status asynchronously (`refreshMeshStatus`, `execFile` with one shared in-flight promise) so long-running servers never block on a slow client. The synchronous getters (`getMeshPeers`, `getMeshSelf`, `isMeshAvailable`, `listEnrichedMeshNodes`) keep their signatures and return the cache. `ensureMeshStatus()` is the one async readiness point: with an empty cache it awaits a real read; with a warm cache it returns at once and refreshes in the background.
+
+Every async entry point that a fresh process reaches awaits `ensureMeshStatus()` before using a synchronous getter: `resolveMeshNode`, `ensureMeshNodeEntities`, `patchOwnMeshNode`, `meshStatus` (after clearing the cache), `getMeshPresence`, `verifyMeshAccess`, `syncAccessFromPeers`, `listPeerPlugins`, `fetchPeerBundle`, `getLeaderInfo` and `isLeader`. The CLI awaits it for the commands that read live peers or this machine's identity (`LIVE_STATUS_COMMANDS`), and the `/api/mesh` router awaits it as middleware. A failed read keeps the last observation and leaves the mesh unavailable; it never invents a node.
