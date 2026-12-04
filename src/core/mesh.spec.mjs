@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { spawnSync } from 'node:child_process';
-import { clearMeshStatusCache, ensureMeshNodeEntities, getMeshHostname, getMeshIp, getMeshPeers, getMeshSelf, isMeshAvailable } from './mesh.mjs';
+import { execFile } from 'node:child_process';
+import { clearMeshStatusCache, ensureMeshNodeEntities, getMeshHostname, getMeshIp, getMeshPeers, getMeshSelf, isMeshAvailable, refreshMeshStatus } from './mesh.mjs';
 
 vi.mock('node:child_process', () => {
-  const mockedSpawnSync = vi.fn();
-  return { spawnSync: mockedSpawnSync, default: { spawnSync: mockedSpawnSync } };
+  const mockedExecFile = vi.fn();
+  const mockedSpawn = vi.fn();
+  return { execFile: mockedExecFile, spawn: mockedSpawn, default: { execFile: mockedExecFile, spawn: mockedSpawn } };
 });
 
 /** Neutral fixture status — hostnames/IPs are not real user devices. */
@@ -21,19 +22,21 @@ describe('mesh status', () => {
     clearMeshStatusCache();
   });
 
-  it('returns unavailable when the client is missing', () => {
-    vi.mocked(spawnSync).mockReturnValue({ status: 1, stdout: '' });
+  it('returns unavailable when the client is missing', async () => {
+    vi.mocked(execFile).mockImplementation((_bin, _args, _opts, callback) => callback(new Error('missing'), '', 'missing'));
+    await refreshMeshStatus();
     expect(isMeshAvailable()).toBe(false);
     expect(getMeshPeers()).toEqual([]);
   });
 
-  it('normalizes self and peers from one cached status call', () => {
-    vi.mocked(spawnSync).mockReturnValue({ status: 0, stdout: JSON.stringify(status) });
+  it('normalizes self and peers from one cached asynchronous status call', async () => {
+    vi.mocked(execFile).mockImplementation((_bin, _args, _opts, callback) => callback(null, JSON.stringify(status), ''));
+    await refreshMeshStatus();
     expect(getMeshSelf()).toMatchObject({ hostname: 'node-self.mesh', ip: '100.64.0.2', self: true });
     expect(getMeshIp()).toBe('100.64.0.2');
     expect(getMeshHostname()).toBe('node-self.mesh');
     expect(getMeshPeers({ includeSelf: true })).toHaveLength(2);
-    expect(spawnSync).toHaveBeenCalledTimes(1);
+    expect(execFile).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the stable ID, machine-reported hostname and every address beside the DNS name', () => {
@@ -46,7 +49,8 @@ describe('mesh status', () => {
         a: { ID: '17', HostName: 'portfolio-site', DNSName: 'cloud.mesh.', TailscaleIPs: ['100.64.0.1', 'fd7a:115c:a1e0::1'], Online: true },
       },
     };
-    vi.mocked(spawnSync).mockReturnValue({ status: 0, stdout: JSON.stringify(renamed) });
+    vi.mocked(execFile).mockImplementation((_bin, _args, _opts, callback) => callback(null, JSON.stringify(renamed), ''));
+    return refreshMeshStatus().then(() => {
     expect(getMeshPeers()).toEqual([
       expect.objectContaining({
         id: '17',
@@ -56,6 +60,18 @@ describe('mesh status', () => {
         ips: ['100.64.0.1', 'fd7a:115c:a1e0::1'],
       }),
     ]);
+    });
+  });
+
+  it('does not block the event loop while the Tailscale subprocess is slow', async () => {
+    let finish;
+    vi.mocked(execFile).mockImplementation((_bin, _args, _opts, callback) => { finish = callback; });
+    const pending = refreshMeshStatus();
+    let timerFired = false;
+    await new Promise(resolve => setTimeout(() => { timerFired = true; resolve(); }, 0));
+    expect(timerFired).toBe(true);
+    finish(null, JSON.stringify(status), '');
+    await pending;
   });
 });
 

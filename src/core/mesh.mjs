@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -17,33 +17,39 @@ const CACHE_MS = 2_000;
 
 let cachedStatus = null;
 let cachedAt = 0;
+let pendingStatusRead = null;
 
-function readMeshStatus() {
-  if (cachedStatus && Date.now() - cachedAt < CACHE_MS) return cachedStatus;
+export function refreshMeshStatus() {
+  if (pendingStatusRead) return pendingStatusRead;
   // The CLI is not on PATH for macOS GUI installs, where it lives inside the
   // app bundle — so resolve it the same way enrollment does.
-  const result = spawnSync(resolveTailscaleBinary(), ['status', '--json'], {
-    encoding: 'utf8',
-    timeout: STATUS_TIMEOUT_MS,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  if (result.status !== 0 || !result.stdout) {
-    // Silence here is what made the failure indistinguishable from "no peers".
-    logger.info(
-      'mesh',
-      `Could not read mesh status: ${
-        result.error?.message || (result.stderr || '').trim().slice(0, 200) || 'no output'
-      }`,
-    );
-    return null;
-  }
-  try {
-    cachedStatus = JSON.parse(result.stdout);
-    cachedAt = Date.now();
-    return cachedStatus;
-  } catch {
-    return null;
-  }
+  pendingStatusRead = new Promise((resolve) => {
+    execFile(resolveTailscaleBinary(), ['status', '--json'], {
+      encoding: 'utf8', timeout: STATUS_TIMEOUT_MS, maxBuffer: 2 * 1024 * 1024,
+    }, (error, stdout, stderr) => {
+      if (error || !stdout) {
+        // Keep the last complete observation; never block the caller while the
+        // Tailscale client is slow or unavailable.
+        logger.info('mesh', `Could not read mesh status: ${error?.message || (stderr || '').trim().slice(0, 200) || 'no output'}`);
+        resolve(cachedStatus);
+        return;
+      }
+      try {
+        cachedStatus = JSON.parse(stdout);
+        cachedAt = Date.now();
+        resolve(cachedStatus);
+      } catch {
+        logger.info('mesh', 'Could not read mesh status: invalid JSON response');
+        resolve(cachedStatus);
+      }
+    });
+  }).finally(() => { pendingStatusRead = null; });
+  return pendingStatusRead;
+}
+
+function readMeshStatus() {
+  if (!cachedStatus || Date.now() - cachedAt >= CACHE_MS) void refreshMeshStatus();
+  return cachedStatus;
 }
 
 /**
@@ -103,6 +109,7 @@ function normalizeNode(node, self = false) {
 export function clearMeshStatusCache() {
   cachedStatus = null;
   cachedAt = 0;
+  pendingStatusRead = null;
 }
 
 export function isMeshAvailable() {
