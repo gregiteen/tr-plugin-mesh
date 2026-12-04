@@ -441,3 +441,13 @@ The operator directed this worker to commit the verified branch locally, without
 ## Completion checklist
 - [x] Scope, sources, failure baseline, impact, design constraint, and test baseline recorded before code changes.
 - [x] Audit finding has severity, evidence, impact, recommendation, and disposition.
+
+## Fleet watcher failure, December 3, 2026
+
+**Audit status:** Complete. Mesh owns the failure at the status read boundary. Code Quality owns the scheduled collector, and Automations owns execution and the receipts.
+
+The Mac mini daemon recorded success at 19:43 MST and exit 1 at 19:44 and 19:45 for automation `plugin-tasks:2534e79d4ba48064e665`. The later terminal receipt and a collector dry run reproduced the failure. Mesh enrollment and the authenticated control check passed. The linked Mesh source began refreshing Tailscale status asynchronously at 19:44. `meshStatus()` still projected the cold cache synchronously, removing the live local node that Code Quality requires.
+
+A read-only owner probe observed an empty cold cache and a running Tailscale backend with an online local node after the refresh completed. The asynchronous work is owned by Metaharness job `mx8cyo7r-d56a9823`. The installed link points into its working checkout. Keep the incident candidate separate from that live checkout.
+
+The asynchronous draft and the draft plus the watcher fix both failed the same nine CLI resolution checks. Job `mx8cyo7r-d56a9823` timed out with the draft still uncommitted. Use the Mesh owner's committed base `6c359cb` for the release candidate and preserve its existing synchronous caller behavior.

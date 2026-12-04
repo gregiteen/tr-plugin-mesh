@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from 'node:child_process';
+import { execFile, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -17,6 +17,28 @@ const CACHE_MS = 2_000;
 
 let cachedStatus = null;
 let cachedAt = 0;
+
+/** Read a fresh observation for async callers without sharing the lookup cache. */
+export function readFreshMeshStatus() {
+  return new Promise((resolve) => {
+    execFile(resolveTailscaleBinary(), ['status', '--json'], {
+      encoding: 'utf8',
+      timeout: STATUS_TIMEOUT_MS,
+    }, (error, stdout) => {
+      if (error) {
+        logger.info('mesh', `Could not read mesh status: ${error.message}`);
+        resolve(null);
+        return;
+      }
+      try {
+        resolve(JSON.parse(stdout));
+      } catch {
+        logger.info('mesh', 'Could not read mesh status: invalid JSON response');
+        resolve(null);
+      }
+    });
+  });
+}
 
 function readMeshStatus() {
   if (cachedStatus && Date.now() - cachedAt < CACHE_MS) return cachedStatus;
@@ -105,8 +127,7 @@ export function clearMeshStatusCache() {
   cachedAt = 0;
 }
 
-export function isMeshAvailable() {
-  const status = readMeshStatus();
+export function isMeshAvailable(status = readMeshStatus()) {
   return status?.BackendState === 'Running' && !!status.Self;
 }
 
@@ -123,8 +144,7 @@ export function getMeshHostname() {
   return getMeshSelf()?.hostname || null;
 }
 
-export function getMeshPeers({ includeSelf = false } = {}) {
-  const status = readMeshStatus();
+export function getMeshPeers({ includeSelf = false, status = readMeshStatus() } = {}) {
   if (!status) return [];
   const peers = Object.values(status.Peer || {}).map((peer) => normalizeNode(peer));
   if (includeSelf && status.Self) peers.push(normalizeNode(status.Self, true));
@@ -266,8 +286,8 @@ function enrichPeerWithEntity(peer, ent, extra = {}) {
 }
 
 /** Live peers + vault entity variables for API/UI. */
-export function listEnrichedMeshNodes(vaultRoot = meshVaultRoot()) {
-  const live = getMeshPeers({ includeSelf: true }).map((p) => ({
+export function listEnrichedMeshNodes(vaultRoot = meshVaultRoot(), status) {
+  const live = getMeshPeers({ includeSelf: true, status }).map((p) => ({
     ...p,
     transports: p.ip ? ['mesh'] : [],
   }));

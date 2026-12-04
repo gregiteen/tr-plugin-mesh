@@ -141,3 +141,7 @@ Based on audit finding CLI-101.
 - **CLI-FR-4:** The change preserves existing command behavior and does not perform a peer connection or remote operation during the help smoke.
 
 **Success criteria:** the real owner help smoke passes, the focused owner check passes, and `total-recall code-quality plugin-check` passes. Commit the verified branch locally and report its SHA; do not push.
+
+## Fleet watcher status reads
+
+A cold call to Mesh `status` or `nodes --json` must wait for the local Tailscale observation before returning network status and the live node roster. A failed observation must still be represented as unavailable. Code Quality continues to require a live local node before collecting fleet status. Existing synchronous Mesh callers retain the committed lookup behavior.

@@ -244,3 +244,19 @@ Goal: Restore the Mesh owner CLI entry after the lazy config migration and keep 
 | 2026-12-04T00:06:34Z | Codex | Recorded operator's updated delivery instruction | Local commit is now required after verification; no push | Latest operator instruction; updated audit, PRD, and development plan |
 | 2026-12-04T00:07:52Z | Codex | Reconciled action-log time precision | Earlier 00:03:12 and 00:04:10 entries were estimated from coarse session timing; command outcomes are retained in the Verification Log, with exact test start output at 00:06:02 and 00:06:23 and owner CLI timestamp at 00:06:27.861. | `total-recall git audit --json` timestamp; command outputs |
 | 2026-12-04T00:09:46Z | Codex | Created the verified local branch commit through Total Recall Git; recorded the delivery outcome and checked repository state | Commit command exited 0; `total-recall git audit --json` reported the branch clean, with no push performed. This tracker closeout will be folded into the same local commit. | `total-recall git commit`; `total-recall git audit --json` |
+
+## Fleet watcher status reads
+
+- [x] Trace the scheduler receipt to a cold-cache regression in the Mesh owner.
+- [x] Verify the awaited refresh through the owner CLI in an isolated candidate.
+- [ ] Run the configured full gate on the clean integration revision with operator approval.
+- [ ] Obtain release authority, activate the gated revision and confirm a successful scheduled receipt.
+
+### Action Log
+
+| Timestamp (UTC) | Agent | Action | Result and evidence |
+|---|---|---|---|
+| 2026-12-04T02:50Z | Codex | Trace and reproduce the incident | Daemon logged exit 1 for the 19:44 and 19:45 MST slots. The 19:48 Automations receipt and a no-write Code Quality dry run reproduced it. The Mesh owner probe found a live local node only after awaiting refresh. Incident job `mx8duaia-98ba8fcc`, automation `plugin-tasks:2534e79d4ba48064e665`. |
+| 2026-12-04T02:54Z | Codex | Prepare and verify the candidate on `incident/mesh-status-refresh` | The cold-cache regression failed before the repair. Afterward, 22 focused tests passed, the candidate owner CLI returned a live online local node, the plugin check passed, and the offline npm dry pack included the repaired status module. The live 19:54 automation still failed. Full-tier approval and release authorization remain pending. |
+| 2026-12-04T02:57Z | Codex | Compare the draft and incident change with the wider CLI resolution tests | Both the draft alone and the draft with the incident fix failed the same nine CLI resolution checks. The draft's job timed out. Prepare the release candidate on the committed owner base, keeping the draft separate. |
+| 2026-12-04T02:59Z | Codex | Verify `incident/mesh-fleet-status` from owner base `6c359cb` | Six focused suites passed, 87 tests. Plugin validation and offline package inspection passed. The candidate awaits the Mac mini full gate and explicit approval to reconcile the linked checkout and activate the revision. |
