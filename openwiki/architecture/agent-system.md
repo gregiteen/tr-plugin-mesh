@@ -1,46 +1,23 @@
 ---
-type: architecture component
+type: architecture
 title: Agent System
-description: Overview of the agent system architecture, including core components and their interactions.
-tags: [architecture, agent, system]
+description: What this repository provides for agents; the earlier Agent Manager, Scheduler and State Store description is not supported by the source.
+tags: [architecture, agent, presence, dispatch]
 sources:
-  - id: openwiki-source-be4432bff28f41da7f772112
-    resource: repo://src/cli/mesh.mjs
-generated: { by: "openwiki/0.7.3", at: "2026-11-06T05:05:34.360Z" }
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-16T10:24:37.046Z
+  - id: presence
+    resource: repo://src/core/presence.mjs
+  - id: skill
+    resource: repo://skills/mesh/SKILL.md
 ---
 
-## Overview
-The agent system is a core component designed to manage and orchestrate interactions between various agents within a broader system. It facilitates communication, coordination, and task execution among agents, ensuring seamless operation.
+# Agent System
 
-## Core Components
-1. **Agent Manager**: Handles the lifecycle of agents, including creation, deletion, and status monitoring.
-2. **Communication Layer**: Ensures secure and efficient message passing between agents.
-3. **Task Scheduler**: Assigns tasks to agents based on their capabilities and availability.
-4. **State Store**: Maintains the current state of each agent and the system as a whole.
+The earlier page described an Agent Manager, Communication Layer, Task Scheduler and State Store cited to `src/agent/*.ts`. None of those files or components exist in this repository, so that description is withdrawn.
 
-## Workflow
-1. **Initialization**: Agents register with the Agent Manager.
-2. **Task Assignment**: The Task Scheduler assigns tasks to agents based on predefined rules.
-3. **Execution**: Agents execute assigned tasks and report back to the system.
-4. **Monitoring**: The Agent Manager continuously monitors agent status and task progress.
+## What the source provides to agents
 
-## Key Features
-- **Scalability**: Supports dynamic addition and removal of agents.
-- **Fault Tolerance**: Handles agent failures gracefully.
-- **Extensibility**: Allows integration of new agent types and capabilities.
+- The `mesh` skill ([skills/mesh/SKILL.md](../../skills/mesh/SKILL.md)): by default an agent on any enrolled machine reaches every other enrolled machine through Total Recall auth and mesh; `total-recall mesh access verify --all-pairs` proves it.
+- Presence and dispatch ([src/core/presence.mjs](../../src/core/presence.mjs)): `getMeshPresence()` collects the local presence and each online peer's `/api/mesh/presence/local` record (valid only if `node_id` and `mesh_ip` match and the timestamp is within 60 s past / 5 s future); `dispatchMesh({ command, target })` runs a command (max 16 384 chars) locally (30 s kill timer, 262 144 chars of output kept) or on a peer via `execMeshCommand`. Notification delivery is refused (`operator-alerts` owns it). CLI: `total-recall mesh presence`, `total-recall mesh dispatch --json-body '<JSON>'`.
+- Leader election ([leader-election.mjs](../../src/core/leader-election.mjs)): the online node with the lowest mesh IP, unless pinned by `TR_LEADER_IP`/`TR_LEADER_PORT` or `mesh leader-pin <ip> [--port <n>]`.
 
-## Related Pages
-- [Skills](../concepts/skills.md)
-- [Agent Testing](../testing/agent-tests.md)
-- [Agent Execution Workflows](../workflows/agent-execution.md)
-
-## Claims
-1. The Agent Manager owns the lifecycle of all agents, including registration, status updates, and termination.
-   - Evidence: `repo://src/agent/manager.ts`
-2. The Communication Layer ensures secure and reliable message passing between agents.
-   - Evidence: `repo://src/agent/communication.ts`
-3. The Task Scheduler assigns tasks to agents dynamically based on their capabilities and load.
-   - Evidence: `repo://src/agent/scheduler.ts`
+See [Mesh Status Reads](mesh-status-reads.md), [Mesh System Architecture](mesh-system.md).

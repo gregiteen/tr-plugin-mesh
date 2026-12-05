@@ -1,5 +1,5 @@
 ---
-type: system-module
+type: concept
 title: Skills System
 description: Modular components providing specialized capabilities and domain knowledge for OpenWiki agents.
 tags: [agent, extensibility, workflow]
@@ -12,6 +12,8 @@ generated: { by: "openwiki/0.7.3", at: "2026-11-06T05:05:34.360Z" }
 ---
 
 # Skills System
+
+> Scope note: the skills below (`mermaid-diagrams`, `write-connector`) belong to the OpenWiki generator in `node_modules`. The only skill this repository ships is `mesh` at [skills/mesh/SKILL.md](../../skills/mesh/SKILL.md) (version `0.3.9`, `repo_scoped: false`); it covers commands, access between machines, terminal sessions, node records and long remote commands ([Mesh Jobs](mesh-jobs.md), [Mesh Node Records](node-records.md)). It lists owned raw commands `ssh\s`, `scp\s`, `tailscale\s+(status|ping)\b`.
 
 The skills system provides modular, self-documenting capabilities that extend an agent's specialized knowledge and workflows. Each skill encapsulates domain expertise and structured guidance for specific tasks.
 

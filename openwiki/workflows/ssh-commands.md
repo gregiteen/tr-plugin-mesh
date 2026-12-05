@@ -1,56 +1,62 @@
 ---
-type: workflow
+type: guide
 title: SSH Command Workflows
-description: Step-by-step workflows for executing SSH commands and transferring files via the Mesh plugin.
-tags: [ssh, workflows, commands]
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-13T00:01:55.242Z
+description: Real `total-recall mesh` commands for opening sessions, running remote commands, detached jobs and file transfer.
+tags: [ssh, workflows, commands, exec, jobs]
 sources:
-  - id: openwiki-source-6e6e0516c7e2cc93dd718b69
+  - id: cli
+    resource: repo://src/cli/mesh.mjs
+  - id: cli-entry
     resource: repo://cli.mjs
-  - id: openwiki-source-23775c3de52f3ab95a13cb8b
-    resource: repo://README.md
-  - id: openwiki-source-f9273302f7a7cc0478512887
-    resource: repo://test/mesh-files.test.mjs
-generated: { by: "openwiki/0.7.3", at: "2026-11-13T00:01:55.242Z" }
+  - id: files
+    resource: repo://src/core/mesh-files.mjs
 ---
 
 # SSH Command Workflows
 
-This page provides detailed workflows for executing SSH commands and transferring files using the Mesh plugin.
+The earlier version of this page showed `mesh ssh-exec` and `mesh ssh-file-transfer`; neither command exists. The commands are below ([src/cli/mesh.mjs](../../src/cli/mesh.mjs) help text, [cli.mjs](../../cli.mjs)).
 
-## Executing SSH Commands
+## Interactive session
 
-To execute SSH commands using the Mesh plugin, follow these steps:
-
-1. **Initialize the SSH connection**: Ensure the SSH connection is properly initialized using the Mesh plugin.
-2. **Execute commands**: Use the Mesh CLI to run SSH commands on the remote server.
-3. **Handle output**: Capture and process the output from the SSH commands.
-
-Example:
 ```bash
-mesh ssh-exec --host remote-server --command "ls -la"
+total-recall mesh ssh <node> [cmd…]
 ```
 
-## Transferring Files
+Uses the node's recorded access. From a terminal (stdin and stdout are TTYs) it is attached directly with `terminal: true`, so a command given gets a remote terminal; piped, it runs under the runner timeout. Use `exec` for scripted work.
 
-For transferring files between local and remote systems, follow these steps:
+## Run a command to completion
 
-1. **Upload files**: Use the Mesh plugin to upload files from your local system to a remote server.
-2. **Download files**: Similarly, download files from the remote server to your local system.
-
-Example:
 ```bash
-mesh ssh-file-transfer --host remote-server --local-path /local/file --remote-path /remote/file
+total-recall mesh exec <node> [--timeout <s>] <cmd…> [--json]
 ```
+
+Default 60 s; `--timeout` takes whole seconds 1–590 and must precede the command. One argument runs as a shell line (`exec box 'make && make test'`); several run as exact words (`exec box sh -lc 'a; b'`). A command that backgrounds itself is refused.
+
+## Long work: jobs
+
+```bash
+total-recall mesh exec <node> --detach <cmd…>
+total-recall mesh job <node> <id> --wait 300 [--tail 50] [--remove] [--json]
+```
+
+See [Mesh Jobs](../concepts/mesh-jobs.md). `job` exits `75` while running.
+
+## Transfer a file
+
+```bash
+total-recall mesh file put <node> <source> <destination> [--mode 600]
+```
+
+[putMeshFile](../../src/core/mesh-files.mjs) reads the source (at most 256 KiB, else it throws `Mesh file exceeds 256 KiB transfer budget`), sends it base64 with its SHA-256 through `execMeshCommand` (20 s timeout), writes `<destination>.tr-transfer-<pid>` then renames, and re-hashes the destination. The mode is octal, default `600`.
+
+## Access and verification
+
+- `total-recall mesh access <node>` shows resolved access; `access <node> --user <u> [--port] [--host] [--identity]` records it; `access discover [node]`, `access sync`, `access import [--apply]`, `access verify [--all-pairs] [--json]`.
+- `total-recall mesh ping [node]`, `nodes`, `doctor` probe reachability (`doctor` probes peers concurrently now, so slow peers no longer add up past the 600 s runner limit).
 
 ## Troubleshooting
 
-Common issues and their resolutions:
+- A node shown offline in a fresh process was a defect fixed by [Mesh Status Reads](../architecture/mesh-status-reads.md).
+- `--timeout` outside 1–590 fails with ``\`--timeout\` takes whole seconds from 1 to 590``.
 
-- **Connection failures**: Verify SSH credentials and network connectivity.
-- **Command execution errors**: Ensure the command syntax is correct and the user has the necessary permissions.
-- **File transfer issues**: Check file paths and permissions on both local and remote systems.
-
-For more detailed information, refer to the [Mesh System Architecture](../architecture/mesh-system.md) and [SSH Integration Concepts](../concepts/ssh-integration.md) pages.
+See also [SSH Integration](../concepts/ssh-integration.md).

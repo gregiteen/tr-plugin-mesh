@@ -1,41 +1,32 @@
 ---
-type: testing strategy
+type: reference
 title: Agent Tests
-description: Overview of the testing strategy for agents, including unit and integration tests.
-tags: [testing, agent, vitest]
+description: How tests are organized and run in this repository: `node --test` for `test/*.test.mjs` and Vitest for `*.spec.mjs`.
+tags: [testing, vitest, node-test]
 sources:
-  - id: openwiki-source-5d97cce0726565c1f002128a
-    resource: repo://test/capability.test.mjs
-  - id: openwiki-source-e03c5302bf6f2cfda3b8e31f
-    resource: repo://test/control-server.spec.mjs
-  - id: openwiki-source-5aa954474fa706156c3a0777
-    resource: repo://test/host-runtime.test.mjs
-  - id: openwiki-source-e776cd98f7ae253841c76ad7
+  - id: vitest
     resource: repo://vitest.config.mjs
-generated: { by: "openwiki/0.7.3", at: "2026-11-06T05:05:34.360Z" }
-verified:
-  - by: openwiki/0.7.3
-    at: 2026-11-12T22:32:30.290Z
+  - id: pkg
+    resource: repo://package.json
 ---
 
-## Overview
-The agent testing strategy ensures the reliability and correctness of agent components and their interactions. It includes unit tests for individual agent functionalities and integration tests for verifying agent communication and coordination.
+# Agent Tests
 
-## Testing Approach
-1. **Unit Tests**: Focus on individual agent components, such as the Agent Manager, Communication Layer, and Task Scheduler. These tests validate isolated functionalities.
-2. **Integration Tests**: Verify interactions between agents and other system components, ensuring seamless operation in a real-world scenario.
+The earlier page described unit and integration tests for an Agent Manager and Task Scheduler; those components do not exist (see [Agent System](../architecture/agent-system.md)).
 
-## Test Configuration
-Tests are configured using Vitest, with the following key settings:
-- **Environment**: Node.js
-- **Setup**: Includes a memory root setup file for consistent test execution.
-- **File Patterns**: Tests are located in the `/test/` directory and follow the naming convention `*.spec.mjs` or `*.test.mjs`.
+## Running
 
-## Key Test Areas
-- **Capabilities**: Validates agent-specific functionalities.
-- **Control**: Ensures proper agent lifecycle management and task scheduling.
-- **Host Runtime**: Tests agent behavior in a simulated host environment.
+`npm test` runs `node --test test/*.test.mjs && vitest run` ([package.json](../../package.json)).
 
-## Related Pages
-- [Agent System](../architecture/agent-system.md)
-- [Agent Execution Workflows](../workflows/agent-execution.md)
+## Vitest ([vitest.config.mjs](../../vitest.config.mjs))
+
+- Includes `test/**/*.spec.mjs` and `src/**/*.spec.mjs`; environment `node`; setup file `./test-support/memory-root.mjs`; `fileParallelism: false`; `testTimeout: 20000`.
+- Env: `TR_PACKAGE_ROOT` defaults to `node_modules/total-recall-brain` (pinned dev dependency `3.52.20`), `TR_SECRETS_NO_KEYCHAIN=1`, `TR_ENV_FILE` points at a nonexistent file.
+
+## Notable specs
+
+- [mesh-fresh-process.spec.mjs](../../src/core/mesh-fresh-process.spec.mjs): from an empty cache, `resolveMeshNode`, `isSelfNode`, `meshStatus`, `getLeaderInfo` must see real status ([Mesh Status Reads](../architecture/mesh-status-reads.md)).
+- [mesh-jobs.spec.mjs](../../src/core/mesh-jobs.spec.mjs): jobs and the self-backgrounding refusal ([Mesh Jobs](../concepts/mesh-jobs.md)).
+- [host-runtime-shims.spec.mjs](../../src/core/host-runtime-shims.spec.mjs): the lazy `runtimeConfig` host shims.
+- [mesh-registry.spec.mjs](../../src/core/mesh-registry.spec.mjs): the `mesh:mesh_node` registry ([Mesh Node Records](../concepts/node-records.md)).
+- `test/*.test.mjs`: `capability`, `access-verify`, `grants-cli`, `home`, `home-views`, `host-runtime`, `manifest`, `mesh-files`, `self-node`; `test/control-server.spec.mjs` runs under Vitest.

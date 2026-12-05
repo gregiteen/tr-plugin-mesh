@@ -1,5 +1,5 @@
 ---
-type: integration
+type: concept
 title: SSH Integration
 description: Details on how the Mesh plugin integrates with SSH for node discovery and execution.
 tags: [SSH, node discovery, execution]
@@ -67,6 +67,10 @@ Security features include:
 - Proper command quoting to prevent injection
 - Automatic sudo escalation when not running as root
 - Timeout handling through the native child process interface
+
+## Node-side execution and jobs
+
+Commands run on peers through `execMeshCommand` in [src/core/mesh.mjs](../../src/core/mesh.mjs), resolved by `resolveMeshNode` after `ensureMeshStatus()` ([Mesh Status Reads](../architecture/mesh-status-reads.md)). It refuses commands that background themselves; detached work goes through `startMeshJob`/`readMeshJob` ([Mesh Jobs](mesh-jobs.md)). Interactive `mesh ssh` passes `terminal: true` to `buildSshArgs` when both stdin and stdout are TTYs ([src/cli/mesh.mjs](../../src/cli/mesh.mjs)). The control-server `sshExec` shown above belongs to the host-free capability and is separate from peer execution.
 
 ## Access Verification
 
