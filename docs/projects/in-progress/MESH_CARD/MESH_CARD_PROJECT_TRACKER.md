@@ -273,3 +273,12 @@ Audit SELF-101, SELF-102; PRD SELF-FR-1 through SELF-FR-5. Greg authorized Chat 
 | 2026-12-04T04:28Z | Claude Code (Chat) | Added fresh-process regression spec; proved it fails without the fix | 7 passed with fix; 6 failed without | vitest output |
 | 2026-12-04T04:29Z | Claude Code (Chat) | Architecture and development plan sections added; full `npm test` in background | Exit 0; 47 node + 435 Vitest passed | scratchpad full.log |
 | 2026-12-04T04:30Z | Claude Code (Chat) | Live mesh ping/status against the linked plugin | Self reachable; network available; chromebook offline | CLI output |
+
+## Workstream: documentation versus code reconciliation (`DOC_RECONCILE`, 2026-12-05)
+
+- [x] Phase 1 audit: DR-101 to DR-118, ME-B01 and ME-B02 status, HCS-101 to HCS-103 status and the 360 px verification route recorded in `MESH_CARD_AUDIT.md`.
+- [ ] Phase 2: apply the findings to the PRD, Architecture, Plan and this tracker; fix the Phase 5 task wording.
+
+| Timestamp (UTC) | Agent | Action | Result | Evidence |
+|---|---|---|---|---|
+| 2026-12-05T12:30Z | Claude Code | Preflight acknowledged; read the five documents, `ui/`, `src/cli/mesh.mjs`, `cli.mjs`, `src/core/config.mjs`, `plugin.json`, the shims and related specs; recorded the reconciliation audit. No source changed and no suite run. | 18 findings. `ui/card.js`, `ui/DESIGN.md`, `<tr-mesh-card>` and `--face-*` do not exist. ME-B01 is fixed in code (`mesh.mjs:728–750`) with documents open. The shell gate blocked its own recommended search command (DR-118). | `MESH_CARD_AUDIT.md` DR-1 to DR-7 |
