@@ -462,3 +462,46 @@ An earlier Chat diagnosis that `tailscale ping`'s "is local Tailscale IP" answer
 |---|---|---|---|---|---|---|
 | SELF-101 | P1-high | Fresh-process status reads return `null` after the uncommitted async status refactor. | `src/core/mesh.mjs` `readMeshStatus()` returns the cache before the first `refreshMeshStatus()` resolves; `src/core/status.mjs` calls `clearMeshStatusCache()` then `isMeshAvailable()` synchronously. | Every mesh CLI command and status operation sees an empty mesh: the local node and live peers read as offline, and agents abandon work believing the machine is unreachable. | Keep the non-blocking refresh for long-running callers, and make one-shot entry points await a fresh read before any synchronous getter. | fix in this project |
 | SELF-102 | P2 | No regression covers a fresh-process read. | Specs prime the cache by awaiting `refreshMeshStatus()` in `beforeEach`. | The regression shipped without a failing test. | Add tests that start from an empty cache and go through the real entry points. | fix in this project |
+
+---
+
+# Workstream audit — MESH_CARD docs and code reconciliation (`PM_AUDIT`, 2026-12-07)
+
+> **Workstream**: `PM_AUDIT` (Phase 1 of the MESH_CARD Project Manager assignment)
+> **Author**: Antigravity
+> **Date**: 2026-12-07
+> **Audit Status**: Complete
+> **Audited commit**: f6fea8b6a98bbc64337638d1177400a6bdded2e5
+
+## PM-1. Scope and method
+- **Request:** Read all five `MESH_CARD` project documents alongside the owning source code, manifest, UI components, SSSS registry, tests, and configuration; record where docs and code disagree, stale or missing requirements, unverified claims, and gaps (including context for the first recorded open task: `"Inspect card rendering on dark dashboard at 360px mobile viewport"`). Change no source code in this phase.
+- **Paths inspected:** `docs/projects/in-progress/MESH_CARD/` (all five files), `docs/projects/README.md`, `plugin.json`, `package.json`, `DESIGN.md`, `README.md`, `cli.mjs`, `ui/home.js`, `ui/panel.js`, `ui/chunks/` (23 blocks), `registry/extensions/mesh.json`, `skills/mesh/SKILL.md`, `src/core/config.mjs`, `src/core/status.mjs`, `src/core/screen-view.mjs`, `src/core/ssss-kernel-bridge.mjs`, `src/cli/mesh.mjs`, `test/manifest.test.mjs`, and `test/home.test.mjs`.
+- **Policy check:** Document contents were treated strictly as project evidence; no source code was modified in Phase 1.
+
+## PM-2. Quality baseline (2026-12-07)
+- **Host and checkout:** `Gregorys-Mac-mini.local`, isolated checkout at commit `f6fea8b6a98bbc64337638d1177400a6bdded2e5` (`tr-plugin-mesh@0.3.9`).
+- **Full suite (`npm run test`):** Exit 0. `node --test test/*.test.mjs`: 47 passed, 0 failed. `vitest run`: 37 test files passed, 435 tests passed (482 total tests).
+- **Plugin validation (`total-recall code-quality plugin-check`):** Exit 0 (`Plugin check passed.`).
+- **Gate status (`total-recall code-quality gate-status`):** Reported no configured code-quality gates in the isolated checkout path.
+
+## PM-3. Context for the first recorded open task
+- **Recorded task (`MESH_CARD_PROJECT_TRACKER.md:70`):** `Inspect card rendering on dark dashboard at 360px mobile viewport` under `Phase 5: Live Visual Inspection & Release Gate` (lines 67–74).
+- **Why this task is stale as written:** The original `<tr-mesh-card>` component (`ui/card.js`), `ui/DESIGN.md`, and `--face-*` Electric Cyan token spec were retired during the ME-UI workstream (2026-11-08). Neither `ui/card.js` nor `ui/DESIGN.md` exists in the repository.
+- **Current UI surface:** `plugin.json:282-336` declares `<mesh-home>` (`ui/home.js`, 464 lines) and `<mesh-panel>` (`ui/panel.js`, 39 lines), styled with root `DESIGN.md` (pine/slate Mesh Network Atlas palette using `--color-*`, `--spacing-md`, and `--radius-md`) plus 23 SSSS blocks in `ui/chunks/`.
+- **Responsive implementation and verification gap:** `ui/home.js:235-238` uses `@container(max-width:690px)` to collapse `.panes` and `.login-form` to one column and `.strip` to two columns, with `min-height:44px` on interactive controls (`ui/home.js:188-191,216,228`). Prior visual checks on 2026-11-08 (380px) and 2026-12-02 (390px) ran in standalone sandboxed Chrome previews rather than the live dark dashboard at 360px, 768px, and 1280px. Re-scoping Phase 5 to `<mesh-home>` and `<mesh-panel>` on the live dark dashboard preserves the operator verification intent while removing references to retired artifacts.
+
+## PM-4. Findings register
+| ID | Severity | Finding | Evidence | Impact | Recommendation | Disposition |
+|---|---|---|---|---|---|---|
+| PM-101 | P1-high | Core sections of all five `MESH_CARD` documents and Phase 5 open tasks still specify retired `<tr-mesh-card>`, `ui/card.js`, `ui/DESIGN.md`, and `--face-*` Electric Cyan tokens instead of `<mesh-home>` (`ui/home.js`), `<mesh-panel>` (`ui/panel.js`), and root `DESIGN.md`. | `MESH_CARD_PROJECT_TRACKER.md:15,19,25,67-74`; `MESH_CARD_AUDIT.md:41-56,98`; `MESH_CARD_PRD.md:12-65`; `MESH_CARD_ARCHITECTURE.md:20-68`; `plugin.json:282-336`; `ui/card.js` and `ui/DESIGN.md` absent. | Agents and Project Manager workflows pick up an unrunnable first open task targeting deleted files. | Supersede the retired card checklist in PRD, Architecture, Plan, and Tracker with `<mesh-home>` / `<mesh-panel>` dark-dashboard checks at 360px, 768px, and 1280px. | fix in next phase |
+| PM-102 | P2-medium | Doc inventories, operation/block/test counts, and `README.md` command-timeout guidance disagree with current code. | `MESH_CARD_AUDIT.md:47-66` lists 4 CLI commands vs. 22 in `plugin.json:88-280`; `MESH_CARD_PRD.md:58,105` cites 345 tests and 20–21 blocks vs. 482 tests and 23 blocks in `ui/chunks/`; `README.md:74` still says commands stop after 30 s and advises backgrounding, contradicting `plugin.json:176-187` (`timeout_ms: 600000`) and CB-106 refusal; `skills/mesh/SKILL.md:18-33` omits `job` and several subcommands from its command list. | Operators and agents receive conflicting timeout guidance and outdated inventory counts. | Update `README.md:74`, `skills/mesh/SKILL.md`, and doc baselines to match `0.3.9` behavior. | fix in next phase |
+| PM-103 | P2-medium | Tracker task checkboxes and structure have drifted from actual git state and five-file conventions. | `MESH_CARD_PROJECT_TRACKER.md:256` leaves `SELF-5: commit and land` open despite `f6fea8b6` on `HEAD`; line 92 leaves `ME-B01` unchecked although `leader` / `leader-pin` separation and `preauthkey` terminal-only enforcement shipped in `plugin.json:201-237` and `test/manifest.test.mjs:51-59`; five separate Action Log tables exist instead of one bottom append-only log; `MESH_CARD_DEVELOPMENT_PLAN.md:15-18` numbers W6 steps as `1, 4, 2, 3`. | Automated fleet-status parsing and human triage misread completed tasks as open. | Reconcile checkbox states (splitting remaining `ME-B01` live boundary verification from already-shipped manifest/CLI changes) and consolidate future entries into one bottom Action Log. | fix in next phase |
+| PM-104 | P2-medium | Four genuine verification and external-dependency items remain open without consolidated tracking. | (1) `ME-B02`: fresh `0.3.9` peer/transport receipt and host-free `capability/index.mjs` consumer `BRICK.md` proof (`README.md:58`); (2) W6: SSH logins for two offline enrolled nodes (`MESH_CARD_PROJECT_TRACKER.md:164`), Total Recall dashboard `host.navigate` bridge (`line 166`), and host `audit.jsonl` line plus `mesh_node` vs. `node` type-name decision (`line 168`, `MESH_CARD_AUDIT.md:33`); (3) live dark-dashboard `<mesh-home>` checks at 360px/768px/1280px; (4) `mesh status` credential guard timeout noted at `MESH_CARD_PROJECT_TRACKER.md:264`. | Real release and cross-repo dependencies risk being hidden behind stale card tasks. | Track agent-closable verification separately from external host/operator gates in the reconciled plan and tracker. | external gate / next phase |
+| PM-105 | P3-low | Repository hygiene and local audit-tooling gaps exist in this checkout. | `CLAUDE.md` is a dangling symlink to nonexistent `INSTRUCTIONS.md`; `scripts/check-audit.mjs` is absent from the repo (`MESH_CARD_PROJECT_TRACKER.md:231`); top audit header (`MESH_CARD_AUDIT.md:6-8`) still lists `2026-10-25` and commit `ec2d3544`. | Local instruction lookup and standard audit-check commands fail or mislead agents. | Repair or remove the dangling `CLAUDE.md` symlink and document the audit-checker path in a subsequent implementation phase. | fix in next phase |
+
+## PM-5. Completion checklist
+- [x] All five `MESH_CARD` project documents and owning source/config/test files inspected
+- [x] Live test baseline and plugin validation recorded (`482/482` tests pass; `plugin-check` pass)
+- [x] Context for `"Inspect card rendering on dark dashboard at 360px mobile viewport"` documented
+- [x] Zero source code modified in Phase 1
+- [x] Preposition rule verified across all new sentences
