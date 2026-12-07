@@ -8,11 +8,15 @@
 
 ---
 
+## Plugin interface policy (2026-12-07)
+
+Plugin Homes ARE the VibeBrain Remote interfaces. A plugin Home is the root `DESIGN.md`, the owner Home and panel (`ui/home.js`, `ui/panel.js`), and the composable SSSS UI blocks (`ui/chunks/*.md`). Plugin cards are NEVER customized: this project keeps no `ui/card.js`, no `<tr-mesh-card>` element and no `--face-*` token block. The tokens live in the root `DESIGN.md`. Audit 2026-12-07 against the source: `ui/` holds only `home.js`, `panel.js`, `chunks/`, `LOGO.md` and `logo.svg`, and no card source exists. Every card task or spec below is retired as superseded by the Home and SSSS blocks. Historical rows stay as history. CLI, Auth, Home, SSSS block, test and daemon work stays in force.
+
 ## 1. Executive Summary
-The Mesh plugin controls WireGuard peer coordination, Headscale network administration, remote node enrollment, latency measurement, and leader election across distributed infrastructure. This document outlines requirements for `<tr-mesh-card>`, establishing interface standards, token governance, and fail-closed state representation.
+The Mesh plugin controls WireGuard peer coordination, Headscale network administration, remote node enrollment, latency measurement, and leader election across distributed infrastructure. This document outlines requirements for the native Mesh Home and SSSS blocks, establishing interface standards, token governance, and fail-closed state representation. The former card requirements are retired.
 
 ## 2. Problem Statement
-Distributed mesh systems are complex and require clear visibility across peer nodes, connection quality, access grants, and administrative roles. The `<tr-mesh-card>` component must present live mesh topology and control operations through a tokenized, accessible surface.
+Distributed mesh systems are complex and require clear visibility across peer nodes, connection quality, access grants, and administrative roles. The native Mesh Home must present live mesh topology and control operations through a tokenized, accessible surface.
 
 ### VibeBrain Remote W6
 
@@ -21,7 +25,7 @@ Mesh must publish the `mesh_node` definition for C8 (Auth ships `device:record`)
 ## 3. Goals and Non-Goals
 ### Goals
 - Present five operational screens: Fleet, Nodes, Latency & Probes, Access Grants, and Leader Status.
-- Implement tokenized palette styling (`--face-*`) bound to Cyberspace / Electric Cyan branding.
+- Retired 2026-12-07: custom `--face-*` card styling. Tokens come from the root `DESIGN.md`.
 - Consume host tokens (`--text-primary`, `--border`) for seamless dashboard integration.
 - Ensure all interactive touch targets meet or exceed 44px height.
 - Respect reduced motion accessibility preferences.
@@ -42,7 +46,7 @@ Mesh must publish the `mesh_node` definition for C8 (Auth ships `device:record`)
 3. **Leader Status Audit**: Operator inspects the distributed Raft / lease leader across registered nodes.
 
 ## 5. Functional Requirements
-- **FR-1**: The card must declare an explicit `--face-*` custom property block at `:host`.
+- **FR-1** (retired 2026-12-07): card `--face-*` block. Superseded by the root `DESIGN.md` tokens.
 - **FR-2**: Dashboard host properties (`--text-primary`, `--border`) must govern text and border styling.
 - **FR-3**: Missing or pending metrics must render as em dashes (`—`) without reassuring defaults.
 - **FR-4**: Re-read actions must disable controls and indicate active progress.
@@ -59,7 +63,7 @@ Mesh must publish the `mesh_node` definition for C8 (Auth ships `device:record`)
 - UI renders seamlessly across desktop and mobile screens.
 
 ### FR-Legacy: Legacy Code & Template Eradication
-- Eradicate legacy copied template markup including metric strips, terminal deck readouts, and card layout wrappers.
+- Eradicate legacy copied template markup including metric strips, terminal deck readouts, and wrappers around legacy card layouts.
 - Prohibit simulated metrics or synthetic interval timers; all values must derive from authentic host execution channels.
 - Enforce full design token integration declared in the design specification.
 

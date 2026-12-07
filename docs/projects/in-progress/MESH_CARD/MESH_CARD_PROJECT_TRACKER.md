@@ -12,23 +12,27 @@
 ---
 
 ## 1. Project Overview
-Maintain and verify `<tr-mesh-card>` as a bespoke, tokenized mesh topology console with zero validator warnings.
+Maintain and verify the native Mesh Home, SSSS blocks, CLI, Auth credential panel and daemon with zero validator warnings. The former `<tr-mesh-card>` goal is retired.
 
 ## 2. Phase 0 — Audit & Discoveries
 - [x] Complete mesh card audit (`MESH_CARD_AUDIT.md`)
-- [x] Verify complete tokenization in `ui/card.js`
+- [x] Verify complete tokenization in `ui/card.js` (historical; card retired 2026-12-07)
 - [x] Verify capability scaffold isolation (capability/index.mjs passes all scaffold rules)
 - [x] Confirm clean validator status in `record.mjs`
 
 ## 3. Phase 1 — P0 & P1 Remediation
 - [x] Author PRD, ARCHITECTURE, and DEVELOPMENT_PLAN
-- [x] Confirm `--face-*` properties match Electric Cyan specifications
+- [x] Confirm `--face-*` properties match Electric Cyan specifications (historical; retired 2026-12-07)
 - [x] Confirm unit test coverage in `npm test` (345/345 pass)
 
 ## 4. Phase 2 — Verification & Gate Enforcement
 - [x] Run `npm test` across all 30 test files (345 tests pass)
 - [x] Run `record.mjs` to verify zero errors and zero warnings (27 passed, 0 warnings)
 - [x] Confirm no sentences end with prepositions in document files
+
+## 0. Plugin interface policy (2026-12-07)
+
+Plugin Homes ARE the VibeBrain Remote interfaces. A plugin Home is the root `DESIGN.md`, the owner Home and panel (`ui/home.js`, `ui/panel.js`), and the composable SSSS UI blocks (`ui/chunks/*.md`). Plugin cards are NEVER customized: this project keeps no `ui/card.js`, no `<tr-mesh-card>` element and no `--face-*` token block. The tokens live in the root `DESIGN.md`. Audit 2026-12-07 against the source: `ui/` holds only `home.js`, `panel.js`, `chunks/`, `LOGO.md` and `logo.svg`, and no card source exists. Every card task or spec below is retired as superseded by the Home and SSSS blocks. Historical rows stay as history. CLI, Auth, Home, SSSS block, test and daemon work stays in force.
 
 ---
 
@@ -64,13 +68,13 @@ Maintain and verify `<tr-mesh-card>` as a bespoke, tokenized mesh topology conso
 | 2026-11-02T08:25:10Z | Claude Code | NR-8: cloud droplet — same git-URL install, detached | Plugin files, deps and record written by 08:25 (`plugin info` v0.2.6 from git, valid); post-install recompile across the droplet's brains (Ollama embeddings) still running at 08:34, log `/tmp/mesh-0.2.6-install.log`; `mesh exec portfolio-site` refused as self, `mesh access 6` → `greg@100.64.0.6` |
 | 2026-11-05T12:38:00Z | Antigravity | Audited live CLI integration: status/doctor/leader, verified 5 online mesh targets (`gregs-macbook-pro`, `macmini`, `cloud`), 400 tests pass (39 node:test + 361 vitest) | Verified live mesh card displays genuine mesh nodes and enrollment |
 
-## ⏳ Phase 5: Live Visual Inspection & Release Gate
+## Phase 5: Live Visual Inspection & Release Gate (card items retired 2026-12-07)
 Goal: Verify live visual rendering on dark dashboard and obtain release approval.
 
-- [ ] Inspect card rendering on dark dashboard at 360px mobile viewport
-- [ ] Inspect card rendering on dark dashboard at 768px tablet viewport
-- [ ] Inspect card rendering on dark dashboard at 1280px desktop viewport
-- [ ] Confirm complete eradication of legacy template code and simulated state
+- [~] Retired: card rendering at 360px. Plugin Homes are the interface and cards are never customized.
+- [~] Retired: card rendering at 768px. Same reason.
+- [~] Retired: card rendering at 1280px. Same reason.
+- [x] Confirm complete eradication of legacy template code and simulated state: no `ui/card.js` remains in source (2026-12-07)
 - [ ] Await operator authorization for git push and npm package publication
 
 ## 🏗️ Workstream: Node resolution (`NODE_RESOLUTION`, 2026-11-02)
@@ -90,7 +94,7 @@ Goal: every name and id `mesh nodes` prints resolves in every command that takes
 ## Mesh CLI and transport acceptance — 2026-11-05
 
 - [ ] ME-B01. Split leader status from leader pin authority and verify denied calls have no side effect. Verify enrollment output redaction and grant boundaries.
-- [ ] ME-B02. Collect fresh peer and transport evidence for supported targets and current release. Include failures, distinct auth, no self-SSH and isolated helper packaging before card acceptance.
+- [ ] ME-B02. Collect fresh peer and transport evidence for supported targets and current release. Include failures, distinct auth, no self-SSH and isolated helper packaging before Home acceptance.
 
 ## Action Log
 
@@ -273,3 +277,4 @@ Audit SELF-101, SELF-102; PRD SELF-FR-1 through SELF-FR-5. Greg authorized Chat 
 | 2026-12-04T04:28Z | Claude Code (Chat) | Added fresh-process regression spec; proved it fails without the fix | 7 passed with fix; 6 failed without | vitest output |
 | 2026-12-04T04:29Z | Claude Code (Chat) | Architecture and development plan sections added; full `npm test` in background | Exit 0; 47 node + 435 Vitest passed | scratchpad full.log |
 | 2026-12-04T04:30Z | Claude Code (Chat) | Live mesh ping/status against the linked plugin | Self reachable; network available; chromebook offline | CLI output |
+| 2026-12-07T16:40Z | Antigravity | Audited the five project documents against source and the plugin skill. Stated that plugin Homes are the VibeBrain Remote interfaces and cards are never customized. Retired open card tasks (viewport inspections), the `<tr-mesh-card>` goal, FR-1 and `--face-*` specs. Preserved CLI, Auth, Home, SSSS, test and daemon work. | Six docs edited; no `ui/card.js` in source; open non-card tasks unchanged | `ls ui`, `grep -rn card docs` |

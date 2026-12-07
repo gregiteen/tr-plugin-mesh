@@ -9,6 +9,10 @@
 
 ---
 
+## Plugin interface policy (2026-12-07)
+
+Plugin Homes ARE the VibeBrain Remote interfaces. A plugin Home is the root `DESIGN.md`, the owner Home and panel (`ui/home.js`, `ui/panel.js`), and the composable SSSS UI blocks (`ui/chunks/*.md`). Plugin cards are NEVER customized: this project keeps no `ui/card.js`, no `<tr-mesh-card>` element and no `--face-*` token block. The tokens live in the root `DESIGN.md`. Audit 2026-12-07 against the source: `ui/` holds only `home.js`, `panel.js`, `chunks/`, `LOGO.md` and `logo.svg`, and no card source exists. Every card task or spec below is retired as superseded by the Home and SSSS blocks. Historical rows stay as history. CLI, Auth, Home, SSSS block, test and daemon work stays in force.
+
 ## VibeBrain Remote W6
 
 Mesh owns a locked SSSS registry for the node type only: registry `mesh`, primitive `mesh_node`, qualified type `mesh:mesh_node`, with the universal fields `type`, `title`, `description` and `timestamp` and `hostname` required. Stored documents keep `type: mesh_node`, which resolves to the qualified type. Auth ships `device:record` (coordinator correction, 2026-12-02). The existing node write paths use the SSSS package engine with that registry because the pinned host bridge has a colliding `mesh_node` placeholder. Existing frontmatter names and the canonical vault paths apply. The node roster reads the stable ID from live mesh status and uses it as the `node` query parameter. The dashboard must provide a navigation handoff for sandboxed panels.
@@ -18,7 +22,7 @@ Remote handoff. The roster link keeps its `href` and `target="_top"`, so it work
 Write path. `processViaPackageKernel` in Mesh applies the host's protocol-path rule, `prepareEnvelopeForKernel` and `mapTrPrincipal`, then commits through the Mesh registry engine. The host's `audit.jsonl` line is written only by the host bridge; it returns when the host accepts a plugin registry in place of its `mesh_node` placeholder.
 
 ## 1. System Overview
-`<tr-mesh-card>` encapsulates mesh network administration and node presence monitoring inside Shadow DOM. The component executes CLI actions strictly through the Total Recall host bridge (`this.host.run(action, args)`).
+Retired 2026-12-07: the `<tr-mesh-card>` custom element, its `--face-*` token block and the Screen Routing below as card screens. The native Home (`ui/home.js`) loads the same five fleet views through the authenticated command bridge. The diagram and section 2 record history only.
 
 ```mermaid
 flowchart TD
@@ -32,8 +36,8 @@ flowchart TD
   SafeRenderer --> ShadowDOM["Shadow DOM Presentation Layer"]
 ```
 
-## 2. Design Tokens & Styling Architecture
-The component implements an Electric Cyan network palette:
+## 2. Design Tokens & Styling Architecture (retired card palette, history only)
+The retired card implemented this palette. Use the root `DESIGN.md` instead:
 
 ```css
 :host {
@@ -64,7 +68,7 @@ Host tokens `--text-primary` and `--border` override default face variables when
 
 ## 4. Trust Boundaries & Invariants
 - Mesh commands timeout safely after bounded intervals.
-- The card face never executes unverified remote code.
+- The Home never executes unverified remote code.
 - Remote machines are reached strictly via the validated mesh transport layer.
 
 ---
@@ -98,7 +102,7 @@ flowchart TD
 
 ## Mesh CLI and transport acceptance — 2026-11-05
 
-Use owner resolution to establish a unique target before SSH, authenticated remote execution or grant changes. Record authorization separately from network and execution. Resolve control keys through Auth and never forward them into card output. Keep the declared helper capability portable with caller-provided settings and transport. Apply writes through the owning mesh/native state path.
+Use owner resolution to establish a unique target before SSH, authenticated remote execution or grant changes. Record authorization separately from network and execution. Resolve control keys through Auth and never forward them into Home output. Keep the declared helper capability portable with caller-provided settings and transport. Apply writes through the owning mesh/native state path.
 
 ## ME-UI · Mesh Home and SSSS operation blocks
 

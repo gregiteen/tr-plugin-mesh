@@ -10,6 +10,10 @@
 
 ---
 
+## Plugin interface policy (2026-12-07)
+
+Plugin Homes ARE the VibeBrain Remote interfaces. A plugin Home is the root `DESIGN.md`, the owner Home and panel (`ui/home.js`, `ui/panel.js`), and the composable SSSS UI blocks (`ui/chunks/*.md`). Plugin cards are NEVER customized: this project keeps no `ui/card.js`, no `<tr-mesh-card>` element and no `--face-*` token block. The tokens live in the root `DESIGN.md`. Audit 2026-12-07 against the source: `ui/` holds only `home.js`, `panel.js`, `chunks/`, `LOGO.md` and `logo.svg`, and no card source exists. Every card task or spec below is retired as superseded by the Home and SSSS blocks. Historical rows stay as history. CLI, Auth, Home, SSSS block, test and daemon work stays in force.
+
 ## VibeBrain Remote W6
 
 1. Package the Mesh registry and its lock. Validate node writes through the registry. Auth ships the device type.
@@ -18,13 +22,13 @@
 3. Cover legacy and valid records, invalid input, registry drift and roster navigation. Recheck the two discovery results, run the repository's suite on the Mac mini and record the observed outcomes.
 
 ## 1. Overview
-This plan defines the milestones for establishing project management documentation for `<tr-mesh-card>`, verifying test execution, and preserving clean validator marks.
+This plan defines the milestones for project documentation, test execution and clean validator marks for the native Mesh Home, SSSS blocks, CLI and daemon. Card work is retired.
 
 ## 2. Work Breakdown
 
 ### Phase 1: Documentation & Governance
 - **Task 1.1**: Initialize the 5-file project set in `docs/projects/in-progress/MESH_CARD/`.
-- **Task 1.2**: Align `ui/DESIGN.md` with active `--face-*` properties and screen hierarchies.
+- **Task 1.2** (retired 2026-12-07): card `--face-*` alignment. Superseded by the root `DESIGN.md`.
 - **Task 1.3**: Confirm test execution and verification.
 
 ### Phase 2: Quality & Gate Verification
@@ -55,9 +59,9 @@ This plan defines the milestones for establishing project management documentati
 
 ## Mesh CLI and transport acceptance — 2026-11-05
 
-1. Fix and verify command effects and denied mutation for leader, grants and enrollment, including read-only card requests.
+1. Fix and verify command effects and denied mutation for leader, grants and enrollment, including read-only Home requests.
 2. Exercise supported CLI and route paths from the Mac mini with disposable input and a separately authorized mesh acceptance. Verify status and actual remote exits separately.
-3. Verify the listed capability exports in a host-free consumer, then compare card output with the installed CLI.
+3. Verify the listed capability exports in a host-free consumer, then compare Home output with the installed CLI.
 
 ## ME-UI · Mesh Home and SSSS operation blocks
 

@@ -34,25 +34,31 @@ Type name. The other contracts use `<registry>:<noun>` (`device:record`). Every 
 
 References [SSSS registry spec](https://github.com/gregiteen/ssss), [client status ID](https://github.com/tailscale/tailscale/blob/main/ipn/ipnstate/ipnstate.go), [control-plane stable ID](https://github.com/juanfont/headscale/blob/main/hscontrol/types/node.go), [iframe navigation rules](https://html.spec.whatwg.org/dev/iframe-embed-object.html).
 
+## Plugin interface policy (2026-12-07)
+
+Plugin Homes ARE the VibeBrain Remote interfaces. A plugin Home is the root `DESIGN.md`, the owner Home and panel (`ui/home.js`, `ui/panel.js`), and the composable SSSS UI blocks (`ui/chunks/*.md`). Plugin cards are NEVER customized: this project keeps no `ui/card.js`, no `<tr-mesh-card>` element and no `--face-*` token block. The tokens live in the root `DESIGN.md`. Audit 2026-12-07 against the source: `ui/` holds only `home.js`, `panel.js`, `chunks/`, `LOGO.md` and `logo.svg`, and no card source exists. Every card task or spec below is retired as superseded by the Home and SSSS blocks. Historical rows stay as history. CLI, Auth, Home, SSSS block, test and daemon work stays in force.
+
 ## Process note
 None. Audit is authored first before any subsequent documents or code changes.
 
 ## 1. Scope and method
-- **Request being audited for:** Audit and validate the bespoke `<tr-mesh-card>` component. Confirm the absence of card engine wrappers, verify fleet node topology visualization, check scaffold export, and ensure complete validator compliance.
-- **Repositories / paths in scope:** `/Users/gregoryiteen/github/tr-plugin-mesh/ui/card.js`, `/Users/gregoryiteen/github/tr-plugin-mesh/ui/DESIGN.md`, `/Users/gregoryiteen/github/tr-plugin-mesh/test/`.
+- **Request being audited for:** Retired card scope (superseded 2026-12-07): the former `<tr-mesh-card>` audit. Current scope is the native Home, SSSS blocks, CLI, Auth credential panel, daemon and capability scaffold.
+- **Repositories / paths in scope:** `ui/home.js`, `ui/panel.js`, `ui/chunks/`, root `DESIGN.md`, `test/`.
 - **Out of scope:** Core Headscale API coordination and wireguard key management.
 - **Audit method:** Full source reading, AST pattern search, unit test suite execution, and `record.mjs` validator analysis.
 
 ## 2. Inventory
 | Area | Path | Size | Authored / generated | Tracked in git |
 |---|---|---|---|---|
-| Card Component | `ui/card.js` | 28.5 KB | Authored | Tracked |
-| Design Tokens | `ui/DESIGN.md` | 3.1 KB | Authored | Tracked |
+| Owner Home and panel | `ui/home.js`, `ui/panel.js` | Authored | Tracked |
+| SSSS UI blocks | `ui/chunks/*.md` | Authored | Tracked |
+| Design | root `DESIGN.md` | Authored | Tracked |
+| Retired card (removed) | `ui/card.js` | Absent in source as of 2026-12-07 | Not tracked |
 | Plugin Manifest | `plugin.json` | 13.8 KB | Authored | Tracked |
 | Capability Scaffold | `capability/index.mjs` | 4.8 KB | Authored | Tracked |
 | CLI Runtime | `cli.mjs` | 3.3 KB | Authored | Tracked |
 
-- **Entry points:** `cli.mjs` (CLI command), `ui/card.js` (Web Component `<tr-mesh-card>`).
+- **Entry points:** `cli.mjs` (CLI command), `ui/home.js` (owner Home), `ui/panel.js` (Auth credential panel), `ui/chunks/` (SSSS blocks).
 - **Tracked but should not be:** None.
 
 ## 3. Runtime surface
