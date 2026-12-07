@@ -484,12 +484,10 @@ An earlier Chat diagnosis that `tailscale ping`'s "is local Tailscale IP" answer
 - The active UI surface is `<mesh-home>` (`ui/home.js`, 44 KB) and `<mesh-panel>` (`ui/panel.js`, 2.5 KB), governed by root `DESIGN.md` (Mesh Network Atlas pine and slate palette) and 23 SSSS blocks in `ui/chunks/`.
 - `ui/home.js:235-238` defines a single `@container(max-width:690px)` responsive breakpoint. Prior browser previews checked sandboxed frames at 380px (2026-11-08) and 390px (2026-12-02), leaving live dark-dashboard inspection of `<mesh-home>` at 360px, 768px, and 1280px unverified.
 
-## PM-3. Quality baseline (2026-12-07, isolated sandbox checkout)
-- **Bare `npm test`:** Failed 2/40 Node tests (`test/grants-cli.test.mjs`, `test/self-node.test.mjs`) because inherited `TR_PACKAGE_ROOT` pointed outside the sandbox to `/Users/gregoryiteen/github/total-recall`.
-- **With local pinned host runtime (`TR_PACKAGE_ROOT=<checkout>/node_modules/total-recall-brain`, `3.52.20`):**
-  - `node --test test/*.test.mjs`: **47/47 passed** (exit 0), including all 16 `test/home-views.test.mjs` JSDOM tests.
-  - `vitest run`: **399/435 passed** across 33/37 files; **36/435 failed** across the 4 `supertest` HTTP route files (`src/server/routes/headscale.spec.mjs`, `mesh-presence.spec.mjs`, `mesh.spec.mjs`, `plugins-mesh.spec.mjs`), every failure returning `Error: connect EPERM 127.0.0.1:<port>` because the sandbox blocks loopback TCP connections.
-  - Prior unsandboxed Mac mini baseline (`MESH_SELF`, 2026-12-04): 47/47 Node tests and 435/435 Vitest tests passed (482 total).
+## PM-3. Quality baseline (2026-12-07, isolated checkout)
+- **Full `npm test` (unsandboxed on Mac mini, Node.js v26.14.0):** Exit 0 — `node --test test/*.test.mjs` **47/47 passed** (including all 16 `test/home-views.test.mjs` JSDOM tests); `vitest run` **435/435 passed** across **37/37 files** (482 total).
+- **Plugin and audit checks:** `total-recall code-quality plugin-check` exited 0 (`Plugin check passed.`); `node ~/.agent/skills/project-management/scripts/check-audit.mjs docs/projects` exited 0 (`ok in-progress/MESH_CARD`).
+- **Sandbox constraint note:** Inside the default sandbox, bare `npm test` fails 2/40 Node tests (`test/grants-cli.test.mjs`, `test/self-node.test.mjs`) when `TR_PACKAGE_ROOT` points outside the sandbox, and `vitest run` fails 36/435 tests across the 4 `supertest` HTTP route files with `EPERM 127.0.0.1` because loopback TCP is blocked.
 
 ## PM-4. Findings register
 | ID | Severity | Finding | Evidence | Impact | Recommendation | Disposition |
